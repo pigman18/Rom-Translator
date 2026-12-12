@@ -60,7 +60,7 @@ void BoxPanel_Name_C(void)
     u8 *row = PANEL_ROW0;
     const u8 *disp;
     u8 tmp[ROW_LEN];
-    int i, e = -1, t = -1, p = 0;
+    int i, e = -1, p = 0;
 
     clear_panel_cells();
     BoxPanel_Row4_Clear();   /* 蛋/空槽时构建器不会写第四行，先抹成空 */
@@ -86,21 +86,12 @@ void BoxPanel_Name_C(void)
     /* 第四行文本不在这里写：行1 尚未构建，性别尾巴还没有。
        文本由绘制桩 BoxPanel_Row4_Buf 在 r4==2 那一趟现组（见文件末）。 */
 
-    /* 尾巴起点 = 名字后的第一个 0x00（原版是「空格 + 等级数字 + FF」） */
-    for (i = 0; i < e; i++) {
-        if (row[i] == 0x00u) {
-            t = i;
-            break;
-        }
-    }
-
-    while (disp[p] != 0xFFu && p < ROW_LEN - 6)
+    /* 名字行只放昵称：等级/性别由第 4 行 Row4_Buf 负责。原版尾巴是
+     * 「空格 + 等级数字」，接回中文名会让打印器按尾巴宽度铺背景，
+     * BG0 row11/12 顶过面板右边框。这里不再接尾巴。 */
+    while (disp[p] != 0xFFu && p < ROW_LEN - 1)
         tmp[p] = disp[p], p++;
 
-    if (t >= 0) {
-        for (i = t; i <= e && p < ROW_LEN - 1; i++)
-            tmp[p++] = row[i];
-    }
     if (p == 0 || tmp[p - 1] != 0xFFu)
         tmp[p++] = 0xFFu;
     while (p < ROW_LEN)

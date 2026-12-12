@@ -29,10 +29,21 @@ api.tap("A", 6, 140)
 api.burst("s_fade_f", 24, 6)
 api.shot("s_box")
 
--- 盒子 5 列 × 6 行 = 30 格；RIGHT 在最右列会换到下一行（实测 PC 盒子行为）
-for i = 1, 30 do
-    api.shot(string.format("s_slot%02d", i))
-    api.tap("RIGHT", 2, 18)
+-- 盒子 5 列 × 6 行 = 30 格。先回左上角，再逐行 RIGHT、DOWN、LEFT 回列首；
+-- RIGHT 在行尾只回绕同一行，不会换行，必须显式 DOWN。
+for _ = 1, 6 do api.tap("UP", 2, 8) end
+for _ = 1, 6 do api.tap("LEFT", 2, 8) end
+local n = 0
+for row = 1, 6 do
+    for col = 1, 5 do
+        n = n + 1
+        api.shot(string.format("s_slot%02d", n))
+        if col < 5 then api.tap("RIGHT", 2, 16) end
+    end
+    if row < 6 then
+        api.tap("DOWN", 2, 16)
+        for _ = 1, 4 do api.tap("LEFT", 2, 8) end
+    end
 end
 
 return api.S
