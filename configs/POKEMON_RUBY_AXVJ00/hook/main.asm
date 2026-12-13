@@ -72,6 +72,7 @@
 .include "./patches/search_row_tail.asm"
 .include "./patches/search_detail_tail.asm"
 .include "./patches/bg3_radar.asm"
+.include "./patches/naming_buttons.asm"
 
 ; ---- C 文本引擎（jp2chs 全面接管）/ 字库 / slot 表 ----
 .org GameBinAddresses
