@@ -31,3 +31,28 @@ BoxName_Draw12_Entry:
     .pool
 
     .size BoxName_Draw12_Entry, .-BoxName_Draw12_Entry
+
+@ -----------------------------------------------------------------------------
+@ 切盒/滑动重绘跳板
+@ -----------------------------------------------------------------------------
+@ 0x08096E50（切盒动画）里也有一条完全相同的 bl 0x080925BC：
+@   0x08096F24  movs r2,#0
+@   0x08096F26  movs r3,#0
+@   0x08096F28  bl 0x080925BC
+@ 参数同样是 name=0x020020C0、dest=0x020002FA、scratch=0x020004FA；
+@ 不接管时切盒会把绿条重新画回 8px 日文。桩返回 0x08096F2C。
+@ -----------------------------------------------------------------------------
+    .global BoxName_Draw12_EntrySwitch
+    .thumb_func
+    .type BoxName_Draw12_EntrySwitch, %function
+
+BoxName_Draw12_EntrySwitch:
+    push {lr}
+    bl BoxName_Draw12_C
+    pop {r0}
+
+    ldr r3, =(0x08096F2C | 1)
+    bx r3
+    .pool
+
+    .size BoxName_Draw12_EntrySwitch, .-BoxName_Draw12_EntrySwitch

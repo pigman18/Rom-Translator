@@ -1751,3 +1751,15 @@ gdb:
   cfg:
     n: 200
   default: false
+- name: BoxNameInit
+  address: '0x08096D90'
+  description: PC 盒子名初始绘制：0x080925BC 8px 渲染调用点（B02 已替换）
+  cfg:
+    n: 16
+  default: false
+- name: BoxNameSwitch
+  address: '0x08096F28'
+  description: PC 切盒/滑动重绘：0x080925BC 8px 渲染调用点（B02 修复目标）
+  cfg:
+    n: 16
+  default: false
