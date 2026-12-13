@@ -15,6 +15,55 @@ tiles:
     bank_list: 0,0,1,1,0,0,2,1,0,2,0,1,2,0,1,1,2,0,0,1,1,2,0
     pointers:
     - '0x0839747C'
+  - id: money_label
+    label: 商店钱包标签（CN 参考：金钱）
+    default: true
+    address: '0x087F2B8C'
+    format: 4bpp
+    compression: lz77_swap
+    sprite_size: 32x16
+    count: 1
+    palette: '0x087F2A30'
+    palette_size: 32
+    pointers:
+    - '0x083A4A34'
+  - id: bag_hm_marker
+    label: 背包TM/HM标记（BG cells；CN 参考 HM）
+    default: true
+    address: '0x087F2134'
+    format: 4bpp
+    compression: lz77_swap
+    palette: '0x087F2770'
+    palette_size: 64
+    compose:
+      type: cells
+      width: 2
+      height: 2
+      crop:
+      - 0
+      - 0
+      - 16
+      - 16
+      sources:
+      - address: '0x087F2134'
+        compression: lz77_swap
+      cells:
+      - - 0
+        - 0
+        - 4189
+        - 0
+      - - 1
+        - 0
+        - 4190
+        - 0
+      - - 0
+        - 1
+        - 4205
+        - 0
+      - - 1
+        - 1
+        - 4206
+        - 0
   - id: dex_status_labels
     label: 图鉴列表 · 发现/捕获数量 + START/SELECT 标签
     default: true

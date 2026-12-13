@@ -33,6 +33,15 @@ for i = 1, 5 do
     api.shot(string.format("bag_tm_dn%d", i))
 end
 
+-- 继续下移到列表底部：HM 招式行的「秘传」标记在这里
+for i = 6, 30 do
+    api.tap("DOWN", 4, 25)
+    if i % 5 == 0 then
+        api.shot(string.format("bag_tm_dn%d", i))
+    end
+end
+api.shot("bag_tm_bottom")
+
 api.tap("B", 4, 40)
 api.shot("closed")
 
