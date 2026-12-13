@@ -23,7 +23,8 @@
     "summary_status_icons.sav": "2026-12-10 复制自 summary_type_icons.sav（SHA d920fb69…，火焰鸡队伍 6 只全员存活，队长麻痹）。用于状态图标多状态场景；状态由场景运行时写 gPlayerParty+0x50。",
     "summary_pokerus.sav": "2026-12-11 由 summary_status_icons.sav 派生（scripts/saves/set_pokerus.py：slot0 火焰鸡 Misc.pokerus=0x11、明文 status 清零、checkword D9CA→D9DB）。用于摘要页宝可病毒图标验收。",
     "bug53_dex_deoxys.sav": "2026-12-11 由 dex.sav 派生（scripts/saves/set_dex_flags.py：全国图鉴 No.386 代欧奇希斯 owned+seen，SB2 owned/seen 与 SB1 dexSeen2/dexSeen3 四组同步）。用于 BUG-53 分类名验收。",
-    "probe_boxname_switch.sav": "2026-12-13 由 pcbox_user_10-5_10-2.sav 派生（scripts/saves/set_button_mode.py --mode lr：SaveBlock2+0x13 optionsButtonMode 0→1）。PC 盒子只有 LR 模式 L/R 才切盒；用于绿条「箱子N」切盒验收。"
+    "probe_boxname_switch.sav": "2026-12-13 由 pcbox_user_10-5_10-2.sav 派生（scripts/saves/set_button_mode.py --mode lr：SaveBlock2+0x13 optionsButtonMode 0→1）。PC 盒子只有 LR 模式 L/R 才切盒；用于绿条「箱子N」切盒验收。",
+    "MauvilleCity_Mart_3-3.sav": "唯一真商店档（10:7, 3,3，saved mapLayout=LAYOUT_POKE_MART）。shop / dialogue / _probe_shop_price 已改用此档；旧的 shop.sav / dialogue.sav 只改了 location，运行时地图数据仍是 Route110，载入会回到野外，已停用。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -47,8 +48,9 @@
     "nav_strips": "Route118_68-7.sav",
     "nav_full": "nav_full.sav",
     "battle": "battle.sav",
-    "dialogue": "dialogue.sav",
-    "shop": "shop.sav",
+    "dialogue": "MauvilleCity_Mart_3-3.sav",
+    "shop": "MauvilleCity_Mart_3-3.sav",
+    "_probe_shop_price": "MauvilleCity_Mart_3-3.sav",
     "_probe_talk": "probe_talk.sav",
     "_probe_use": "probe_use.sav",
     "_probe_new": "probe_new.sav",

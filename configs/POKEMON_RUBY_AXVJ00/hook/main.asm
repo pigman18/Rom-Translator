@@ -49,6 +49,7 @@
 .include "./patches/save_menu.asm"
 .include "./patches/lv_healthbox.asm"
 .include "./patches/shop_money_shift.asm"
+.include "./patches/shop_price_shift.asm"
 .include "./patches/trainer_name.asm"
 .include "./patches/box_panel.asm"
 .include "./patches/pc_storage_zh.asm"
