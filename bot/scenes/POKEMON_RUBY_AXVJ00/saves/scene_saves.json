@@ -85,6 +85,8 @@
     "contest_run": "pc_warp.sav",
     "_probe_contest_full": "pc_warp.sav",
     "_probe_contest_header": "pc_warp.sav",
+    "_probe_contest_beauty": "pc_warp.sav",
+    "_probe_contest_rank_poke": "pc_warp.sav",
     "contest_slateport": "contest_slateport.sav",
     "gamecorner_mauville": "gamecorner_mauville.sav",
     "gamecorner_slots": "pc_warp.sav",
