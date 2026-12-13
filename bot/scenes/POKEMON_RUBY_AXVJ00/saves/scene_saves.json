@@ -24,7 +24,8 @@
     "summary_pokerus.sav": "2026-12-11 由 summary_status_icons.sav 派生（scripts/saves/set_pokerus.py：slot0 火焰鸡 Misc.pokerus=0x11、明文 status 清零、checkword D9CA→D9DB）。用于摘要页宝可病毒图标验收。",
     "bug53_dex_deoxys.sav": "2026-12-11 由 dex.sav 派生（scripts/saves/set_dex_flags.py：全国图鉴 No.386 代欧奇希斯 owned+seen，SB2 owned/seen 与 SB1 dexSeen2/dexSeen3 四组同步）。用于 BUG-53 分类名验收。",
     "probe_boxname_switch.sav": "2026-12-13 由 pcbox_user_10-5_10-2.sav 派生（scripts/saves/set_button_mode.py --mode lr：SaveBlock2+0x13 optionsButtonMode 0→1）。PC 盒子只有 LR 模式 L/R 才切盒；用于绿条「箱子N」切盒验收。",
-    "MauvilleCity_Mart_3-3.sav": "唯一真商店档（10:7, 3,3，saved mapLayout=LAYOUT_POKE_MART）。shop / dialogue / _probe_shop_price 已改用此档；旧的 shop.sav / dialogue.sav 只改了 location，运行时地图数据仍是 Route110，载入会回到野外，已停用。"
+    "MauvilleCity_Mart_3-3.sav": "唯一真商店档（10:7, 3,3，saved mapLayout=LAYOUT_POKE_MART）。shop / dialogue / _probe_shop_price 已改用此档；旧的 shop.sav / dialogue.sav 只改了 location，运行时地图数据仍是 Route110，载入会回到野外，已停用。",
+    "contest_run / gamecorner_slots / _probe_contest_full": "2026-12-14 改映射：三场景的 warp 依赖队伍里的传送术，原 contest_run.sav / gamecorner_slots.sav 队伍已无传送术（8c65fad4…，载入停在 0:25）。实测 pc_warp.sav（SHA 5cd78d50…，Route118 68:7，队伍 #2 保留 moveId=100）可正常 warp 到 6:0 / 10:3；Contest Pass 与硬币由场景运行时写。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -81,10 +82,12 @@
     "mart_slateport": "mart_slateport.sav",
     "contest_lilycove": "contest_lilycove.sav",
     "contest_enter": "contest_enter.sav",
-    "contest_run": "contest_run.sav",
+    "contest_run": "pc_warp.sav",
+    "_probe_contest_full": "pc_warp.sav",
+    "_probe_contest_header": "pc_warp.sav",
     "contest_slateport": "contest_slateport.sav",
     "gamecorner_mauville": "gamecorner_mauville.sav",
-    "gamecorner_slots": "gamecorner_slots.sav",
+    "gamecorner_slots": "pc_warp.sav",
     "bikeshop_mauville": "bikeshop_mauville.sav",
     "_probe_explore": "probe_explore.sav",
     "_probe_city": "probe_city.sav",
