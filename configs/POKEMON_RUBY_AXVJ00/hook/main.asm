@@ -52,6 +52,7 @@
 .include "./patches/trainer_name.asm"
 .include "./patches/box_panel.asm"
 .include "./patches/pc_storage_zh.asm"
+.include "./patches/pcbox_boxname.asm"
 .include "./patches/battle_textbuff2_reloc.asm"
 .include "./patches/party_fieldmove_names.asm"
 .include "./patches/party_status_icons.asm"

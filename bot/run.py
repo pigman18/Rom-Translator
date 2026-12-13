@@ -263,7 +263,8 @@ def _wait_with_watchdogs(proc, side, output_dir, timeout, probe=None):
 
 def run_side(side, source, output_dir, scene, game, mgba,
              ident_hex=None, pos_desc=None, timeout=900,
-             gdb_points=None, gdb_port=2345, gdb_timeout=90.0, gdb_watch=None):
+             gdb_points=None, gdb_port=2345, gdb_timeout=90.0, gdb_watch=None,
+             gdb_rwatch=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env.update(
@@ -283,7 +284,7 @@ def run_side(side, source, output_dir, scene, game, mgba,
                "-C", "mute=1",
                "-C", "volume=0",
                "-C", "audioSync=0"]
-    if gdb_points or gdb_watch:
+    if gdb_points or gdb_watch or gdb_rwatch:
         # -g：启动即开 GDB stub 并**暂停**等连接（mGBA 语义），
         # 所以探针线程必须马上连上并 cont，否则 Lua 脚本一帧都推不动。
         # ★ `-g` 在 mGBA 里是**无参数开关**（`-g, --gdb  Start GDB session
@@ -306,6 +307,7 @@ def run_side(side, source, output_dir, scene, game, mgba,
             port=gdb_port,
             origin=load_origin(game),
             watch_addrs=gdb_watch,
+            rwatch_addrs=gdb_rwatch,
         )
 
     proc = popen_hidden(command, cwd=str(output_dir), env=env)
@@ -425,6 +427,8 @@ def main() -> int:
     ap.add_argument("--gdb-watch", default=None, metavar="ADDR[,ADDR]",
                     help="对这些地址下写 watchpoint（Z2），记录「谁写的、写成什么」。"
                          "用来确认寄存器/字段是否每帧被重设，例如 BG2CNT=0x0400000A")
+    ap.add_argument("--gdb-rwatch", default=None, metavar="ADDR[,ADDR]",
+                    help="对这些地址下读 watchpoint（Z3），记录「谁读了这个串/字段」")
     ap.add_argument("--gdb-side", choices=["origin", "translated", "both"],
                     default="both", help="只在某一侧跑 GDB 探针（默认 both）")
     args = ap.parse_args()
@@ -540,6 +544,9 @@ def main() -> int:
                      gdb_watch=([int(x, 16) for x in args.gdb_watch.split(",") if x.strip()]
                                 if (args.gdb_watch and args.gdb_side in ("both", side))
                                 else None),
+                     gdb_rwatch=([int(x, 16) for x in args.gdb_rwatch.split(",") if x.strip()]
+                                 if (args.gdb_rwatch and args.gdb_side in ("both", side))
+                                 else None),
                      gdb_port=args.gdb_port,
                      gdb_timeout=max(60.0, float(args.timeout) / 4))
             manifest["roms"][side] = {

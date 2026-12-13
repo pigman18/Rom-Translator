@@ -83,6 +83,7 @@ class ProbeSession:
         quiet: bool = True,
         dedup: bool = False,
         watch_addrs: Optional[list[int]] = None,
+        rwatch_addrs: Optional[list[int]] = None,
     ):
         self.out_dir = Path(out_dir)
         self.out_dir.mkdir(parents=True, exist_ok=True)
@@ -104,6 +105,8 @@ class ProbeSession:
         # 静态调不动的问题（比如 BGxCNT 的 charBase 位是不是每帧被重设）
         # 用这一条最快。
         self.watch_addrs = list(watch_addrs or [])
+        # 读 watchpoint（Z3）：抓「谁读了这个字符串/字段」
+        self.rwatch_addrs = list(rwatch_addrs or [])
         self.watch_hits: list[tuple[int, int, int]] = []   # (addr, pc, newval)
         # 文本块归属统计：(tileData 地址, textMode, fontNum) -> 次数
         self._tile_blocks: dict[tuple[int, int, int], int] = {}
@@ -132,7 +135,7 @@ class ProbeSession:
 
     def start(self) -> None:
         # 只有 watchpoint、没有监听点时也必须启动（否则 -g 会让 mGBA 一直暂停）
-        if not self.functions and not self.watch_addrs:
+        if not self.functions and not self.watch_addrs and not self.rwatch_addrs:
             return
         self._thread = threading.Thread(target=self._run, name="gdb-probe", daemon=True)
         self._thread.start()
@@ -176,7 +179,7 @@ class ProbeSession:
     def _run(self) -> None:
         points = load_gdb_points(self.game)
         hooks = resolve_hooks(points, self.functions) if self.functions else []
-        if not hooks and not self.watch_addrs:
+        if not hooks and not self.watch_addrs and not self.rwatch_addrs:
             self.errors.append(f"既没有监听点也没有 watchpoint: {self.functions!r}")
             self.log("[ERR] 没有任何探针目标")
             return
@@ -220,6 +223,12 @@ class ProbeSession:
                 self.log(f"  watchpoint 0x{wa:08X} 写监视: {r}")
             except (GdbError, OSError) as e:
                 self.log(f"[ERR] watchpoint 0x{wa:08X} 失败: {e}")
+        for wa in self.rwatch_addrs:
+            try:
+                r = gdb.cmd(f"Z3,{wa & 0xFFFFFFFF:x},2")
+                self.log(f"  rwatchpoint 0x{wa:08X} 读监视: {r}")
+            except (GdbError, OSError) as e:
+                self.log(f"[ERR] rwatchpoint 0x{wa:08X} 失败: {e}")
 
         armed = []
         for h in hooks:
@@ -229,7 +238,7 @@ class ProbeSession:
                 self.log(f"  断点 {h.name} @0x{h.bp:08X} OK")
             except (GdbError, OSError) as e:
                 self.log(f"[ERR] 断点 {h.name} @0x{h.bp:08X} 失败: {e}")
-        if not armed and not self.watch_addrs:
+        if not armed and not self.watch_addrs and not self.rwatch_addrs:
             gdb.close()
             self.errors.append("所有断点设置失败")
             return
@@ -261,7 +270,8 @@ class ProbeSession:
                     # mGBA 的 T 包可能带 watch:ADDR；解析它才能区分多地址 watch
                     _m = re.search(r"watch:([0-9a-fA-F]+)", stop)
                     wa = (int(_m.group(1), 16) if _m
-                          else (self.watch_addrs[0] if self.watch_addrs else 0))
+                          else ((self.watch_addrs + self.rwatch_addrs)[0]
+                                if (self.watch_addrs + self.rwatch_addrs) else 0))
                     try:
                         cur = int.from_bytes(bytes(gdb.read_mem(wa, 2)), "little")
                     except (GdbError, OSError):
