@@ -19,6 +19,7 @@
 
 #define TRADE_TPL_SOURCE   0x081BB6C4u  /* 运行时 win->template（0x02017004） */
 #define TRADE_TILE_SCRATCH 0x02039360u  /* pokeruby gTileBuffer，0x400 B */
+#define TRADE_SCRATCH_LONG  0x0201DD00u /* TradeEwramStruct.filler_0dd00（0x1300B） */
 #define TEXT_INIT_PRINT    0x080030A9u  /* Text_InitWindowAndPrintText（|1） */
 #define CHS_FONT_NORMAL    0x09000000u
 
@@ -33,6 +34,68 @@ extern const uint8_t *TrainerName_ForDisplayText(const uint8_t *p);
 static const uint8_t s_trade_cancel_cn[] = {
     0xF7, 0x00, 0x0B, 0x21, 0xF7, 0x00, 0x0E, 0x28, 0xFF
 };
+
+extern unsigned TradeMonName_ReplaceInto(const uint8_t *src, uint8_t *dst,
+                                        unsigned cap);
+
+/* 交换确认页底部不是纯 F7 串：它由「原生昵称 + 0x00 空格 + 原生昵称 +
+ * 已译 F7 提示」拼接（实测 076.ram.bin 的 OAM 入口抓串）。把原生名字段
+ * 逐段走现有 JP→CN 名字表（TradeMonName_ReplaceInto），拼成纯 F7 串
+ * 后交给同一个文本引擎；不认识的字段返回 0，仍按原路回落。 */
+static int TradeOam_MixedToCn(const uint8_t *src, uint8_t *dst, unsigned cap)
+{
+    unsigned i = 0u, o = 0u;
+    int converted = 0;
+
+    while (i < 96u) {
+        uint8_t c = src[i];
+
+        if (c == 0xFFu) {
+            if (o >= cap)
+                return 0;
+            dst[o] = 0xFFu;
+            return converted;
+        }
+        if (c == 0xF7u) {
+            do {
+                if (o >= cap)
+                    return 0;
+                dst[o++] = src[i];
+            } while (src[i++] != 0xFFu);
+            return converted;
+        }
+        if (c == 0x00u || c == 0x20u) {
+            if (o >= cap)
+                return 0;
+            dst[o++] = c;
+            ++i;
+            continue;
+        }
+        {
+            unsigned st = i, len;
+            uint8_t word[32];
+            unsigned k;
+
+            while (i < 96u && src[i] != 0x00u && src[i] != 0xF7u
+                   && src[i] != 0xFFu)
+                ++i;
+            len = i - st;
+            if (len == 0u || len > sizeof(word) - 1u)
+                return 0;
+            for (k = 0u; k < len; ++k)
+                word[k] = src[st + k];
+            word[len] = 0xFFu;
+            if (!TradeMonName_ReplaceInto(word, dst + o, cap - o))
+                return 0;
+            while (o < cap && dst[o] != 0xFFu)
+                ++o;
+            if (o >= cap)
+                return 0;
+            converted = 1;
+        }
+    }
+    return 0;
+}
 
 static unsigned TradeOam_CountWidth(const uint8_t *text, unsigned *max_cols)
 {
@@ -62,7 +125,7 @@ static unsigned TradeOam_CountWidth(const uint8_t *text, unsigned *max_cols)
             w += 8u;                 /* native JP/ASCII glyph */
             ++i;
         }
-        if (w > 128u)
+        if (w > 192u)
             return 0u;
     }
     *max_cols = (w + 7u) >> 3;
@@ -114,7 +177,7 @@ static void TradeOam_FixNormalTop(uint8_t *scratch, const uint8_t *text)
             for (ty = 2u; ty <= 5u; ++ty)
                 for (sx = 0u; sx < 12u; ++sx) {
                     uint8_t px = TradeOam_GlyphPx(g, sx, ty);
-                    if (px != 0u && x + sx < 128u)
+                        if (px != 0u && x + sx < 192u)
                         TradeOam_PutPx(scratch, x + sx, ty,
                                        px == 14u ? 14u : 15u);
                 }
@@ -132,6 +195,7 @@ static void TradeOam_FixNormalTop(uint8_t *scratch, const uint8_t *text)
 int TradeOam_RenderCn(const uint8_t *src, uint8_t *dest, unsigned size)
 {
     const uint8_t *text = src;
+    uint8_t mixed[96];
     unsigned width, cols, blocks, c, i;
     uint8_t tpl[24];
     uint8_t win[0x30];
@@ -146,18 +210,25 @@ int TradeOam_RenderCn(const uint8_t *src, uint8_t *dest, unsigned size)
         && src[3] == 0xFFu) {
         text = s_trade_cancel_cn;
     } else if (src[0] != 0xF7u || src[1] != 0u) {
-        const uint8_t *mapped = TrainerName_ForDisplayText(src);
-        if (!mapped)
-            return 0;
-        text = mapped;
+        if (TradeOam_MixedToCn(src, mixed, sizeof(mixed))) {
+            text = mixed;
+        } else {
+            const uint8_t *mapped = TrainerName_ForDisplayText(src);
+            if (!mapped)
+                return 0;
+            text = mapped;
+        }
     }
 
     width = TradeOam_CountWidth(text, &cols);
-    if (width == 0u || cols == 0u || cols > 16u)
+    if (width == 0u || cols == 0u || cols > 24u)
         return 0;
     blocks = (cols + 3u) >> 2;
     if (blocks * 256u > 0x600u)     /* six 32x16 sprites is the caller cap */
         return 0;
+    if (width > 128u) {
+        scratch = (uint8_t *)(uintptr_t)TRADE_SCRATCH_LONG;
+    }
 
     tp = (unsigned char *)TRADE_TPL_SOURCE;
     for (i = 0u; i < 24u; ++i)
@@ -167,7 +238,7 @@ int TradeOam_RenderCn(const uint8_t *src, uint8_t *dest, unsigned size)
     tpl[7] = 14u;                    /* shadow (origin OAM nibble 14) */
     tpl[8] = 3u;                     /* 选宠页名单同款 12px 正常中文 */
     tpl[9] = 2u;                     /* textMode 2: direct tile buffer */
-    *(uint32_t *)(void *)(tpl + 12) = TRADE_TILE_SCRATCH;
+    *(uint32_t *)(void *)(tpl + 12) = (uint32_t)(uintptr_t)scratch;
     *(uint32_t *)(void *)(tpl + 16) = 0u;
 
     for (i = 0u; i < sizeof(win); ++i)
@@ -175,8 +246,8 @@ int TradeOam_RenderCn(const uint8_t *src, uint8_t *dest, unsigned size)
     *(uint32_t *)(void *)win = (uint32_t)(uintptr_t)tpl;
     /* 日版 Text_InitWindow 不写 win+0x20；8004E3C 变体才会在 Init 之后赋值。
      * 我们复用普通 init+print 入口，所以进引擎前必须自己挂 tileBuffer。 */
-    *(uint32_t *)(void *)(win + 0x20u) = TRADE_TILE_SCRATCH;
-    for (i = 0u; i < 0x400u; ++i)
+    *(uint32_t *)(void *)(win + 0x20u) = (uint32_t)(uintptr_t)scratch;
+    for (i = 0u; i < blocks * 256u; ++i)
         scratch[i] = 0u;
 
     /* 标准文本引擎；模板已换成 textMode2 + gTileBuffer + OAM 的 15/14 调色。 */
@@ -191,9 +262,12 @@ int TradeOam_RenderCn(const uint8_t *src, uint8_t *dest, unsigned size)
         uint8_t *d = dest + block * 256u;
         uint8_t *s = scratch + c * 64u;
 
-        for (i = 0u; i < 32u; ++i) {
-            d[col * 32u + i] = s[i];
-            d[128u + col * 32u + i] = s[32u + i];
+        for (i = 0u; i < 32u; i += 4u) {
+            /* GBA VRAM 只接受 16/32 位写；底部确认串的 dest 是 0x06011F40。 */
+            *(uint32_t *)(void *)(d + col * 32u + i) =
+                *(const uint32_t *)(const void *)(s + i);
+            *(uint32_t *)(void *)(d + 128u + col * 32u + i) =
+                *(const uint32_t *)(const void *)(s + 32u + i);
         }
     }
     return 1;

@@ -141,7 +141,7 @@ void TradeName_Print(void *win, const uint8_t *text, uint16_t tile_start_offset,
     if (left == 1u || left == 16u)
         allowed = 56u;
     else if (left == 8u)
-        allowed = 64u;
+        allowed = 48u;  /* 左块第二列自身右边框 ~x113；64 会压到边框上 */
     else if (left == 23u)
         allowed = 48u;
     if (allowed && width > allowed) {

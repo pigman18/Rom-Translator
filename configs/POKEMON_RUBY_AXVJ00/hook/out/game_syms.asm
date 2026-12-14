@@ -1,5 +1,5 @@
 ; Auto-generated from out/game.map - do not edit
-CreateMonName_Hook equ 0x088037b4
+CreateMonName_Hook equ 0x088038bc
 TextTile_Register equ 0x08800a6c
 MonName_HealthboxCopy equ 0x0880238c
 GetMonNickname_Hook equ 0x08802330
@@ -12,9 +12,9 @@ UnusedPrintMonName_Hook equ 0x08800520
 UnusedPrintDecimalNum_Hook equ 0x0880052c
 SummaryScreen_PrintTrainerMemo_Hook equ 0x08800538
 SummaryScreen_NameLayoutTiles_Hook equ 0x08800544
-SummaryPanel_ExtendBg3 equ 0x088043cc
-SummaryTask_After equ 0x08804408
-SummaryPage_After equ 0x088043e8
+SummaryPanel_ExtendBg3 equ 0x088044d4
+SummaryTask_After equ 0x08804510
+SummaryPage_After equ 0x088044f0
 DrawOptionMenuChoice_Hook equ 0x08800550
 PokeNav_PrintMenuTip_Hook equ 0x0880055c
 PokeNav_TrainerEye_FormatListLine_Hook equ 0x08800568
@@ -45,11 +45,11 @@ TradeName_Print equ 0x08802cac
 TradeName_Print_Entry equ 0x088004b8
 TradeOam_Render_Hook equ 0x08800458
 TradeOam_Render_RawHook equ 0x08800488
-TradeOam_RenderCn equ 0x08802db0
-TradeOam_RenderCnRawHook equ 0x08803034
+TradeOam_RenderCn equ 0x08802d9c
+TradeOam_RenderCnRawHook equ 0x0880313c
 PocketName_StaticHook equ 0x088004cc
 PocketName_SlideHook equ 0x088004f0
-PocketName_AfterRedraw_C equ 0x08803438
+PocketName_AfterRedraw_C equ 0x08803540
 PartyName_LookupJp equ 0x088025f8
 PartyName_AdjustX equ 0x08802604
 BoxPanel_Name_Entry equ 0x08800688
@@ -57,4 +57,4 @@ BoxPanel_Row4_Buf equ 0x088006a8
 BoxName_Draw12_Entry equ 0x088006e0
 BoxName_Draw12_EntrySwitch equ 0x088006f0
 TextTile_InjectEnd equ 0x08800b74
-PokeNav_SearchListRowText_Inject equ 0x088051c0
+PokeNav_SearchListRowText_Inject equ 0x088052c8
