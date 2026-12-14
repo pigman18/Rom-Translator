@@ -84,3 +84,70 @@ unsigned TradeMonName_ReplaceInto(const uint8_t *src, uint8_t *dst,
                                         JP_NAME_STRIDE, CN_NAME_STRIDE,
                                         EGG_NAME);
 }
+
+typedef void (*TradeTextPrintFn)(void *win, const uint8_t *text,
+                                 uint16_t tile_start_offset,
+                                 uint8_t left, uint8_t top);
+#define TRADE_TEXT_INIT_PRINT 0x080030A9u
+
+static unsigned TradeName_FcArgCount(uint8_t t)
+{
+    switch (t) {
+    case 1u: case 2u: case 3u: case 5u: case 6u: case 8u:
+    case 14u: case 15u: case 13u:
+    case 0x11u: case 0x12u: case 0x13u: case 0x14u:
+        return 1u;
+    case 4u:
+        return 3u;
+    case 11u: case 12u:
+        return 2u;
+    default:
+        return 0u;
+    }
+}
+
+/* 选宠页名字槽宽按原版 5 个 8px 假名 + 性别设计：
+ *   left=1/16（px 8/128）→ 56px；left=8（px 64）→ 64px；
+ *   left=23（px 184）→ 48px。
+ * 12px 正常字号的 4 字中文 + 性别 = 56px，接在最右列会越过 232 边界；
+ * 在调用点按实际串宽把 left 左移 1~3 个 8px 列，保持字号/配色/字形不变。
+ * 只对选宠页 0x08047916 这一个调用点生效（TradeName_Print 由跳板 BL 进入）。 */
+void TradeName_Print(void *win, const uint8_t *text, uint16_t tile_start_offset,
+                     uint8_t left, uint8_t top)
+{
+    unsigned width = 0u, i = 0u, allowed = 0u;
+
+    if (!text)
+        return;
+    while (i < 64u) {
+        uint8_t c = text[i];
+        if (c == 0xFFu)
+            break;
+        if (c == 0xFCu) {
+            if (i + 1u >= 64u)
+                break;
+            i += 2u + TradeName_FcArgCount(text[i + 1u]);
+            continue;
+        }
+        if (c == 0xF7u && i + 3u < 64u && text[i + 1u] == 0u) {
+            width += 12u;
+            i += 4u;
+            continue;
+        }
+        width += 8u;
+        ++i;
+    }
+    /* 空串/无法解析的串不改变原调用参数，原样交回原函数。 */
+    if (left == 1u || left == 16u)
+        allowed = 56u;
+    else if (left == 8u)
+        allowed = 64u;
+    else if (left == 23u)
+        allowed = 48u;
+    if (allowed && width > allowed) {
+        unsigned shift = (width - allowed + 7u) >> 3;
+        left = (shift < left) ? (uint8_t)(left - shift) : 0u;
+    }
+    ((TradeTextPrintFn)(uintptr_t)TRADE_TEXT_INIT_PRINT)(
+        win, text, tile_start_offset, left, top);
+}
