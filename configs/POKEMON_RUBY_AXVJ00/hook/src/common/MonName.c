@@ -93,6 +93,54 @@ uint32_t MonName_ReverseLookupJp(const uint8_t *p)
     return 0u;
 }
 
+/* 前缀反查：呼叫方给的缓冲不是纯昵称，而是「昵称 + 性别/‘/Lv’/数字」。
+ * 例如 Trade Center 队伍列表的 0x08047684 会把后缀追加进同一缓冲，
+ * 精确反查（要求候选名在 p 同位置以 FF 结束）必然失配。
+ *
+ * 规则：候选日文名是 p 的前缀即命中；多组命中时取最长，避免
+ * 「短名恰好是长名前缀」时换成错误条目（日文表有 11 组这种对）。
+ * 表基址由调用方传入，纯函数，可在宿主上做单元测试。
+ * 返回中文表条目地址；未命中返回 0。只读，不写存档。
+ */
+const uint8_t *MonName_ReverseLookupJpPrefix(const uint8_t *p,
+                                             const uint8_t *jp_table,
+                                             const uint8_t *cn_table,
+                                             unsigned count,
+                                             unsigned jp_stride,
+                                             unsigned cn_stride,
+                                             const uint8_t *egg_name)
+{
+    unsigned sp, i;
+    unsigned best_len = 0u;
+    const uint8_t *best = 0;
+
+    if (!p || !jp_table || !cn_table || !jp_stride || !cn_stride)
+        return 0;
+    if (p[0] == 0xFFu || p[0] >= 0xF0u)   /* 空串 / 控制码 / 已是中文 */
+        return 0;
+
+    /* 蛋名固定 タマゴ(60 6F 8B)，后面可能紧跟 /Lv 后缀。 */
+    if (egg_name && p[0] == 0x60u && p[1] == 0x6Fu && p[2] == 0x8Bu &&
+        (p[3] == 0xFFu || p[3] == 0xBAu))
+        return egg_name;
+
+    for (sp = 1u; sp < count; ++sp) {
+        const uint8_t *cand = jp_table + sp * jp_stride;
+        for (i = 0u; i < jp_stride; ++i) {
+            if (cand[i] == 0xFFu) {
+                if (i > best_len) {
+                    best_len = i;
+                    best = cn_table + sp * cn_stride;
+                }
+                break;
+            }
+            if (cand[i] != p[i])
+                break;
+        }
+    }
+    return best;
+}
+
 /* ─────────────────────────────────────────────────────────────────────
  * GetMonNickname 入口重写（0x0806B364）
  *   原函数：GetMonData(mon, NICKNAME, dst); StringGetEnd10(dst)

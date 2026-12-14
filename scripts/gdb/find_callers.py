@@ -39,12 +39,12 @@ def _decode_bl(rom: bytes, q: int) -> tuple[int, int] | None:
     s = (h1 >> 10) & 1
     j1 = (h2 >> 13) & 1
     j2 = (h2 >> 11) & 1
-    i1 = 0 if (j1 ^ j2) else 1
-    i2 = i1
+    i1 = 1 - (j1 ^ s)
+    i2 = 1 - (j2 ^ s)
     imm10 = h1 & 0x3FF
     imm11 = (h2 & 0x7FF) if is_bl else (h2 & 0x7FE)
     imm = (
-        (s << 24) | (i1 << 23) | (i2 << 22) | (j1 << 21) | (j2 << 20)
+        (s << 24) | (i1 << 23) | (i2 << 22)
         | (imm10 << 12) | (imm11 << 1)
     )
     if s:

@@ -15,6 +15,7 @@ set SUMMARY=%SRC_ROOT%\summary
 set OPTION=%SRC_ROOT%\option
 set POKENAV=%SRC_ROOT%\pokenav
 set PARTY=%SRC_ROOT%\party
+set TRADE=%SRC_ROOT%\trade
 set OUT=out
 set BUILD=%OUT%\obj
 set LINK_DIR=link
@@ -103,6 +104,18 @@ echo === Compiling party\DrawMonDescriptorStatus (BUG-36/37) ===
 %CC% %CFLAGS% -O0 %PARTY%\DrawMonDescriptorStatus_hook.c -o %BUILD%\DrawMonDescriptorStatus_hook.o
 if errorlevel 1 exit /b 1
 %CC% %ASFLAGS% %PARTY%\DrawMonDescriptorStatus_entry.s -o %BUILD%\DrawMonDescriptorStatus_entry.o
+if errorlevel 1 exit /b 1
+
+echo === Compiling trade\TradeMonName (Trade Center party list names) ===
+%CC% %CFLAGS% %TRADE%\TradeMonName_hook.c -o %BUILD%\TradeMonName_hook.o
+if errorlevel 1 exit /b 1
+%CC% %ASFLAGS% %TRADE%\TradeMonName_entry.s -o %BUILD%\TradeMonName_entry.o
+if errorlevel 1 exit /b 1
+
+echo === Compiling trade\TradeHomeOam (homepage private OBJ text buffers) ===
+%CC% %CFLAGS% %TRADE%\TradeHomeOam_hook.c -o %BUILD%\TradeHomeOam_hook.o
+if errorlevel 1 exit /b 1
+%CC% %ASFLAGS% %TRADE%\TradeHomeOam_entry.s -o %BUILD%\TradeHomeOam_entry.o
 if errorlevel 1 exit /b 1
 
 echo === Compiling bag\PocketName (BG pocket names) ===
@@ -280,6 +293,8 @@ echo === Linking game.elf ===
   %BUILD%/NickSlot_entry.o %BUILD%/MonName_HealthboxCopy_entry.o %BUILD%/NickCopy_entry.o %BUILD%/NickBattleMsg_entry.o %BUILD%/NickBuf7_entry.o %BUILD%/StrEndUnlim_entry.o %BUILD%/EggNameCopy_entry.o ^
   %BUILD%/PartyMenuDoPrintMonNickname_hook.o %BUILD%/PartyMenuDoPrintMonNickname_entry.o ^
   %BUILD%/DrawMonDescriptorStatus_hook.o %BUILD%/DrawMonDescriptorStatus_entry.o ^
+  %BUILD%/TradeMonName_hook.o %BUILD%/TradeMonName_entry.o ^
+  %BUILD%/TradeHomeOam_hook.o %BUILD%/TradeHomeOam_entry.o ^
   %BUILD%/PocketName_hook.o %BUILD%/PocketName_entry.o ^
   %BUILD%/UnusedPrintMonName_entry.o ^
   %BUILD%/UnusedPrintMonName_hook.o ^
@@ -328,7 +343,7 @@ rem Stream emit: no copy-vars, no silent fallback. Missing symbol -> no line ->
 rem armips errors at use site (loud failure beats jumping to 0x08800000).
 > %OUT%\game_syms.asm (
     echo ; Auto-generated from out/game.map - do not edit
-    for %%S in (CreateMonName_Hook TextTile_Register MonName_HealthboxCopy GetMonNickname_Hook MonName_ForDisplay MonName_ReverseLookupJp PlaceholderString_Hook TextSource_MenuPrintText_Entry MapName_DisplayCellLength UnusedPrintMonName_Hook UnusedPrintDecimalNum_Hook SummaryScreen_PrintTrainerMemo_Hook SummaryScreen_NameLayoutTiles_Hook SummaryPanel_ExtendBg3 SummaryTask_After SummaryPage_After DrawOptionMenuChoice_Hook PokeNav_PrintMenuTip_Hook PokeNav_TrainerEye_FormatListLine_Hook PokeNav_TrainerEye_DetailEnter_Hook PokeNav_TrainerEye_PrintTitle_Hook PokeNav_TrainerEye_PrintTitleSprite_Hook PokeNav_TrainerEye_TitleBlit_Hook PokeNav_TrainerEye_SkipListRow_Hook PokeNav_TrainerEye_ListRedraw_Hook PokeNav_SearchName_Hook PokeNav_SearchDetailLine_Hook PokeNav_SearchDetailName_Hook PokeNav_SearchListRowText_Hook NickSlot_Hook MonName_HealthboxCopy_Hook MonName_HealthboxCopy_SkipTiler_Hook MonName_HealthboxCopy_CopyCells_Hook MonName_HealthboxCopy_CopyCellsAlt_Hook NickCopy_Hook NickBattleMsg_Hook NickBuf7_Hook StrEndUnlim EggNameCopy PartyMenuDoPrint_Hook DrawMonDescriptorStatus_Hook PocketName_StaticHook PocketName_SlideHook PocketName_AfterRedraw_C PartyName_LookupJp PartyName_AdjustX BoxPanel_Name_Entry BoxPanel_Row4_Buf BoxName_Draw12_Entry BoxName_Draw12_EntrySwitch TextTile_InjectEnd PokeNav_SearchListRowText_Inject) do (
+    for %%S in (CreateMonName_Hook TextTile_Register MonName_HealthboxCopy GetMonNickname_Hook MonName_ForDisplay MonName_ReverseLookupJp PlaceholderString_Hook TextSource_MenuPrintText_Entry MapName_DisplayCellLength UnusedPrintMonName_Hook UnusedPrintDecimalNum_Hook SummaryScreen_PrintTrainerMemo_Hook SummaryScreen_NameLayoutTiles_Hook SummaryPanel_ExtendBg3 SummaryTask_After SummaryPage_After DrawOptionMenuChoice_Hook PokeNav_PrintMenuTip_Hook PokeNav_TrainerEye_FormatListLine_Hook PokeNav_TrainerEye_DetailEnter_Hook PokeNav_TrainerEye_PrintTitle_Hook PokeNav_TrainerEye_PrintTitleSprite_Hook PokeNav_TrainerEye_TitleBlit_Hook PokeNav_TrainerEye_SkipListRow_Hook PokeNav_TrainerEye_ListRedraw_Hook PokeNav_SearchName_Hook PokeNav_SearchDetailLine_Hook PokeNav_SearchDetailName_Hook PokeNav_SearchListRowText_Hook NickSlot_Hook MonName_HealthboxCopy_Hook MonName_HealthboxCopy_SkipTiler_Hook MonName_HealthboxCopy_CopyCells_Hook MonName_HealthboxCopy_CopyCellsAlt_Hook NickCopy_Hook NickBattleMsg_Hook NickBuf7_Hook StrEndUnlim EggNameCopy PartyMenuDoPrint_Hook DrawMonDescriptorStatus_Hook TradeMonName_Hook TradeHomeOam_Entry PocketName_StaticHook PocketName_SlideHook PocketName_AfterRedraw_C PartyName_LookupJp PartyName_AdjustX BoxPanel_Name_Entry BoxPanel_Row4_Buf BoxName_Draw12_Entry BoxName_Draw12_EntrySwitch TextTile_InjectEnd PokeNav_SearchListRowText_Inject) do (
         for /f "tokens=1" %%a in ('findstr /R "%%S$" %OUT%\game.map') do @echo %%S equ %%a
     )
 )

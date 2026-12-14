@@ -66,11 +66,16 @@
 local ROOT     = assert(os.getenv("BOT_ROOT"),     "BOT_ROOT missing")
 local game     = assert(os.getenv("BOT_GAME_ID"),  "BOT_GAME_ID missing")
 local scene    = assert(os.getenv("BOT_SCENE"),    "BOT_SCENE missing")
-local side     = assert(os.getenv("BOT_SIDE"),     "BOT_SIDE missing")
-local SHOTDIR  = assert(os.getenv("BOT_OUTPUT"),   "BOT_OUTPUT missing")
+-- 单实例 run.py 走环境变量；双实例 link 时同一进程两个核共享 env，
+-- 由 _link_entry.lua 按 ROM 头标题设置 BOT_LINK_* 全局，再 dofile main.lua。
+local side     = os.getenv("BOT_SIDE") or _G.BOT_LINK_SIDE
+local SHOTDIR  = os.getenv("BOT_OUTPUT") or _G.BOT_LINK_OUTPUT
+assert(side, "BOT_SIDE / BOT_LINK_SIDE missing")
+assert(SHOTDIR, "BOT_OUTPUT / BOT_LINK_OUTPUT missing")
+_G.BOT_SIDE_ACTIVE = side   -- 场景脚本可据此分侧（双实例 link 两个核共用 env）
 
-local SAV_PROOF = os.getenv("BOT_SAV_PROOF") or ""   -- hex 字节串
-local SAV_POS   = os.getenv("BOT_SAV_POS")   or ""   -- "MapName:x:y"
+local SAV_PROOF = os.getenv("BOT_SAV_PROOF") or _G.BOT_LINK_SAV_PROOF or ""   -- hex 字节串
+local SAV_POS   = os.getenv("BOT_SAV_POS")   or _G.BOT_LINK_SAV_POS   or ""   -- "MapName:x:y"
 
 -- settle 调参：连续多少帧画面不变算稳定 / 一次 settle 最多等多少帧
 local SETTLE_NEED    = tonumber(os.getenv("BOT_SETTLE_NEED")) or 6
@@ -103,6 +108,15 @@ local function log(s) lf:write(s .. "\n"); lf:flush() end
 local function stop(code, message)
     log(message)
     lf:close(); csv:close()
+    if _G.BOT_LINK_OUTPUT then
+        -- 双实例 link：一个核跑完/出错时进程里另一个核还在跑；这里不能 os.exit
+        -- （os.exit 会把整个 mGBA 连同另一侧一起杀掉，导致对照取证只剩一侧）。
+        -- 改成停住本核（清输入 + 标记完成/失败），由 runner 等两侧都结束或超时再杀进程。
+        emu:setKeys(0)
+        _G.BOT_LINK_DONE = true
+        _G.BOT_LINK_RC = code
+        error({ link_done = true })
+    end
     os.exit(code)
 end
 
@@ -676,7 +690,10 @@ local function settle_begin(reason, fr, await_addr, await_val, await_to,
     S.pos_axis = pos_axis
     S.last_px, S.last_py = nil, nil
     S.last_move_fr = fr
-    S.walk_released = false
+    -- ★ 无按键的 await_pos（walk_mask=nil）不存在「松手」动作，
+    --   直接视为已松手；否则 hit 条件里 `S.walk_released and ...` 永远为假，
+    --   await_pos 只能靠 soft 超时白等 400 帧（2026-12-14 实测）。
+    S.walk_released = (walk_mask == nil)
     -- talk：等「真实文本窗口」出现
     S.talk_to = SETTLE_TIMEOUT
 end
@@ -1934,7 +1951,7 @@ end
 --   frame 只保留「兜底退出」，避免 keysRead 万一停摆时静默挂死。
 local LAST_TICK = 0
 
-callbacks:add("keysRead", function()
+local cb_keys = function()
     local fr = emu:currentFrame()
     LAST_TICK = fr
 
@@ -2226,15 +2243,30 @@ callbacks:add("keysRead", function()
         if ELEFT <= 0 then advance(fr) end
         return
     end
-end)
+end
 
 -- 兜底：keysRead 万一长时间不触发（游戏卡在不读输入的循环里），
 -- 也要报错退出而不是静默挂起。
-callbacks:add("frame", function()
+local cb_frame = function()
     local fr = emu:currentFrame()
     if LAST_TICK > 0 and fr - LAST_TICK > 3000 then
         stop(1, string.format(
             "[ERR] 输入回调停摆 fr=%d last_tick=%d idx=%d/%d phase=%s",
             fr, LAST_TICK, IDX, #STEPS, PHASE))
     end
-end)
+end
+
+-- ---- 回调注册 --------------------------------------------------------------
+-- 用 pcall 包住回调体：双实例 link 下本核跑完后 stop() 抛 {link_done=true}
+-- 把本核从回调里摘掉，同时另一个核继续跑。
+local function guard(fn)
+    return function(...)
+        local ok, err = pcall(fn, ...)
+        if not ok then
+            if type(err) == "table" and err.link_done then return end
+            error(err)
+        end
+    end
+end
+callbacks:add("keysRead", guard(cb_keys))
+callbacks:add("frame", guard(cb_frame))
