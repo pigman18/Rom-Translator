@@ -372,6 +372,22 @@ for i, st in ipairs(STEPS) do
             stop(1, string.format("[ERR] tap_if step %d bad n", i))
         end
         total_frames = total_frames + st.n
+    elseif st.act == "press_until" then
+        -- ★ 循环按键直到内存条件满足（2026-12-15 新增，华丽大赛出招菜单用）。
+        --   两侧译文/动画速度不同，盲按固定次数会在不同步数到达菜单；
+        --   本动作每按一次 key（默认 A）后松手等 gap 帧，逐帧读 u16@addr，
+        --   一旦 == value 连续 4 帧就立刻停手并进入下一步（不再多按）。
+        if type(st.addr) ~= "number" or type(st.value) ~= "number" then
+            stop(1, string.format("[ERR] press_until step %d needs addr/value", i))
+        end
+        local k = st.key or "A"
+        if KEYBIT[k] == nil then
+            stop(1, string.format("[ERR] press_until step %d bad key %s", i, tostring(k)))
+        end
+        if type(st.n) ~= "number" or st.n < 1 then
+            stop(1, string.format("[ERR] press_until step %d bad timeout n", i))
+        end
+        total_frames = total_frames + st.n
     elseif st.act == "roam" then
         -- ★★ 跨图漫游（2026-11-03 新增，为覆盖道馆/大赛）。
         --   为什么需要：实测「换地图改 .sav」无效，但**走位跨图有效**
@@ -1549,6 +1565,94 @@ local function hunt_step(fr)
     return true
 end
 
+-- ── 循环按键直到内存条件（press_until）运行态 ─────────────────────────────
+local PU_ACTIVE = false
+local PU_KEY    = "A"
+local PU_ADDR   = 0
+local PU_VAL    = 0
+local PU_TO     = 6000
+local PU_T0     = 0
+local PU_HOLD   = 4
+local PU_GAP    = 24
+local PU_PHASE  = "gap"
+local PU_LEFT   = 0
+local PU_STABLE = 0
+local PU_PRESSES = 0
+
+local function press_until_begin(st, fr)
+    PU_ACTIVE  = true
+    PU_KEY     = st.key or "A"
+    PU_ADDR    = st.addr
+    PU_VAL     = st.value
+    PU_TO      = st.n or 6000
+    PU_T0      = fr
+    PU_HOLD    = st.hold or 4
+    PU_GAP     = st.gap or 24
+    PU_PHASE   = "gap"
+    PU_LEFT    = 0
+    PU_STABLE  = 0
+    PU_PRESSES = 0
+    log(string.format(
+        "[PU] start f=%d key=%s until 0x%04X@0x%08X (timeout %d)",
+        fr, PU_KEY, PU_VAL, PU_ADDR, PU_TO))
+end
+
+-- 返回 true = 本帧已被 press_until 占用
+local function press_until_step(fr)
+    if not PU_ACTIVE then return false end
+
+    local cur = emu:read16(PU_ADDR)
+    if cur == PU_VAL then
+        -- 条件命中：立刻松手，连续 4 帧稳定才收尾，避免转场瞬时值
+        emu:setKeys(0)
+        PU_STABLE = PU_STABLE + 1
+        if PU_STABLE >= 4 then
+            PU_ACTIVE = false
+            log(string.format(
+                "[PU] hit f=%d presses=%d span=%d 0x%04X@0x%08X",
+                fr, PU_PRESSES, fr - PU_T0, cur, PU_ADDR))
+            advance(fr)
+            return true
+        end
+        return true
+    end
+    PU_STABLE = 0
+
+    if fr - PU_T0 > PU_TO then
+        emu:setKeys(0)
+        PU_ACTIVE = false
+        stop(1, string.format(
+            "[ERR] press_until 超时 f=%d step=%d：按了 %d 次 %s，"
+            .. "0x%04X@0x%08X 仍未到达（当前 0x%04X）",
+            fr, IDX, PU_PRESSES, PU_KEY, PU_VAL, PU_ADDR, cur))
+        return true
+    end
+
+    local mask = (1 << KEYBIT[PU_KEY])
+    if PU_PHASE == "press" then
+        emu:setKeys(mask)
+        PU_LEFT = PU_LEFT - 1
+        if PU_LEFT <= 0 then
+            emu:setKeys(0)
+            PU_PHASE = "gap"
+            PU_LEFT = PU_GAP
+        end
+        return true
+    end
+
+    -- gap：松手等待；到点再按一次
+    emu:setKeys(0)
+    if PU_LEFT > 0 then
+        PU_LEFT = PU_LEFT - 1
+        return true
+    end
+    PU_PRESSES = PU_PRESSES + 1
+    PU_PHASE = "press"
+    PU_LEFT = PU_HOLD
+    emu:setKeys(mask)
+    return true
+end
+
 -- ── 跨图漫游（roam）运行态 ─────────────────────────────────────────────────
 -- 只按方向推进，不用绝对坐标：换图会重置坐标，绝对坐标会立刻判"到位"。
 local ROAM_ACTIVE = false
@@ -1913,6 +2017,9 @@ advance = function(fr)
     elseif st.act == "hunt" then
         -- hunt 不需要 settle（它自己逐帧判 DISPCNT），直接起
         hunt_begin(st, fr)
+    elseif st.act == "press_until" then
+        -- press_until 自己逐帧读内存并按键，不需要 settle
+        press_until_begin(st, fr)
     elseif st.act == "tap_if" then
         -- 条件按键也要先等画面稳定，否则可能在上一个界面的过渡帧里判条件
         settle_begin("tap_if", fr)
@@ -1977,6 +2084,9 @@ local cb_keys = function()
 
     -- ①' 遇敌搜捕进行中：由它接管本帧（逐帧判 DISPCNT，一遇敌就 advance）
     if hunt_step(fr) then return end
+
+    -- ①'a 循环按键直到内存条件进行中
+    if press_until_step(fr) then return end
 
     -- ①'' 跨图漫游进行中：只按方向推进，不依赖绝对坐标
     if roam_step(fr) then return end
