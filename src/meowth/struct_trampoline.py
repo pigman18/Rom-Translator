@@ -1212,6 +1212,22 @@ def _find_name_fold_sites(
             other = rn2 if rm2 == rd1 else rm2
             if max(rd1, rn1, rd2, rn2, rm2) > 7:
                 continue
+            # 计算出的地址必须是 StringCopy(dst=r0, src=r1) 的**源**（r1），
+            # 否则是对 RAM 的写目标（如 Contest_CreatePlayerMon 的
+            # gContestMons[player].nickname = StringCopy(dst, name)，
+            # 0x080A9B78/7A）。把写目标折成指针解引用会写坏内存并清空昵称。
+            if rd2 != 1:
+                moved = False
+                for q in range(p + 4, bl, 2):
+                    if q + 2 > len(rom):
+                        break
+                    if struct.unpack_from("<H", rom, q)[0] == (
+                        0x1C01 | (rd2 << 3)
+                    ):
+                        moved = True
+                        break
+                if not moved:
+                    continue
             fs, fe = _func_bounds(rom, p)
             v = _reg_lits(fs, fe).get(rn1)
             if v is None:

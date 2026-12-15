@@ -490,14 +490,19 @@ static void grid_emit_tm2(TextPrinter *win, GridTarget *t,
     unsigned w0 = width_px >> 3;
     unsigned w1 = (width_px + adv_px) >> 3;
     uint32_t step = (uint32_t)(w1 - w0);
+    /* Small 字体（font 2/4）墨迹从 y=6 开始，列内 0..23 留给血条装饰，
+     * 只回写 24..63。Normal（font 3 等）墨迹从 y=2 开始，必须整列写入
+     * （含背景），否则 y=0..5 是残留脏数据、y=2..5 缺笔画。 */
+    unsigned fn = win_u8(win, WIN_FONTNUM_REAL);
+    unsigned start = (fn == 2u || fn == 4u) ? (GRID_PAIR_BYTES * 3u / 8u) : 0u;
 
     (void)phase;
-    for (i = GRID_PAIR_BYTES * 3u / 8u; i < GRID_PAIR_BYTES; ++i)
+    for (i = start; i < GRID_PAIR_BYTES; ++i)
         ((uint8_t *)(uintptr_t)(addr + i))[0] = p0[i];
     if (ncols > 1u) {
         uint8_t *q = (uint8_t *)(uintptr_t)(addr + GRID_PAIR_BYTES);
 
-        for (i = GRID_PAIR_BYTES * 3u / 8u; i < GRID_PAIR_BYTES; ++i)
+        for (i = start; i < GRID_PAIR_BYTES; ++i)
             q[i] = p1[i];
     }
     if (adv_px == 0u || step == 0u)
