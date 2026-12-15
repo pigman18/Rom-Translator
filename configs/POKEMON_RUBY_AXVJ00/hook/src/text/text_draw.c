@@ -552,7 +552,7 @@ typedef void (*GridEmitFn)(TextPrinter *win, GridTarget *t,
                            const uint8_t *p0, const uint8_t *p1,
                            unsigned ncols, unsigned delta, unsigned phase,
                            unsigned width_px, unsigned adv_px);
-typedef void (*GridSpaceFn)(TextPrinter *win);
+typedef void (*GridSpaceFn)(TextPrinter *win, unsigned phase, unsigned width_px);
 typedef void (*GridSkipFn)(TextPrinter *win, GridTarget *t,
                            unsigned delta, unsigned wpx);
 
@@ -568,20 +568,43 @@ typedef struct {
  * §10 两个绘制核心（合成像素）+ 每个 textMode 的入口
  * ===================================================================== */
 /* 空格（PCS 0x00）：buffered(tm2) 真刷空白字模；tm1 按日版语义写空白表项。 */
-static void grid_space_tm2(TextPrinter *win)
+/* ARCH: 根因=text_draw.c grid_space_tm2 空格按整格清空未按 phase 落位; 已修根因=按当前 pixel phase 仅清 8px 空格区域并保留前一汉字左半 */
+static void grid_space_tm2(TextPrinter *win, unsigned phase, unsigned width_px)
 {
     uint32_t addr = win_u32(win, WIN_TILE_DATA);
-    uint32_t v = (uint32_t)grid_bg(win) * 0x11111111u;
-    uint32_t *d = (uint32_t *)(uintptr_t)addr;
-    unsigned i;
+    uint8_t bg = grid_bg(win);
+    unsigned step = ((width_px + CHS_GLYPH_ADVANCE_JP_PX) >> 3)
+                  - (width_px >> 3);
+    uint8_t cell[GRID_PAIR_BYTES];
+    unsigned x, y;
 
-    for (i = 0u; i < GRID_PAIR_BYTES / 4u; ++i)
-        d[i] = v;
-    win_set_u32(win, WIN_TILE_DATA, addr + GRID_PAIR_BYTES);
+    if (step == 0u)
+        step = 1u;
+    if (phase == 0u) {
+        grid_pair_fill(cell, bg);
+        grid_pair_store(cell, addr);
+    } else {
+        /* 空格从当前 8px 格子的 phase 像素开始，跨到下一格；
+         * 保留当前格左半的前一字墨迹，只清空格覆盖的 8px 区域。 */
+        grid_pair_load(cell, addr);
+        for (y = 0u; y < 16u; ++y)
+            for (x = phase; x < 8u; ++x)
+                grid_pair_set(cell, x, y, bg);
+        grid_pair_store(cell, addr);
+        grid_pair_load(cell, addr + GRID_PAIR_BYTES);
+        for (y = 0u; y < 16u; ++y)
+            for (x = 0u; x < phase; ++x)
+                grid_pair_set(cell, x, y, bg);
+        grid_pair_store(cell, addr + GRID_PAIR_BYTES);
+    }
+    win_set_u32(win, WIN_TILE_DATA,
+                addr + (uint32_t)GRID_PAIR_BYTES * step);
 }
 
-static void grid_space_tm0(TextPrinter *win)
+static void grid_space_tm0(TextPrinter *win, unsigned phase, unsigned width_px)
 {
+    (void)phase;
+    (void)width_px;
     win_set_u8(win, WIN_CURSOR_TILE_X,
                (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + 1u));
     win_set_u16(win, WIN_TILE_OFFSET,
@@ -597,19 +620,23 @@ static void grid_space_tm0(TextPrinter *win)
  * 我们此前只推进游标不写，导致之前画在该格的旧字留下（两位数等级的第二位）。
  * 这里照日版原样写，不加相位/视口判据；日版只有一个 if(buffer)，由
  * UpdateTilemap 内部处理。 */
-static void grid_space_tm1(TextPrinter *win)
+static void grid_space_tm1(TextPrinter *win, unsigned phase, unsigned width_px)
 {
     uint16_t tb = win_u16(win, WIN_TILE_BASE);
 
+    (void)phase;
+    (void)width_px;
     UpdateTilemap_PreserveCursorX(win, tb, (uint16_t)(tb + 1u));
     win_set_u8(win, WIN_CURSOR_TILE_X,
                (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + 1u));
 }
 
-static void grid_space_tm3(TextPrinter *win)
+static void grid_space_tm3(TextPrinter *win, unsigned phase, unsigned width_px)
 {
     unsigned wpx;
 
+    (void)phase;
+    (void)width_px;
     win_set_u8(win, WIN_CURSOR_TILE_X,
                (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + 1u));
     wpx = grid_tm3_wpx(win) + CHS_GLYPH_ADVANCE_JP_PX;
@@ -746,7 +773,7 @@ static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
          * 不是场景特判：日版空格走 FontFunc 画空白字模，结果相同。
          * 血条框 up 片装饰由游戏侧 MonName_HealthboxCopy 负责，渲染器
          * 只写 dn 片（见 docs/通用/13-AI编程架构门禁规范.md）。 */
-        ops->space(win);
+        ops->space(win, phase, width_px);
         return;
     }
     if (!grid_setup(win, &t)) {
