@@ -181,7 +181,7 @@ CpuSet                                 equ 0x081B1294
 ; DrawMonDescriptorStatus: 日版 0x08068EB8（美版 party_menu.c:1129 同构）
 ; gDescriptorMapPtrs: 函数字面量 0x0835058C（单打 0..5 / 双打 6..11）
 ; IsDoubleBattle: 0x0807593C（函数内 bl；符号表标 UNVERIFIED，已反汇编核对）
-; Bug36_LabelPtrs: origin 8MB 尾部 0xFF 空洞 0x087FFF00（60B 文本/指针表）
+; Bug36_LabelPtrs: origin 8MB 尾部 0xFF 空洞 0x087FFF00（120B 文本/指针表，到 0x087FFF78；0x087FFF80 起为 PocketName）
 DrawMonDescriptorStatus               equ 0x08068EB8
 gDescriptorMapPtrs                    equ 0x0835058C  ; C: ADDR_DESC_MAP_PTRS
 IsDoubleBattle                        equ 0x0807593C

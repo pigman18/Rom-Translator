@@ -3185,3 +3185,53 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   （91 pairs），两侧 `[PROVE] OK`、manifest 对齐；translated 帧 080 的 `的` 前景
   恢复 11 列（x126..136）显示完整，帧 086 为 `主持人：2号选手！ / 映华的燕乐！`
   （无异常空格），帧 087 `恭喜！`。
+
+---
+
+## 五十五、BUG-64 华丽大赛选宠提示未汉化 + all 存档多只不能参赛（2026-12-16 修复并 bot 验证）
+
+- 现象：`all` 存档在 Lilycove 华丽大赛大厅报名，主菜单/类别菜单/确认提示
+  已是中文，选宠界面的状态提示仍为日文 `でられません` / `でられます`；
+  原始 all 存档队伍 6 只全部显示 `でられません`。
+- 根因（实测）：
+  - 选宠提示不是文本串，而是 `DrawMonDescriptorStatus`（JP `0x08068EB8`）
+    从描述符表 `0x083506F6` 直接写 BG0 map（7 列 × 2 行）。JP 选宠状态函数
+    `0x080F4B68` 调用 `CanMonParticipateInContest`（JP `0x080A9E3C`），
+    返回 0/3/4 画 offset `0x7E`（组 18：「でられません」6 字），
+    返回 1/2 画 offset `0x70`（组 16：「でられます」5 字）；原 hook 只接
+    0x00/0x8C/0x9A/0xA8 四个 offset，0x70/0x7E 回落原函数显示日文。
+  - all 存档位于 `LilycoveCity_ContestLobby` 13:4 (6,4)（Master 级，
+    `VAR_CONTEST_RANK=3`）。日版 `0x080A9E3C` 把当前类别缎带值与
+    `gSpecialVar_ContestRank`（`0x0300839A`）比较：`ribbon < rank` 返回 0。
+    原始 `all` 存档 6 只均满血、非蛋，5 项华丽大赛缎带字段全为 0，
+    因此全部返回 0，选宠界面 6 只全画 0x7E。
+- 修法：
+  - `DrawMonDescriptorStatus_entry.s` 增加 0x70/0x7E 走 C；
+    `DrawMonDescriptorStatus_hook.c` 增加 0x70→标签 4（tile 块 `0x163`）、
+    0x7E→标签 5（tile 块 `0x16A`）。选宠帧实测 tile `0x1A0` 被 BG0 map
+    `0x0600F3A8`（row14 col20）引用为昵称末字动态 tile，不能复用学习/
+    进化石的块 0；`0x163`/`0x16A` 在旧选宠帧实测 map 引用 0 次、内容全 0。
+    `patches/bug36_learn_status.asm` 追加 `可以参加`/`不能参加` 两个 4 字
+    F7 token 与指针（表扩为 120B，0x087FFF18..0x087FFF78，不碰
+    0x087FFF80 PocketName）。
+  - 保留原 all 存档不修改；`scripts/saves/allow_contest_mon.py` 派生
+    `bot/scenes/POKEMON_RUBY_AXVJ00/saves/contest_all_allowed.sav`：
+    slot0 缎带字段 `0x00008000 → 0x0000B6DB`（五项华丽大赛缎带各 3，
+    保留 bit15 冠军缎带），重加密并重算扇区校验和；其余 5 只不变。
+- 验收：新产物 `64c98df1441e4da7f8ce2bd6c5afb0171d67e0abb12a35a1ddedc86a9dddd74a`
+  （`POKEMON_RUBY_AXVJ00_translated_new.gba`；标准 `meowth full` 输出，
+  主产物当时被 mGBA 占用，流水线回退写 `_new`）。
+  `_probe_contest_all` `20261216T005300_878392`：82 frame-aligned pairs、
+  两侧 `[PROVE] OK`；translated 帧 032–048 选宠界面 6 个描述符区域逐像素一致，
+  帧 048 描述符 map 指向新块 `0x163`（`可以参加`）/`0x16A`（`不能参加`），
+  块引用全部落在 6 个描述符 map 区（10+50 格），原 `0x1A0` 昵称 tile 未改
+  （帧 048 的 BG0 map `0x0600F3A8` 仍为 `0xF1A0`，tile `0x1A0` 与旧翻译帧逐字节一致，
+  姓名行 x128..176 与旧翻译帧逐像素一致）；帧 048 为 slot0 `可以参加` + 其余 5 只
+  `不能参加`（origin 同帧 `でられます` + 5×`でられません`），帧 071/082 报名成功
+  提示两页中文；全部 82 帧已查看无空白/错位帧。
+- 回归（同产物）：`bug36_learn_move` 20261216T005314_886311（13 pairs）、
+  `bug36_learn_tm24` 20261216T005555_290265（13 pairs）、
+  `bug36_learn_tm34` 20261216T005611_402797（13 pairs）、
+  `bug37_stone_party` 20261216T005330_943584（8 pairs），两侧均
+  `[PROVE] OK`；帧 010/007 与上一版回归帧逐像素一致；学习列表
+  `可以学习/不能学习`、进化石 `不能使用` 正常。

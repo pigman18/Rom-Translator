@@ -1,21 +1,25 @@
 ; =============================================================================
-; [BUG-36/37] 队伍列表状态描述符文本（TM/HM 学习 + 进化石；patch 注入文本/指针）
+; [BUG-36/37/64] 队伍列表状态描述符文本（TM/HM 学习 + 进化石 + 华丽大赛）
 ; -----------------------------------------------------------------------------
 ; 这部分不是普通文本串：DrawMonDescriptorStatus（日版 0x08068EB8）从预渲染
 ; 描述符表取 7×2 tile 号直接写 BG0 map。hook（src/party/DrawMonDescriptorStatus_*）
 ; 负责主渲染；本 patch 只提供 hook 读取的标签指针与 F7 文本。
 ;
-; 地址 0x087FFF00：origin 8MB 尾部连续 0xFF 空洞（当前产物同区也全 0xFF），
-; 不与字体/翻译/扩展区分配冲突。60B：
-;   0x00  3 × u32 标签指针
-;   0x0C  可学习  4 × F7 00 hi lo
-;   0x1C  不可学  4 × F7 00 hi lo
-;   0x2C  已学会  4 × F7 00 hi lo
+; 地址 0x087FFF00：origin 8MB 尾部连续 0xFF 空洞，不与 PocketName（0x087FFF80）
+; 等既有注入区冲突。120B：
+;   0x00  6 × u32 标签指针
+;   0x18  可以学习  4 × F7 00 hi lo
+;   0x28  不能学习  4 × F7 00 hi lo
+;   0x38  已经学会  4 × F7 00 hi lo
+;   0x48  不能使用  4 × F7 00 hi lo
+;   0x58  可以参加  4 × F7 00 hi lo（华丽大赛 choice，0x70「でられます」）
+;   0x68  不能参加  4 × F7 00 hi lo（华丽大赛 status，0x7E「でられません」）
 ;
 ; charmap 码位（configs/POKEMON_RUBY_AXVJ00/charmap.txt）：
 ;   可 0x07D7 / 以 0x0F24 / 学 0x0E90 / 习 0x0DD4
 ;   不 0x01D6 / 能 0x09D2
 ;   已 0x0F21 / 经 0x075D / 会 0x056E
+;   参 0x01E9 / 加 0x05BE
 ; =============================================================================
 .org Bug36_LabelPtrs
 
@@ -24,6 +28,8 @@ Bug36_LabelTable:
     .word Bug36_TextNotAble
     .word Bug36_TextLearned
     .word Bug36_TextCantUse
+    .word Bug36_TextCanEnter
+    .word Bug36_TextCannotEnter
 
 Bug36_TextAble:                 ; 可以学习 (0x8C)
     .byte 0xF7, 0x00, 0x07, 0xD7
@@ -48,3 +54,15 @@ Bug36_TextCantUse:              ; 不能使用 (0x00)
     .byte 0xF7, 0x00, 0x09, 0xD2
     .byte 0xF7, 0x00, 0x0B, 0xF5
     .byte 0xF7, 0x00, 0x0F, 0x71
+
+Bug36_TextCanEnter:             ; 可以参加 (0x70)
+    .byte 0xF7, 0x00, 0x07, 0xD7
+    .byte 0xF7, 0x00, 0x0F, 0x24
+    .byte 0xF7, 0x00, 0x01, 0xE9
+    .byte 0xF7, 0x00, 0x05, 0xBE
+
+Bug36_TextCannotEnter:          ; 不能参加 (0x7E)
+    .byte 0xF7, 0x00, 0x01, 0xD6
+    .byte 0xF7, 0x00, 0x09, 0xD2
+    .byte 0xF7, 0x00, 0x01, 0xE9
+    .byte 0xF7, 0x00, 0x05, 0xBE

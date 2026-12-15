@@ -34,7 +34,7 @@
 DrawMonDescriptorStatus_Hook:
     push {r0, r1, r2, r3, lr}       @ 20B；[sp,#16] = 调用者 lr
 
-    @ 只有 0x00 / 0x8C / 0x9A / 0xA8 需要走 C；其它 offset 直接重放原函数
+    @ 只有 0x00 / 0x8C / 0x9A / 0xA8 / 0x70 / 0x7E 需要走 C；其它 offset 直接重放原函数
     cmp  r1, #0x00
     beq  _DMD_target
     cmp  r1, #0x8C
@@ -42,6 +42,10 @@ DrawMonDescriptorStatus_Hook:
     cmp  r1, #0x9A
     beq  _DMD_target
     cmp  r1, #0xA8
+    beq  _DMD_target
+    cmp  r1, #0x70
+    beq  _DMD_target
+    cmp  r1, #0x7E
     beq  _DMD_target
     b    _DMD_replay
 
