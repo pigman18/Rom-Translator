@@ -56,3 +56,19 @@ TradeName_Print_Tramp:
 .org 0x080478CC
     .dh (TradeMonName_Hook | 1) & 0xFFFF
     .dh ((TradeMonName_Hook | 1) >> 16) & 0xFFFF
+
+; =============================================================================
+; Trade 摘要确认页名称行（2026-12-15）
+; -----------------------------------------------------------------------------
+; 0x0804755C 原为 bl sub_804A2B4（拼 nickname+性别+／Ｌｖ+等级）。新跳板放
+; 0x081B5148（原版/FontType1Map 前空洞里的 8B 连续 00，0x081B5150 party 钩之前）。
+; 该调用点只用于摘要页名称行；其余窗口/首页名单不经过。
+; =============================================================================
+.org 0x0804755C
+    bl TradeSummaryName_Tramp
+
+.org 0x081B5148
+TradeSummaryName_Tramp:
+    ldr r3, =(TradeSummaryName_Build | 1)
+    bx r3
+    .pool

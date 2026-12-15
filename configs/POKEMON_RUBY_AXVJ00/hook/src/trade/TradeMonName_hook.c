@@ -151,3 +151,71 @@ void TradeName_Print(void *win, const uint8_t *text, uint16_t tile_start_offset,
     ((TradeTextPrintFn)(uintptr_t)TRADE_TEXT_INIT_PRINT)(
         win, text, tile_start_offset, left, top);
 }
+
+/* ============================================================================
+ * 交易确认摘要页名称行（2026-12-15）
+ * ----------------------------------------------------------------------------
+ * 原函数 @0x08047684：从队伍读原始昵称 + 性别 + "／Ｌｖ" + 等级拼串；首页
+ * 名单的 0x080478C8 hook 不经过这里，所以摘要行仍是日文种名。
+ * 在唯一调用点 0x0804755C 前接一层：先让原函数完整生成串（保留性别/等级/
+ * 蛋等全部分支与原返回长度），再把开头昵称段按中文物种名表替换；自定义
+ * 昵称查不到表则原样返回。不修改存档。
+ * ========================================================================== */
+typedef uint8_t (*TradeSummaryNameOrigFn)(uint8_t *out, uint8_t whichParty,
+                                          uint8_t whichPokemon);
+typedef uint32_t (*TradeGetMonDataFn)(const void *mon, uint32_t field,
+                                      void *out);
+
+#define TRADE_SUMMARY_NAME_ORIG 0x08047685u
+#define TRADE_GET_MON_DATA      0x08039f25u
+#define TRADE_PARTY0_BASE       0x03004290u
+#define TRADE_PARTY1_BASE       0x030044F0u
+#define TRADE_MON_STRUCT_SIZE   100u
+#define TRADE_SUMMARY_CAP       40u
+
+uint8_t TradeSummaryName_Build(uint8_t *out, uint8_t whichParty,
+                               uint8_t whichPokemon)
+{
+    uint8_t raw[16];
+    uint8_t cn[24];
+    uint8_t suffix[TRADE_SUMMARY_CAP];
+    const uint8_t *mon;
+    uint8_t orig_len;
+    unsigned raw_len = 0u, cn_len = 0u, total = 0u, suffix_len, i;
+
+    orig_len = ((TradeSummaryNameOrigFn)(uintptr_t)TRADE_SUMMARY_NAME_ORIG)(
+        out, whichParty, whichPokemon);
+    if (!out)
+        return orig_len;
+
+    mon = (const uint8_t *)(uintptr_t)(
+        (whichParty == 0u) ? TRADE_PARTY0_BASE : TRADE_PARTY1_BASE)
+        + (uint32_t)whichPokemon * TRADE_MON_STRUCT_SIZE;
+    for (i = 0u; i < sizeof(raw); ++i)
+        raw[i] = 0xFFu;
+    ((TradeGetMonDataFn)(uintptr_t)TRADE_GET_MON_DATA)(mon, 2u, raw);
+
+    if (!TradeMonName_ReplaceInto(raw, cn, sizeof(cn)))
+        return orig_len;
+
+    while (raw_len < 10u && raw[raw_len] != 0xFFu)
+        ++raw_len;
+    while (cn_len < sizeof(cn) && cn[cn_len] != 0xFFu)
+        ++cn_len;
+    while (total < TRADE_SUMMARY_CAP && out[total] != 0xFFu)
+        ++total;
+    if (total < raw_len)
+        return orig_len;
+    suffix_len = total - raw_len;
+    if (cn_len + suffix_len + 1u > TRADE_SUMMARY_CAP)
+        return orig_len;
+
+    for (i = 0u; i < suffix_len; ++i)
+        suffix[i] = out[raw_len + i];
+    for (i = 0u; i < cn_len; ++i)
+        out[i] = cn[i];
+    for (i = 0u; i < suffix_len; ++i)
+        out[cn_len + i] = suffix[i];
+    out[cn_len + suffix_len] = 0xFFu;
+    return (uint8_t)(cn_len + suffix_len);
+}

@@ -77,6 +77,81 @@ static unsigned grid_width_adv(const uint8_t *text, uint16_t index, unsigned adv
     return w;
 }
 
+/* tm0 换行对齐：日版 8px 字符每字推进 2 tile，恰好占满整列；中文 12px
+ * 字形按 floor(宽度/8) 推进 TILE_OFFSET，奇数个汉字行尾只推进了半列，
+ * 下一行会复用上一行最后一列 tile。原版 newline（JP 0x08002DF2）不补列，
+ * 这里在换行前按本行实际占用的 tile 列数补齐到下一个空格列。 */
+static unsigned grid_tm0_line_align_tiles(TextPrinter *win,
+                                          const uint8_t *text, uint16_t index)
+{
+    const uint8_t *tpl = win_template(win);
+    unsigned tpl_font = (tpl != 0) ? tpl[8] : win_u8(win, WIN_FONTNUM_REAL);
+    unsigned fn = tpl_font;
+    unsigned w = 0u, cols = 0u;
+    uint16_t i = 0u;
+    GridFontSel sel;
+
+    while (i < index) {
+        uint8_t c = text[i];
+
+        if (c == 0xFFu)
+            break;
+        if (c == 0xFEu || c == 0xFBu) {
+            w = 0u;
+            cols = 0u;
+            ++i;
+            continue;
+        }
+        if (c == 0xFCu) {
+            uint8_t t = (i + 1u < index) ? text[i + 1u] : 0u;
+
+            if (t == 0x06u && i + 2u < index)
+                fn = text[i + 2u];              /* FC_FONT */
+            else if (t == 0x07u)
+                fn = tpl_font;                  /* FC_DEFAULTFONT */
+            i = (uint16_t)(i + 2u + fc_arg_count(t));
+            continue;
+        }
+        if (c == 0xF7u && i + 3u < index && text[i + 1u] == 0u) {
+            grid_font_select((uint8_t)fn, &sel);
+            {
+                unsigned end_col = (w + sel.ink_w + 7u) >> 3;
+
+                if (end_col > cols)
+                    cols = end_col;
+            }
+            w += sel.advance;
+            i = (uint16_t)(i + 4u);
+            continue;
+        }
+        if (c >= PCS_CTRL_BASE) {
+            ++i;
+            continue;
+        }
+        if (c == 0x00u) {
+            w += CHS_GLYPH_ADVANCE_JP_PX;       /* 空格：推进一列、不落墨 */
+            ++i;
+            continue;
+        }
+        {
+            unsigned end_col =
+                (w + CHS_GLYPH_ADVANCE_JP_PX + 7u) >> 3;
+
+            if (end_col > cols)
+                cols = end_col;
+        }
+        w += CHS_GLYPH_ADVANCE_JP_PX;
+        ++i;
+    }
+    {
+        unsigned used_cols = w >> 3;
+
+        if (cols > used_cols)
+            return 2u * (cols - used_cols);
+    }
+    return 0u;
+}
+
 /* =====================================================================
  * §12 textMode 分发表（pokeruby sPrintGlyphFuncs[textMode] 同构）
  * ===================================================================== */
@@ -125,8 +200,23 @@ int PrintNextChar_Hook(TextPrinter *win)
 
     win_set_u16(win, WIN_TEXT_INDEX, (uint16_t)(index + 1u));
 
-    if (c >= PCS_CTRL_BASE)
+    if (c >= PCS_CTRL_BASE) {
+        if ((c == 0xFEu || c == 0xFBu)
+            && win_u8(win, WIN_TEXTMODE) == 0u) {
+            const uint8_t *tpl = win_template(win);
+
+            if (tpl != 0 && win_u32(tpl, 0x10u) != 0u) {
+                unsigned extra =
+                    grid_tm0_line_align_tiles(win, text, index);
+
+                if (extra != 0u)
+                    win_set_u16(win, WIN_TILE_OFFSET,
+                                (uint16_t)(win_u16(win, WIN_TILE_OFFSET)
+                                           + extra));
+            }
+        }
         return grid_control(win, c, (uint16_t)(index + 1u));
+    }
 
     /* fontNum 分派：Small/Normal 选库 + advance（流宽度累计口径） */
     grid_font_select(win_u8(win, WIN_FONTNUM_REAL), &fsel);

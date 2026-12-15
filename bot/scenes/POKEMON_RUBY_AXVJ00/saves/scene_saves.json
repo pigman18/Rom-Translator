@@ -349,7 +349,9 @@
     "_probe_link_trade9": "pc_warp.sav",
     "_probe_link_trade10": "pc_warp.sav",
     "_probe_link_trade_home": "pc_warp.sav",
-    "_probe_link_window": "pc_warp.sav"
+    "_probe_link_window": "pc_warp.sav",
+    "_probe_link_trade_full": "pc_warp.sav",
+    "_probe_link_trade_5char": "trade_5char.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"
