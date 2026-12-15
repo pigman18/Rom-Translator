@@ -312,6 +312,52 @@ def _scan_split_mul(rom: bytes, lo: int, hi: int, stride: int) -> list[tuple[int
     return out
 
 
+def _resolve_base_index_shift(
+    rom: bytes, ldr_off: int, old_stride: int,
+) -> tuple[int, str, int, int, int] | None:
+    """在 ldr 后的 ``adds base, base, idx`` 处反查 idx 的最近移位定义。
+
+    仅用于同一函数的多个 ldr 被线性求解器归并到同一站点时做兜底。
+    返回 ``(shift_off, mn, imm, rd, rs)``；无法确认则返回 None。
+    """
+    ins = decode(rom, ldr_off)
+    if ins is None or ins.mn != "ldr_pc" or ins.rd is None:
+        return None
+    base_reg = ins.rd
+    idx_reg = None
+    consumer_off = None
+    for off in range(ldr_off + 2, min(len(rom) - 2, ldr_off + 20), 2):
+        cur = decode(rom, off)
+        if cur is None:
+            return None
+        if cur.mn == "adds":
+            # adds rd, rs, rn：rs / rn 里一个是 base，另一个是 index
+            if cur.rs == base_reg and cur.rn != base_reg:
+                idx_reg, consumer_off = cur.rn, off
+                break
+            if cur.rn == base_reg and cur.rs != base_reg:
+                idx_reg, consumer_off = cur.rs, off
+                break
+        if cur.mn == "add_hi":
+            if cur.rd == base_reg or cur.rn == base_reg:
+                continue
+        if cur.mn in ("b", "bcond", "bx", "bl", "pop"):
+            break
+    if idx_reg is None or consumer_off is None:
+        return None
+
+    fstart, _fend = _func_bounds(rom, ldr_off, limit=0x600)
+    for off in range(consumer_off - 2, max(-2, fstart - 2), -2):
+        cur = decode(rom, off)
+        if cur is None or cur.rd != idx_reg:
+            continue
+        if cur.mn == "lsls" and cur.imm and (1 << cur.imm) == old_stride:
+            return off, cur.mn, cur.imm, cur.rd, cur.rs
+        # 最近的定义不是等步长移位 → 不继续往前猜
+        return None
+    return None
+
+
 def plan_stride_rewrite(
     rom: bytes,
     base: int,
@@ -336,6 +382,7 @@ def plan_stride_rewrite(
     ldrs = find_ldrs(rom, base, skip_lits=skip_lits)
     plan.n_ldrs = len(ldrs)
     seen_mov: set[int] = set()
+    used_sites: set[int] = set()
 
     for ldr in ldrs:
         # ⚠️ 用 solve_site_auto（三档起点兜底），不是裸 solve_site。
@@ -364,8 +411,34 @@ def plan_stride_rewrite(
                 ))
                 continue
 
+            site = r.insn_off
+            if site in used_sites:
+                # 同一函数里多个 ldr 站点共用 literal/路径时，线性符号执行可能
+                # 把不同分支的移位归到同一处（实测华丽大赛出招菜单
+                # 0x0A7846 被误归到 0x0A775C，真正计算在 0x0A7818）。
+                # 在 ldr 后的 base+index 指令处反查 index 寄存器的最近定义，
+                # 找到另一条等步长移位指令。
+                alt = _resolve_base_index_shift(rom, ldr, old_stride)
+                if alt is not None and alt[0] not in used_sites:
+                    site, alt_mn, alt_imm, alt_rd, alt_rs = alt
+                    new_imm = alt_imm + delta
+                    if 0 <= new_imm <= 31:
+                        used_sites.add(site)
+                        plan.patches.append(Patch(
+                            offset=site,
+                            data=thumb_shift(alt_mn, alt_rd, alt_rs, new_imm),
+                            label=f"K={old_stride} {alt_mn} #{alt_imm}→#{new_imm} "
+                                  f"(stride {old_stride}→{new_stride}) ← ldr 0x{ldr:06X}",
+                        ))
+                        continue
+                plan.skipped.append(Skipped(
+                    ldr_off=ldr, stride=r.stride,
+                    reason=f"移位站点 0x{site:06X} 与前站重复且未找到替代站点",
+                ))
+                continue
+            used_sites.add(site)
             plan.patches.append(Patch(
-                offset=r.insn_off,
+                offset=site,
                 data=thumb_shift(r.insn_mn, r.insn_rd, r.insn_rs, new_imm),
                 label=f"K={r.stride} {r.insn_mn} #{r.insn_imm}→#{new_imm} "
                       f"(stride {old_stride}→{new_stride}) ← ldr 0x{ldr:06X}",

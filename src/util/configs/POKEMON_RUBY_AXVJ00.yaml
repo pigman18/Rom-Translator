@@ -513,6 +513,18 @@ tiles:
     palette: '0x083D4238'
     pointers:
     - '0x0810C6EC'
+  - id: contest_applause
+    label: 华丽大赛兴奋槽位图（OBJ 64x32）
+    default: true
+    address: '0x087E6344'
+    format: 4bpp
+    compression: lz77_swap
+    sprite_size: 64x32
+    count: 1
+    palette: '0x087E64F0'
+    palette_size: 32
+    pointers:
+    - '0x0839EFCC'
   modules: null
 gdb:
 - name: MenuPrint

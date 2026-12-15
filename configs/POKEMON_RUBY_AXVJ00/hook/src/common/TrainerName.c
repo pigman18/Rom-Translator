@@ -163,6 +163,12 @@ uint32_t PlaceholderString_Hook(uint32_t id)
             return (uint32_t)(uintptr_t)cn;
     }
     {
+        extern const uint8_t *ContestTrainerName_Lookup(const uint8_t *p);
+        const uint8_t *cn = ContestTrainerName_Lookup((const uint8_t *)(uintptr_t)p);
+        if (cn)
+            return (uint32_t)(uintptr_t)cn;
+    }
+    {
         /* 交换等场景的字符串占位符（\03/\04 等）会返回 gStringVar 里的
          * 宝可梦原始昵称（日文种名）；与其它显示入口一致，未改名时换中文表。 */
         extern uint32_t MonName_ReverseLookupJp(const uint8_t *p);

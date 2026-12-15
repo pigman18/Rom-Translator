@@ -3080,3 +3080,81 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
 | BUG-58 | 结果页右侧选手名仍为日文：`/エミカ`、`/ゲンキ`、`/イチロウ` 等；CN 参考为中文名（彩浩/展宏/元晖等） | 同上 | ✅ 已修（2026-12-15）：`ContestResult_PrintRow` 替换 `0x080BD49C`，对手训练家名查 CN 参考 ROM 0x083C9424 解码的 60 条对照表，玩家名走 `TrainerName_ForDisplayText`；训练家名固定 left=15（x120），去掉原文 `/`（以五字宝可梦名实测定标：left=14 会裁末字右缘，left=15 完整放下）。bot 结果页帧 357/296 显示 君瑶/元晖/彰浩/祐树 等 |
 | BUG-59 | 结果页右侧宝可梦名仍为日文：`/バシャーモ` 等；显示路径/名字表未覆盖 | 同上 | ✅ 已修（2026-12-15）：对手昵称解引用 `struct_name_ptr_fold` 指针（并修正流水线读点扫描误把 `Contest_CreatePlayerMon` 写目标 0x080A9B78 当读点）；玩家昵称走 `MonName_ForDisplay`（火焰鸡/多刺菊石兽）。对手 60 条昵称同步为 CN 参考名。bot 普通帧 357（火焰鸡/祐树）与五字帧 296（多刺菊石兽/祐树）通过 |
 
+---
+
+## 五十二、BUG-60/61 出招专项：招式名错位与比赛名字直拷（2026-12-15 修复并 bot 逐帧验证）
+
+**BUG-60 出招菜单招式名错位（啄→起风、二连踢→聚宝功）**
+
+- 现象：`_probe_contest_play` translated 帧 004–012 菜单显示
+  `抓/起风/聚宝功/火焰踢`，origin 同帧为 `ひっかく/つつく/にどげり/ブレイズキック`；
+  但实际选中第 2/3 招后的表演消息正确显示 `二连踢`，说明战斗逻辑招式 ID 正常，仅菜单名字读错。
+- 根因（实测）：菜单绘制函数 `0x080A7708` 有两处 `lsls #3` 计算招式名表偏移
+  （`0x080A775C` 与 `0x080A7818`）。`table_stride.plan_stride_rewrite` 对
+  `ldr 0x080A7846` 线性求解时误把分支归到 `0x080A775C`，写出两条同址补丁，
+  漏补 `0x080A7818`，导致第二遍打印按旧 stride 8 读新表（64×8→index 16「起风」，
+  24×8→index 6「聚宝功」；move 10/299 读到空串不覆盖第一遍的正确名）。
+- 修法：`src/meowth/table_stride.py` 增加同函数重复站点检测 + `_resolve_base_index_shift`
+  （在 ldr 后 `adds base,base,idx` 反查 idx 最近移位定义）+ `used_sites` 去重；
+  产物 `0x080A775C=77 01`、`0x080A7818=74 01`。未加上层补丁。
+- 验收：产物 SHA256 `fe581a67…`；bot `_probe_contest_play` 20261215T182711
+  （91 pairs）translated 帧 004–015/027–028/040–041/053–054/066–067 全部显示
+  `抓/啄/二连踢/火焰踢`；五字存档 20261215T183400 同帧通过；
+  `_probe_contest_full` 20261215T182946 補充核对。
+
+**BUG-61 比赛过程/冠军横幅/赛后主持人的选手名仍是日文或空名**
+
+- 现象：旧产物结果页冠军横幅 `冠军！アキヒロ的 混！`，赛后主持人
+  `参赛号码1号アキヒロ！然后是 ！`；全流程对手消息空名/日文（如 `燕乐` 等名字在
+  gStringVar 直拷路径只能得到折叠后的 `FF` 空串或日文 trainerName）。
+- 根因（实测）：流水线把 `gContestOpponents.nickname` 折成 `FF 00+u32 指针`，
+  `trainerName` 保持日文；比赛内有 17 处 `StringCopy(gStringVarX, gContestMons[i].* )`
+  直接拷贝名字，未经过结果页/卡片钩子的 Resolve 层；`PlaceholderString_Hook`
+  只认玩家默认训练家名与日文物种名。
+- 修法：`ContestResult_hook.c` 增加 `ContestNameCopy` 统一适配器
+  （trainerName→ResolveTrainer；折叠 nickname→ResolveNickname；玩家未折叠
+  日文昵称原样放行给 PlaceholderString_Hook 按 species 映射）与
+  `ContestTrainerName_Lookup`（PlaceholderString_Hook 兜底）；
+  `contest/hooks_origin.s` 将 19 个显示直拷调用点改 `bl ContestNameCopy_Tramp`
+  （原 17 处 + 补挂 `0x080A8FD0`/`0x080A8FDA` 两处，补挂点由静态反汇编确认
+  src 为 `gContestMons[i].nickname`、返回值未使用，未在场景触发；跳板 `0x081B5078`）。
+  同步修正提示/赛后对话误译与分页占位符。
+- 验收：同上产物与运行；结果页帧 080 横幅 `冠军！祐树的 火焰鸡！`；
+  赛后对话帧 086/087 `主持人『参赛号码 4号 / 祐树！然后是 火焰鸡！` + `恭喜！`；
+  五字存档帧 029 `多刺菊石兽用 二连踢进行了表演！`、帧 079/080 5 字名完整不裁切；
+  `_probe_contest_full` 主帧 cf_001..cf_300 覆盖对手消息
+  `狼狼用 长嚎进行了表演！`、`燕乐用 燕返进行了表演！` 等全中文。
+
+
+---
+
+## 五十三、BUG-62 出招消息框右侧灰色残影（2026-12-15 修复并 bot 逐帧验证）
+
+- 现象：`_probe_contest_play` translated 帧 042–052、055–065、068–078
+  的空白消息框右内缘 `x136..139, y122..133` 出现灰色残字；origin 同位置干净。
+- 根因（`tools/pokeruby` + 反汇编 + GDB 实测）：
+  - 白框 BG2 内区为 BG0 map `cols1..17`，但文本区按 JP `sLineLength=16`：
+    比赛文本包装 `0x08003080` 写 `sLineLength=16`；`Text_ClearWindow` /
+    `ScrollWindowTextLines_TextMode0` 只清/滚 16 列；换行后
+    `tileDataOffset = 2*16+4 = 0x24`（tile `0x314`，与实测表项一致）。
+  - GDB `--gdb UpdTilemap --gdb-side translated` 日志（修复前）抓到
+    `win=0x0202E658 tm=0 tpl=0x081BB73C curX=1 curTX=16 curY=15 curTY=0 tile1=0x314 tile2=0x315`
+    写入 BG0 map `(x=17,y=15)`，来源为比赛消息
+    `评审员从\02身上\n移开了目光!\CC083C`：5 字宝可梦名展开后首行 11 个汉字
+    共 132px，超过 16 列×8px=128px，第 11 字溢到 padding 列 17；
+    旧绘制只清 `cols1..16`，陈旧 `f314/f315` 表项留在 col17。
+  - 同批 GDB 日志另抓到 `\04的宝可梦\n你喜欢上\02了啊!?` 第二行超 16 列
+    （写至 map x=20）；JP 原文按 8px 字宽均 ≤16 列，属中文 12px 译文行宽超限。
+- 修法（数据层根因修正，不新增清屏/补位）：在 `translate/lexicon/短语.json`
+  与 `translate/texts_translated.json` 同步重排比赛消息译文行：
+  两条已复现越界消息改为 `评审员从\02\n身上移开了目光!`、
+  `\04的宝可梦\n你迷上\02了!?`；同批检查并按引擎 tm0 落列规则重排其余
+  `\CC083C` 越界条目，使每行最大落列 ≤16。未改 `PrintNextChar` 与清窗几何。
+- 验收：新产物 SHA256
+  `b4e52f6feae4184b59a913f49cec01ff59aef40e8af20ab128aea7dea7e9ca39`；
+  `_probe_contest_play` 普通 20261215T205345（91 pairs）、五字 20261215T205433
+  （91 pairs），两侧 `[PROVE] OK`、manifest 对齐；两次运行的快照帧
+  027/028/029/040/041/042/053/054/055/066/067/068 的 BG0 col17 表项全 `0000`，
+  042–052/055–065/068–078 右 padding 与 origin 逐像素 diff 为空、残影像素计数 0；
+  `_probe_contest_full` 20261215T205622
+  （544 pairs，两侧 `[PROVE] OK`）回归通过。

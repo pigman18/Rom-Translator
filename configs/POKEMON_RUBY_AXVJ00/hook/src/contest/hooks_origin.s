@@ -30,3 +30,66 @@ ContestResult_GetCols_Tramp:
     ldr r3, =(ContestResult_PrintRow | 1)
     bx r3
     .pool
+
+; ── 比赛舞台选手卡片名字（2026-12-15）────────────────────────────────────
+; 0x080A9F98 PrintContestantTrainerNameWithColor / 0x080AA028 MonNameWithColor
+.org 0x080A9F98
+    ldr r3, =(ContestCard_TrainerWithColor | 1)
+    bx r3
+    .pool
+
+.org 0x080AA028
+    ldr r3, =(ContestCard_MonWithColor | 1)
+    bx r3
+    .pool
+
+; ── 比赛流程名字直拷（2026-12-15）──────────────────────────────────────
+; 流水线把 gContestOpponents.nickname 折成 FF 00+指针，trainerName 仍是日文；
+; 比赛内 19 处 StringCopy(gStringVarX, gContestMons[i].nickname/trainerName)
+; （原 17 处 + 补挂 0x080A8FD0/0x080A8FDA）改为统一走 ContestNameCopy
+; （按 src 偏移解析 CN 名；玩家未折叠昵称原样放行，交 PlaceholderString_Hook
+; 按 species 映射）。跳板放 0x081B5078 原版全 0 空洞。
+.org 0x080A80F4
+    bl ContestNameCopy_Tramp
+.org 0x080A8896
+    bl ContestNameCopy_Tramp
+.org 0x080A89D4
+    bl ContestNameCopy_Tramp
+.org 0x080A8B10
+    bl ContestNameCopy_Tramp
+.org 0x080A8CC6
+    bl ContestNameCopy_Tramp
+.org 0x080A8FD0
+    bl ContestNameCopy_Tramp
+.org 0x080A8FDA
+    bl ContestNameCopy_Tramp
+.org 0x080A90EE
+    bl ContestNameCopy_Tramp
+.org 0x080A9270
+    bl ContestNameCopy_Tramp
+.org 0x080A962C
+    bl ContestNameCopy_Tramp
+.org 0x080ACDC2
+    bl ContestNameCopy_Tramp
+.org 0x080BDC12
+    bl ContestNameCopy_Tramp
+.org 0x080BDC20
+    bl ContestNameCopy_Tramp
+.org 0x080BF842
+    bl ContestNameCopy_Tramp
+.org 0x080BF866
+    bl ContestNameCopy_Tramp
+.org 0x080BF93C
+    bl ContestNameCopy_Tramp
+.org 0x080BF97C
+    bl ContestNameCopy_Tramp
+.org 0x080BFF8E
+    bl ContestNameCopy_Tramp
+.org 0x080BFF9C
+    bl ContestNameCopy_Tramp
+
+.org 0x081B5078
+ContestNameCopy_Tramp:
+    ldr r3, =(ContestNameCopy | 1)
+    bx r3
+    .pool
