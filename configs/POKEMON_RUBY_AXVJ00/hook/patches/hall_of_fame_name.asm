@@ -21,3 +21,20 @@ HallOfFame_SpeciesLine_Tramp:
     bx  r3
 .org 0x081B50EC
     .word HallOfFame_SpeciesLine_C | 1
+
+; -----------------------------------------------------------------------------
+; 昵称段：同函数 0x0813DDDC `bl 0x0806F16C`（第二段打印，r0=昵称栈串）。
+; 主存档默认日文昵称（キノココ/タクシー?/タマゴ 等）在中文表反查后换成中文；
+; 自定义英文昵称反查不中保持原名。
+; 跳板放 0x081B505C..505F（4B 原版全零洞），字面量放 0x081B517C..517F
+; （4B 原版全零洞）；PC=0x081B5060 + #284 = 0x081B517C。
+; -----------------------------------------------------------------------------
+.org 0x0813DDDC
+    bl HallOfFame_NickLine_Tramp
+
+.org 0x081B505C
+HallOfFame_NickLine_Tramp:
+    ldr r3, [pc, #284]
+    bx  r3
+.org 0x081B517C
+    .word HallOfFame_NickLine_C | 1

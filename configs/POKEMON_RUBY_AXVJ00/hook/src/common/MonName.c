@@ -236,6 +236,14 @@ uint8_t *MonName_HealthboxCopy(uint8_t *dst, uint32_t mon)
 typedef void (*MenuPrintTextFn)(const uint8_t *str, uint32_t x, uint32_t y);
 #define MENU_PRINT_TEXT_ADDR 0x0806F16Du
 
+/* HallOfFame 名字行协作状态（单字节，0x0203FD31；实证恒零区
+ * 0x0203FC00..0x0203FDFF 内 FD31..FD3F 未被其它 hook 占用）：
+ *   0x00         = 昵称是自定义名（原样打印），物种 hook 照旧打印 "/中文物种名+性别"；
+ *   0x80 | col   = 昵称已等同默认物种名并按中文打印；物种 hook 只在 col 列
+ *                  补打性别/空格尾字节（不再重复 "/中文物种名"，避免 5 字名
+ *                  超出 HOF 文本窗右边界并覆盖昵称）。 */
+#define HOF_LAYOUT_SCRATCH 0x0203FD31u
+
 void HallOfFame_SpeciesLine_C(const uint8_t *src, uint32_t x, uint32_t y)
 {
     uint8_t out[64];
@@ -281,5 +289,75 @@ void HallOfFame_SpeciesLine_C(const uint8_t *src, uint32_t x, uint32_t y)
     for (i = 0u; i < 4u && t[i] != 0xFFu && k < 62u; ++i)
         out[k++] = t[i];                   /* 性别/空格尾部 */
     out[k] = 0xFFu;
+    {
+        unsigned raw = (unsigned)(*(volatile const uint8_t *)(uintptr_t)HOF_LAYOUT_SCRATCH);
+        *(volatile uint8_t *)(uintptr_t)HOF_LAYOUT_SCRATCH = 0u;
+        if (raw & 0x80u) {
+            /* 昵称已按默认物种中文名显示；只在昵称后补性别/空格尾字节 */
+            uint8_t tailout[8];
+            unsigned tk = 0u;
+            t = jp + jlen;
+            for (i = 0u; i < 4u && t[i] != 0xFFu; ++i)
+                tailout[tk++] = t[i];
+            tailout[tk] = 0xFFu;
+            if (tk > 0u)
+                ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(tailout, raw & 0x7Fu, y);
+            return;
+        }
+        ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(out, x, y);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * 殿堂（Hall of Fame）昵称段。
+ *
+ * 入口：JP 0x0813DDDC 处 `bl Menu_PrintText`（HallOfFame_PrintMonInfo 内
+ *       第二段打印，r0 指向栈上昵称串，最多 5 字节 + FF）。
+ *       主存档（默认日文昵称，如 キノココ / タマゴ）在中文引擎里显示日文；
+ *       按统一取名规则：昵称与原物种日文名（含截断前缀）/蛋名一致 → 用中文表
+ *       的名字；自定义昵称（如 ODDISH）反查不中 → 原样打印。
+ * ───────────────────────────────────────────────────────────────────── */
+void HallOfFame_NickLine_C(const uint8_t *src, uint32_t x, uint32_t y)
+{
+    uint8_t out[48];
+    const uint8_t *cn;
+    unsigned i, k;
+
+    if (!src)
+        return;
+    *(volatile uint8_t *)(uintptr_t)HOF_LAYOUT_SCRATCH = 0u;
+    cn = MonName_ReverseLookupJpPrefix(
+        src,
+        (const uint8_t *)(uintptr_t)JP_TABLE,
+        (const uint8_t *)(uintptr_t)CN_TABLE,
+        NAME_COUNT, JP_STRIDE, CN_STRIDE,
+        (const uint8_t *)(uintptr_t)EGG_NAME_ADDR);
+    if (!cn) {
+        ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(src, x, y);
+        return;
+    }
+    {
+        unsigned width = 0u;
+        k = 0u;
+        i = 0u;
+        while (i < CN_STRIDE && cn[i] != 0xFFu && k < 44u) {
+            if (cn[i] == 0xF7u && i + 3u < CN_STRIDE && cn[i + 1u] == 0u) {
+                out[k++] = cn[i++];
+                out[k++] = cn[i++];
+                out[k++] = cn[i++];
+                out[k++] = cn[i++];
+                width += 12u;
+            } else {
+                out[k++] = cn[i++];
+                width += 8u;
+            }
+        }
+        out[k] = 0xFFu;
+        {
+            unsigned col = (x & 0xFFu) + (width + 7u) / 8u;
+            *(volatile uint8_t *)(uintptr_t)HOF_LAYOUT_SCRATCH =
+                (uint8_t)(0x80u | (col & 0x7Fu));
+        }
+    }
     ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(out, x, y);
 }
