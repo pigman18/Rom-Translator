@@ -3504,3 +3504,47 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
 - 边界：仅覆盖首个四天王花月；其余四天王/冠军战未采集；未验证无金手指
   正常对战及敌方主动变化/先制招式文本；双打派宠与畏缩模板本轮未触发；
   存档英文昵称 `SCEPTILE` 原样显示未改。
+
+---
+
+## 六十二、冠军大吾战/殿堂大合照与宝可梦名中文接入（2026-12-16，bot 验证）
+
+- 场景：`_probe_hall_of_fame`（`bot/scenes/POKEMON_RUBY_AXVJ00/_probe_hall_of_fame.lua`），
+  默认存档 `all_hof_cr.sav`。最新运行 `20261216T151523_804078`（128 pairs、
+  两侧 `[PROVE] OK`）；产物 ROM SHA256
+  `c84e7f6bc6f469970c4d97affc4f2ac6faa3c13b369ff2130619fd92ab687c15`。
+- 直达冠军房间：用户最新 all 存档（SHA `4b236c71…`）已在通关后
+  `EverGrandeCity_HallOfFame` 16:11、`specialSaveWarp=1`，直接读档被传回
+  家里；由 `scripts/saves/derive_hof_champion_room.py` 从 `all_champion.sav`
+  派生 `all_hof_cr.sav`（清 SB2+0x09，SB1 location=16:4、mapLayoutId=116、
+  pos=(6,12)、清 mapView，重算 14/14 扇区校验）→ 读档即触发冠军房间
+  OnFrame 大吾战前剧情，无需穿墙/传送术。
+- 现象/根因（殿堂物种名仍日文）：JP 殿堂个体信息函数实测入口 `0x0813DCF4`
+  （符号表 `0x0813F5FC` 与实物错位），在 `0x0813DE2A..DE5E` 直接按日文表
+  `0x081CA354`（stride 6）拼 `'/' + 物种名 + 性别`，于 `0x0813DEDE`
+  `bl Menu_PrintText(0x0806F16C)` 打印；汉化旁置中文表 `0x089CA354`
+  （stride 24）但原表按约定不动，故中文产物下仍显示 `ジュカイン` 等。
+  原栈串段约 0x10B，无法直接塞入 4~5 汉字 F7 串。
+- 修法：`patches/hall_of_fame_name.asm` 把 `0x0813DEDE` 改跳跳板
+  `0x081B50E0`（原 4B 全零洞，`ldr r3,[pc,#8]; bx r3`），字面量
+  `HallOfFame_SpeciesLine_C|1` 放 `0x081B50EC`（原 4B 全零洞）；
+  `MonName.c` 新增 `HallOfFame_SpeciesLine_C`：按 `/` 后日文名反查同一物种
+  索引，用中文表 F7 串替换物种名并保留 `/`、性别字节与 `(x,y)` 调
+  `Menu_PrintText`，无匹配回退原串。实测产物字节
+  `0x0813DEDE: 77 f0 ff f8`、`0x081B50E0: 02 4b 18 47`、
+  `0x081B50EC: 3d 27 80 08`（C=0x0880273C）。`build.bat` 增导符号、
+  `main.asm` include 新补丁。
+- 验收：全部 128 帧逐帧查看：帧 111–119 六只殿堂展示为
+  `SCEPT/蜥蜴王♂`、`SWELL/大王燕♂`、`LINOON/直冲熊♂`、`BLAZI/火焰鸡♂`、
+  `SWAMP/巨沼怪♂`、`VENUS/妙蛙花♂`（文本 bbox x41..190 不越界）；帧
+  120–124 `登入名人堂恭喜！` 全队大合照；帧 127/128 玩家信息页稳定
+  （名字 RoC / IDNo.15933 / 时间 06:13 / 联盟冠军！恭喜你！）。对照 origin
+  同帧仍为日文假名。说明图
+  `images/POKEMON_RUBY_AXVJ00/hall_of_fame_20261216.png` 已由最新运行生成
+  （24 关键帧，2× NEAREST）。详见
+  `93-冠军大吾战与殿堂大合照宝可梦名接入-20261216.md`。
+- 边界：本轮仅接入殿堂物种名；原版昵称段最多 5 字节（SCEPTILE 显示 SCEPT）
+  保留；4~5 汉字物种名/蛋/无性别/PC 回看殿堂队伍画面未在本轮实测；场景
+  以金手指（9999/电光一闪/固定 RNG）固定冠军战；会心一击分支（另两次运行
+  实测）会令中间帧位次偏移但关键状态与结束页仍全采集；其余冠军战/结局对白
+  既有译文未全量审校。

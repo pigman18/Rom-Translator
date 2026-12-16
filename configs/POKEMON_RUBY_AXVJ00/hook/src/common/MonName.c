@@ -223,3 +223,63 @@ uint8_t *MonName_HealthboxCopy(uint8_t *dst, uint32_t mon)
     return dst + i;
 }
 
+
+/* ─────────────────────────────────────────────────────────────────────
+ * 殿堂（Hall of Fame）个体信息行的「/宝可梦名」段。
+ *
+ * 入口：JP 0x0813DEDE 处 `bl Menu_PrintText`（HallOfFame_PrintMonInfo 内
+ *       第三段打印，r0 指向栈上串：0xBA('/') + 日文物种名 + 性别/空格 + FF）。
+ *       JP 函数用 gSpeciesNames 日文表（stride 6）直接拼串，中文产物下仍显示
+ *       日文假名；改为用同一物种索引取中文表（0x089CA354, stride 24）的
+ *       F7 字串，保留原斜杠、性别字节与位置参数。无匹配时回退原串。
+ * ───────────────────────────────────────────────────────────────────── */
+typedef void (*MenuPrintTextFn)(const uint8_t *str, uint32_t x, uint32_t y);
+#define MENU_PRINT_TEXT_ADDR 0x0806F16Du
+
+void HallOfFame_SpeciesLine_C(const uint8_t *src, uint32_t x, uint32_t y)
+{
+    uint8_t out[64];
+    const uint8_t *cn = 0;
+    const uint8_t *t;
+    const uint8_t *jp;
+    unsigned sp, i, k, jlen = 0u;
+
+    if (!src)
+        return;
+    if (src[0] != 0xBAu) {                 /* 仅处理 '/' 开头的物种名段 */
+        ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(src, x, y);
+        return;
+    }
+    jp = src + 1u;
+    for (sp = 1u; sp < NAME_COUNT; ++sp) {
+        const uint8_t *cand = (const uint8_t *)(uintptr_t)(JP_TABLE + sp * JP_STRIDE);
+        for (i = 0u; i < JP_STRIDE; ++i) {
+            if (cand[i] == 0xFFu)
+                break;
+            if (cand[i] != jp[i])
+                break;
+        }
+        if (cand[i] == 0xFFu && i > 0u) {
+            uint8_t tail = jp[i];
+            if (tail == 0x00u || tail == 0xB5u || tail == 0xB6u || tail == 0xFFu) {
+                cn = (const uint8_t *)(uintptr_t)(CN_TABLE + sp * CN_STRIDE);
+                jlen = i;
+                break;
+            }
+        }
+    }
+    if (!cn) {
+        ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(src, x, y);
+        return;
+    }
+
+    k = 0u;
+    out[k++] = src[0];                     /* 原斜杠 '/' */
+    for (i = 0u; i < CN_STRIDE && cn[i] != 0xFFu && k < 52u; ++i)
+        out[k++] = cn[i];
+    t = jp + jlen;
+    for (i = 0u; i < 4u && t[i] != 0xFFu && k < 62u; ++i)
+        out[k++] = t[i];                   /* 性别/空格尾部 */
+    out[k] = 0xFFu;
+    ((MenuPrintTextFn)MENU_PRINT_TEXT_ADDR)(out, x, y);
+}

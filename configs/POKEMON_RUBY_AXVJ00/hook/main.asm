@@ -53,6 +53,7 @@
 .include "./patches/shop_money_shift.asm"
 .include "./patches/shop_price_shift.asm"
 .include "./patches/trainer_name.asm"
+.include "./patches/hall_of_fame_name.asm"
 .include "./patches/box_panel.asm"
 .include "./patches/pc_storage_zh.asm"
 .include "./patches/pcbox_boxname.asm"

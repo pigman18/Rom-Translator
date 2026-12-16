@@ -31,7 +31,8 @@
     "contest_all_allowed.sav": "2026-12-16 由 roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav（SHA be6129d7…，13:4 (6,4) Lilycove 大厅 Master 级）派生（scripts/saves/allow_contest_mon.py：slot0 五项大会缎带 0→3，保留冠军缎带位，重加密并重算扇区校验和）；其余 5 只仍为 0。用于 all 存档报名选宠提示（1 只可以参加 + 5 只不能参加）验收。",
     "all_berry_blender.sav": "2026-12-16 01:30 用户 all 存档（roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav，SHA d617d12a…）原样复制；位置 13:4 (18,10) Lilycove 大厅树果搅拌机前，树果口袋含 No01..No43 共 43 种。用于 _probe_berry_blender 树果选择菜单/全部 43 树果标签验收。",
     "_probe_berry_blend_play": "2026-12-16 新增：树果搅拌机正式搅拌/QTE 等待/排行榜/混合结果/宝可方块完成提示/再次混合询问/退出场景，复用 all_berry_blender.sav（13:4 (18,10) 树果搅拌机前；QTE 不按键纯等待，验证完成后全屏乱飘 BUG-68）。",
-    "all_champion.sav": "2026-12-16 用户最新 all 存档（roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav，SHA ce53399b…）原样复制；位置 16:0 (6,6) EverGrandeCity_SidneysRoom（首个四天王 Sidney/カゲツ房内，正对其前），队伍 6 只 Lv100×5+Lv32。用于冠军战/训练家对战文本排查与验收。"
+    "all_champion.sav": "2026-12-16 用户最新 all 存档（roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav，SHA ce53399b…）原样复制；位置 16:0 (6,6) EverGrandeCity_SidneysRoom（首个四天王 Sidney/カゲツ房内，正对其前），队伍 6 只 Lv100×5+Lv32。用于冠军战/训练家对战文本排查与验收。",
+    "all_hof_cr.sav": "2026-12-16 由 all_champion.sav 经 scripts/saves/derive_hof_champion_room.py 派生（清 specialSaveWarp，location=16:4 EverGrandeCity_ChampionsRoom，mapLayoutId=116，pos=(6,12)，清 mapView）；读档直接触发冠军房间大吾战前剧情。用于冠军战→殿堂大合照与宝可梦名显示验收。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -363,7 +364,8 @@
     "_probe_contest_all": "contest_all_allowed.sav",
     "_probe_berry_blender": "all_berry_blender.sav",
     "_probe_berry_blend_play": "all_berry_blender.sav",
-    "_probe_e4_sidney": "all_champion.sav"
+    "_probe_e4_sidney": "all_champion.sav",
+    "_probe_hall_of_fame": "all_hof_cr.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"
