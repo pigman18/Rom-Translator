@@ -3362,3 +3362,57 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   `battle_scent` 一次重跑均在 origin 等遇敌超时（场景 RNG 问题，与本产物
   无关），本轮未取得这两个战斗场景回归结果。详见
   `89-树果搅拌机选果与全树果标签场景-20261216.md`。
+
+
+---
+
+## 五十九、BUG-68 树果搅拌机完成后全屏乱飘（中文 F7 文本写爆 51B 内联缓冲；2026-12-16 修复并 bot 验证）
+
+- 现象：`all` 存档进入树果搅拌机正式搅拌（QTE 不按键等待），`混合结果` 页
+  按 A 进入 `红色宝可方块 完成了！` 完成提示页后，整个屏幕背景/窗口缩放错位并
+  持续漂移，提示尾部出现乱码残字；同状态 origin 正常稳定。
+- 根因（实测 JP 帧 RAM 转储 + 反汇编）：
+  - `gBerryBlenderData` 位于 EWRAM `0x02018000`；内联文本缓冲 `stringVar`
+    起始 `0x020180A1`（活动窗口 text 指针实测 `0x020180A1`），容量 51B
+    （`0x020180A1..0x020180D3`）。其后紧接 `gameFrameTime +0xD4`、
+    `framesToWait +0xD8`、`field_134 +0xDC`、`field_138..13D +0xE0`、
+    `field_13E +0xE6`、`field_140 +0xE8`、`field_142 +0xEA`、
+    `field_144 +0xEC`、`field_146 +0xEE`、`field_148 +0xF0`、
+    `field_14B +0xF3`、`scores/playerPlaces +0xF4`、`BgAffineDstData +0x110`。
+  - 日文完成提示串长 31B+FF；汉化后 `Blender_PrintMadePokeblockString`
+    （函数体 `0x0804F274`，调用点 `0x0804F210`）生成的 F7 串为 81B+FF=82B，
+    溢出 31B 覆盖上述字段。
+  - 修复前 run `20261216T092840_760129` translated 帧 016 实测：
+    `field_142` 0x0001(256)→0xA30C(41740)、`field_144` 0→0xF8D6(-1834)、
+    `field_146` 0→0x0ACC(2764)，`BgAffineDstData` 变为异常大矩阵且帧间变化。
+    游戏每帧 `sub_8051474`→`sub_8051414`→`BgAffineSet` 用这些字段算 BG2
+    仿射，VBlank 将 `field_144/146` 写入 BG0/BG1 卷动；同时 `144/146` 衰减
+    每帧回写文本尾部字节 → 全屏乱飘且提示字残。
+- 修法（游戏侧，不改结构偏移/BG 寄存器/动画数据）：
+  - `patches/berry_blender_cn.asm` + `src/berry/BerryBlender_TextBuf_hook.c`：
+    新增 `BerryBlender_MadeDst_C` / `BerryBlender_PrintPtr_C`，使用外部 192B
+    EWRAM 安全缓冲 `0x0203FD40..0x0203FDFF`（在实证恒零区
+    `0x0203FC00..0x0203FDFF` 的 `FD31..FDFF` 未占用尾部）。
+  - `0x0804F210` 原 `bl 0x0804F274` 改 `bl 0x081B50F8` 8B 跳板 →
+    `BerryBlender_MadeDst_C` 以 `r1=0x0203FD40` 调原函数；
+    `0x0804F21C` 两条原指针指令改 `bl 0x081B5128` 8B 跳板 →
+    `BerryBlender_PrintPtr_C` 返回 `r0=0x0203FD40` 后继续原打印调用。
+    两跳板位于 `0x081B50F8..50FF`、`0x081B5128..512F` 原版零空洞空隙。
+  - `build.bat` 增编译/链接/`game_syms`；`main.asm` include 新补丁。
+- 验收：新产物 SHA256
+  `5948e8f62b9e0b51d289da9cc323ca15c8b414ac539d06e1a9c8f2e0049ca9ce`
+  （32MB）；最终 ROM 实测 `0x0804F210: bl 0x081B50F8`、
+  `0x0804F21C: bl 0x081B5128`，跳板指向 C hook（0x088061cc/0x088061e4）。
+  `_probe_berry_blend_play` `20261216T101801_997279`（25 pairs、两侧
+  `[PROVE] OK`）全部 25 帧逐帧查看：修复后 `bb_play_results/made/made_hold/
+  next/next_hold` 的 `field_142=256`、`field_144=0`、`field_146=0`，
+  `BgAffineDstData` 稳定合法；`bb_play_made`→`bb_play_made_hold`（180 帧）
+  仅 38px 箭头闪烁差异（origin 同为 38px 箭头差异），背景无漂移；完成提示
+  81B F7 文本完整落在外部缓冲。回归 `_probe_berry_blender`
+  `20261216T102337_920225`（111 pairs、两侧 `[PROVE] OK`）帧 030–111 与
+  验收基线 `20261216T034241_574321` 逐像素一致（帧 001–029 为运行间动画差异，
+  origin 同样变化）。详见
+  `91-树果搅拌机正式搅拌与完成异常场景-20261216.md`。
+- 边界：QTE 无按键路径/单机 NPC 搅拌路径已验证；未验证联机搅拌。排行榜/
+  混合结果的树果名与部分参与者名仍与 origin 不一致未汉化，以及完成提示末尾
+  `是`（既有 `'だ' -> '是'` 译文）为场景内观察到的独立未修问题，不属本溢出修复。

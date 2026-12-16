@@ -66,3 +66,5 @@ ContestCard_TrainerWithColor equ 0x088038e0
 ContestCard_MonWithColor equ 0x08803980
 ContestNameCopy equ 0x08803730
 BerryTag_PrintName_C equ 0x0880619c
+BerryBlender_MadeDst_C equ 0x088061cc
+BerryBlender_PrintPtr_C equ 0x088061e4
