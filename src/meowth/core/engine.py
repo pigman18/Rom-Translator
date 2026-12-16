@@ -551,6 +551,9 @@ class TranslationEngine:
         if (not re.search(r"[\u3040-\u30ff\u4e00-\u9fff]", original)
                 and translated.strip()):
             return True
+        # Explicit JP copula-period translation (da -> period) has no Hanzi.
+        if translated == "。":
+            return True
         # Short menu labels / color-prefixed options
         if translated in {"是", "否"} or "\\CC" in translated:
             return True

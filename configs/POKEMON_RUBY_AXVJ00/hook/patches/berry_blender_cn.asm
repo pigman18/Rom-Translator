@@ -13,7 +13,18 @@
 ;   0x0804F21C 原“取 stringVar 再打印”的两条指令改调
 ;   BerryBlender_PrintPtr_C 返回同一缓冲指针。详见
 ;   src/berry/BerryBlender_TextBuf_hook.c。
+;
+; 另：对手名函数 0x0804BA90 原代码用单基址 0x081EC1D6 加偏移 +6/+0xC 取
+;   おとこのこ/おんなのこ；流水线只重定位基址「おじさん→叔叔」到新区，
+;   偏移落在 F7 串字节内 → 伙伴名乱码/空白。入口改为跳
+;   BerryBlender_PlayerNames_C（独立中文对手名 + 原计数/玩家名逻辑）。
+;   详见 src/berry/BerryBlender_PlayerNames_hook.c。
 ; ============================================================================
+
+.org 0x0804BA90
+    ldr r3, =(BerryBlender_PlayerNames_C | 1)
+    bx r3
+    .pool
 
 .org 0x0804F210
     bl BerryBlender_MadeDst_Tramp
@@ -34,3 +45,20 @@ BerryBlender_PrintPtr_Tramp:
     ldr r3, =(BerryBlender_PrintPtr_C | 1)
     bx r3
     .pool
+
+; 结果页树果名（0x0804F01C 原 bl StringCopy + 0x0804F020..F02C 后缀拼接）：
+; C 函数在 game.bin（0x0880xxxx）超出 Thumb BL ±4MB，故在函数内用 16B 局部桩：
+;   F01C bl F024       → F024 桩；lr=F020
+;   F020 b F02C        → C 返回后跳过 gOtherText_Berry 后缀拼接
+;   F022 nop
+;   F024 ldr r3,[pc,#0] → F028 .word BerryBlender_ResultName_C | 1
+;   F026 bx r3
+;   F028 .word BerryBlender_ResultName_C | 1
+; C 参数沿用原 StringCopy 调用前的 r0=stringVar、r1=blendedBerries[place].name。
+.org 0x0804F01C
+    bl 0x0804F024
+    b 0x0804F02C
+    nop
+    ldr r3, [pc, #0]
+    bx r3
+    .word BerryBlender_ResultName_C | 1

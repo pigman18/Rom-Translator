@@ -86,7 +86,7 @@
   {
     "status": 200,
     "original": " ができた！",
-    "translated": " 完成了!"
+    "translated": "完成了！"
   },
   {
     "status": 200,
@@ -26570,7 +26570,7 @@
   {
     "status": 200,
     "original": "だ",
-    "translated": "是"
+    "translated": "。"
   },
   {
     "status": 200,
@@ -28887,7 +28887,7 @@
   {
     "status": 200,
     "original": "で なめらかさは",
-    "translated": "那么,光滑度是"
+    "translated": "，光滑度是"
   },
   {
     "status": 404,
@@ -32708,7 +32708,7 @@
   {
     "status": 200,
     "original": "はい \nいいえ",
-    "translated": "是 \n 否"
+    "translated": "是\n否"
   },
   {
     "status": 200,

@@ -288,6 +288,14 @@ echo === Compiling berry\BerryBlender_TextBuf_hook.c (berry blender result text 
 %CC% %CFLAGS% %SRC_ROOT%\berry\BerryBlender_TextBuf_hook.c -o %BUILD%\BerryBlender_TextBuf_hook.o
 if errorlevel 1 exit /b 1
 
+echo === Compiling berry\BerryBlender_PlayerNames_hook.c (berry blender opponent names) ===
+%CC% %CFLAGS% %SRC_ROOT%\berry\BerryBlender_PlayerNames_hook.c -o %BUILD%\BerryBlender_PlayerNames_hook.o
+if errorlevel 1 exit /b 1
+
+echo === Compiling berry\BerryBlender_ResultName_hook.c (berry blender result berry names) ===
+%CC% %CFLAGS% %SRC_ROOT%\berry\BerryBlender_ResultName_hook.c -o %BUILD%\BerryBlender_ResultName_hook.o
+if errorlevel 1 exit /b 1
+
 echo === Linking game.elf ===
 @rem text_entry.o must be FIRST: main.asm JP2CHS_Entry = GameBinAddresses = bin start.
 @rem bag: P38 left=0x10, P39 cmp#7 (hooks_origin.s); list clipping in PrintNextChar.
@@ -346,7 +354,9 @@ echo === Linking game.elf ===
   %BUILD%/BoxName_Draw12_entry.o ^
   %BUILD%/BoxName_Draw12_hook.o ^
   %BUILD%/BerryTag_PrintName_hook.o ^
-  %BUILD%/BerryBlender_TextBuf_hook.o
+  %BUILD%/BerryBlender_TextBuf_hook.o ^
+  %BUILD%/BerryBlender_PlayerNames_hook.o ^
+  %BUILD%/BerryBlender_ResultName_hook.o
 if errorlevel 1 exit /b 1
 
 echo === Generating game.bin ===
@@ -358,7 +368,7 @@ rem Stream emit: no copy-vars, no silent fallback. Missing symbol -> no line ->
 rem armips errors at use site (loud failure beats jumping to 0x08800000).
 > %OUT%\game_syms.asm (
     echo ; Auto-generated from out/game.map - do not edit
-    for %%S in (CreateMonName_Hook TextTile_Register MonName_HealthboxCopy GetMonNickname_Hook MonName_ForDisplay MonName_ReverseLookupJp PlaceholderString_Hook TextSource_MenuPrintText_Entry MapName_DisplayCellLength UnusedPrintMonName_Hook UnusedPrintDecimalNum_Hook SummaryScreen_PrintTrainerMemo_Hook SummaryScreen_NameLayoutTiles_Hook SummaryPanel_ExtendBg3 SummaryTask_After SummaryPage_After DrawOptionMenuChoice_Hook PokeNav_PrintMenuTip_Hook PokeNav_TrainerEye_FormatListLine_Hook PokeNav_TrainerEye_DetailEnter_Hook PokeNav_TrainerEye_PrintTitle_Hook PokeNav_TrainerEye_PrintTitleSprite_Hook PokeNav_TrainerEye_TitleBlit_Hook PokeNav_TrainerEye_SkipListRow_Hook PokeNav_TrainerEye_ListRedraw_Hook PokeNav_SearchName_Hook PokeNav_SearchDetailLine_Hook PokeNav_SearchDetailName_Hook PokeNav_SearchListRowText_Hook NickSlot_Hook MonName_HealthboxCopy_Hook MonName_HealthboxCopy_SkipTiler_Hook MonName_HealthboxCopy_CopyCells_Hook MonName_HealthboxCopy_CopyCellsAlt_Hook NickCopy_Hook NickBattleMsg_Hook NickBuf7_Hook StrEndUnlim EggNameCopy PartyMenuDoPrint_Hook DrawMonDescriptorStatus_Hook TradeMonName_Hook TradeSummaryName_Build TradeName_Print TradeName_Print_Entry TradeOam_Render_Hook TradeOam_Render_RawHook TradeOam_RenderCn TradeOam_RenderCnRawHook PocketName_StaticHook PocketName_SlideHook PocketName_AfterRedraw_C PartyName_LookupJp PartyName_AdjustX BoxPanel_Name_Entry BoxPanel_Row4_Buf BoxName_Draw12_Entry BoxName_Draw12_EntrySwitch TextTile_InjectEnd PokeNav_SearchListRowText_Inject ContestResult_GetCols ContestResult_GetBannerX ContestResult_PrintRow ContestCard_TrainerWithColor ContestCard_MonWithColor ContestNameCopy BerryTag_PrintName_C BerryBlender_MadeDst_C BerryBlender_PrintPtr_C) do (
+    for %%S in (CreateMonName_Hook TextTile_Register MonName_HealthboxCopy GetMonNickname_Hook MonName_ForDisplay MonName_ReverseLookupJp PlaceholderString_Hook TextSource_MenuPrintText_Entry MapName_DisplayCellLength UnusedPrintMonName_Hook UnusedPrintDecimalNum_Hook SummaryScreen_PrintTrainerMemo_Hook SummaryScreen_NameLayoutTiles_Hook SummaryPanel_ExtendBg3 SummaryTask_After SummaryPage_After DrawOptionMenuChoice_Hook PokeNav_PrintMenuTip_Hook PokeNav_TrainerEye_FormatListLine_Hook PokeNav_TrainerEye_DetailEnter_Hook PokeNav_TrainerEye_PrintTitle_Hook PokeNav_TrainerEye_PrintTitleSprite_Hook PokeNav_TrainerEye_TitleBlit_Hook PokeNav_TrainerEye_SkipListRow_Hook PokeNav_TrainerEye_ListRedraw_Hook PokeNav_SearchName_Hook PokeNav_SearchDetailLine_Hook PokeNav_SearchDetailName_Hook PokeNav_SearchListRowText_Hook NickSlot_Hook MonName_HealthboxCopy_Hook MonName_HealthboxCopy_SkipTiler_Hook MonName_HealthboxCopy_CopyCells_Hook MonName_HealthboxCopy_CopyCellsAlt_Hook NickCopy_Hook NickBattleMsg_Hook NickBuf7_Hook StrEndUnlim EggNameCopy PartyMenuDoPrint_Hook DrawMonDescriptorStatus_Hook TradeMonName_Hook TradeSummaryName_Build TradeName_Print TradeName_Print_Entry TradeOam_Render_Hook TradeOam_Render_RawHook TradeOam_RenderCn TradeOam_RenderCnRawHook PocketName_StaticHook PocketName_SlideHook PocketName_AfterRedraw_C PartyName_LookupJp PartyName_AdjustX BoxPanel_Name_Entry BoxPanel_Row4_Buf BoxName_Draw12_Entry BoxName_Draw12_EntrySwitch TextTile_InjectEnd PokeNav_SearchListRowText_Inject ContestResult_GetCols ContestResult_GetBannerX ContestResult_PrintRow ContestCard_TrainerWithColor ContestCard_MonWithColor ContestNameCopy BerryTag_PrintName_C BerryBlender_MadeDst_C BerryBlender_PrintPtr_C BerryBlender_PlayerNames_C BerryBlender_ResultName_C) do (
         for /f "tokens=1" %%a in ('findstr /R "%%S$" %OUT%\game.map') do @echo %%S equ %%a
     )
 )

@@ -68,3 +68,5 @@ ContestNameCopy equ 0x08803730
 BerryTag_PrintName_C equ 0x0880619c
 BerryBlender_MadeDst_C equ 0x088061cc
 BerryBlender_PrintPtr_C equ 0x088061e4
+BerryBlender_PlayerNames_C equ 0x088061f0
+BerryBlender_ResultName_C equ 0x08806314
