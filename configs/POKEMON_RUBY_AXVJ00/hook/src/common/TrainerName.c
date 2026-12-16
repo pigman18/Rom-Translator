@@ -179,3 +179,26 @@ uint32_t PlaceholderString_Hook(uint32_t id)
     }
     return p;
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * 战斗占位符 \1A（B_TXT_TRAINER1_NAME）名字出口。
+ *
+ * 原代码 0x0811C684：gTrainerBattleOpponent*32 + 字面量 0x081C4C98
+ * （旧 gTrainers 基址 +4）直接得到旧内联日文名，返回旧表串。
+ * 训练家个人名表已整块重定位：新表 entry+4 存 u32 指向名字字符串；
+ * 基址字面量 0x0811C618 已被流水线改指新表基址，这里动态读取它，
+ * 再按 entry+4 解引用，避免写死构建期新表地址。
+ * 未翻译条目（新表 +4 仍是旧内联字节）回退为 entry+4 原串。
+ * ───────────────────────────────────────────────────────────────────── */
+#define BATTLETXT_TRAINERS_BASE_LIT 0x0811C618u
+
+const uint8_t *TrainerName_BattlePlaceholder_C(uint32_t trainer_id)
+{
+    uint32_t base = *(volatile const uint32_t *)(uintptr_t)BATTLETXT_TRAINERS_BASE_LIT;
+    uint32_t off = (trainer_id & 0xFFFFu) * 32u;
+    uint32_t p = *(volatile const uint32_t *)(uintptr_t)(base + off + 4u);
+
+    if (p >= 0x08000000u && p < 0x0A000000u)
+        return (const uint8_t *)(uintptr_t)p;
+    return (const uint8_t *)(uintptr_t)(base + off + 4u);
+}

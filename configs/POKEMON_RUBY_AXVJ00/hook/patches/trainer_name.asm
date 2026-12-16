@@ -22,3 +22,19 @@
     pop     {r1}
     bx      r1
     .pool
+
+; -----------------------------------------------------------------------------
+; 战斗占位符 \1A（B_TXT_TRAINER1_NAME）名字出口 0x0811C684：
+;   原：ldrh r0,[r2]; lsls r0,r0,#5; ldr r1,=旧 gTrainers+4; adds r4,r0,r1
+;       → r4 指向旧表内联日文名（新表已重定位，此处仍读旧表 カゲツ）
+;   修：r0 = 原始 trainer id 传给 C（TrainerName_BattlePlaceholder_C 内部
+;       读已重定位的基址字面量 0x0811C618 并解引用新表 entry+4），结果放 r4。
+;   16B 原地重写：684..68F 为指令，690..693 为 C 地址字面量。
+; -----------------------------------------------------------------------------
+.org 0x0811C684
+    ldrh    r0, [r2]
+    ldr     r3, [pc, #8]                      ; literal at 0x0811C690
+    bl      0x081B12E0                        ; ROM thunk: bx r3
+    mov     r4, r0
+    b       0x0811C84A
+    .word   TrainerName_BattlePlaceholder_C | 1
