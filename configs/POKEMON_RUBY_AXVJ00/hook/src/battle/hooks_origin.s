@@ -470,6 +470,19 @@ NickDlg_Tramp:
 .org 0x0811CA9A
     bl NickBuf7_Tramp
 
+; ★★ 2026-12-16：解除 B_BUFF 名字路径的 StringGetEnd10 13 字节硬上限 ★★
+; 实测（冠军战派宠帧）：对话框显示「摇篮百↑」；gStringVar1(0x020231F0)
+; 为 13B 截断串 `摇篮百 + 孤立 F7`。根因是下列两处仍调原版 StringGetEnd10：
+;   0x0811CAA0  B_BUFF_MON_NICK(type7)：NickBuf7_Hook 已把完整中文名写入
+;               dst(gStringVar1，0x100B 大缓冲)，随后原版在此强塞 FF 腰斩。
+;   0x0811CA2A  B_BUFF_MON_NICK_WITH_PREFIX(type4)：NickSlot_Hook 已把完整
+;               中文名写入 sp 局部 text（帧 0x28B），随后原版同样截断。
+; 中文名表串自带 FF，改为 StrEndUnlim（遇 FF 即停、不截断；与 0x0811C7B0 同修法）。
+.org 0x0811CAA0
+    bl StrEndUnlim_Tramp
+.org 0x0811CA2A
+    bl StrEndUnlim_Tramp
+
 .org 0x0811D164
     bl NickCopy_Tramp
 
