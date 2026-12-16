@@ -41,14 +41,19 @@ int grid_is_tm3(TextPrinter *win)
     return win_u8(win, WIN_TEXTMODE) == 3u && !grid_is_buffered(win);
 }
 
-static int grid_setup(TextPrinter *win, GridTarget *t)
+static int grid_setup(TextPrinter *win, GridTarget *t, unsigned phase)
 {
     const uint8_t *tpl = win_template(win);
 
     t->cx  = win_u8(win, WIN_CURSOR_X);
     t->rel = win_u8(win, WIN_CURSOR_TILE_X);
-    t->col = t->cx + t->rel;
     t->buffered = grid_is_buffered(win);
+    /* tm0 线性不变量：CURSOR_TILE_X / TILE_OFFSET 指向下一个空闲列（ceil 宽度）。
+     * 当前字起点可能是上一字占用的共享列，phase!=0 时回退一列。 */
+    if (win_u8(win, WIN_TEXTMODE) == 0u && !t->buffered
+        && phase != 0u && t->rel != 0u)
+        t->rel--;
+    t->col = t->cx + t->rel;
     t->base = t->buffered ? win_u32(win, WIN_TILE_DATA)
                           : (tpl ? *(const uint32_t *)(const void *)(tpl + TPL_TILE_DATA) : 0u);
     return t->base != 0u && t->col < GRID_COLS_PER_SEG;
@@ -335,14 +340,23 @@ static void grid_load_screen(TextPrinter *win, GridTarget *t,
         return;
 
     tpl = win_template(win);
-    t0 = linear ? grid_tile_linear(win) : TextTile_Resolve(win, t->col, ncols);
+    if (linear) {
+        /* tm0：TILE_OFFSET 是下一空闲列；当前字起点在 phase!=0 时回退一列。 */
+        uint16_t to = win_u16(win, WIN_TILE_OFFSET);
+
+        if (to >= 2u)
+            to = (uint16_t)(to - 2u);
+        t0 = (uint16_t)((unsigned)win_u16(win, WIN_TILE_BASE) + to);
+    } else {
+        t0 = TextTile_Resolve(win, t->col, ncols);
+    }
     ty = grid_cursor_ty(win);
     /* 注入式落址期间 tile 号可超过 GRID_TILE_LIMIT（专属池由界面 hook 指定）；
      * 其余情况维持 0x1F0 上限。linear(tm0) 一直是 10 位上限。 */
     hi = (linear || (!linear && TextTile_InjectActive())) ? GRID_TILE_BITS
                                                           : GRID_TILE_LIMIT;
 
-    if (tpl) {
+    if (tpl && !linear) {
         map = (const uint16_t *)(const void *)(uintptr_t)win_u32(tpl, TPL_TILEMAP);
         if (map && t->col < GRID_TILEMAP_W && ty < GRID_TILEMAP_W) {
             unsigned v = grid_tilemap_entry(map, t->col, ty);
@@ -422,33 +436,42 @@ static void grid_load_tm2(TextPrinter *win, GridTarget *t,
  * §9 发射：把 p0/p1 写入 VRAM/缓冲，并按落址 mode 推进游标
  *    原 grid_emit 按 textMode 分支，现拆成 4 个 mode 原语（tm0/tm1/tm2/tm3）。
  * ===================================================================== */
-/* tm0：tile = TB + TILE_OFFSET，TILE_OFFSET += 2*delta。 */
+/* tm0：线性分配，不变量 CURSOR_TILE_X/TILE_OFFSET 指向下一个空闲列。
+ * 本字起点 = 不变量回退 (phase?1:0) 列；本字占用 ncols 列，按 ncols 推进
+ * 到下一空闲列（不是按像素 phase 的 delta）。这样换行/下箭头/后续行天然
+ * 从末字右侧的空闲列开始，共享列由前后两字逐像素合成。 */
 static void grid_emit_tm0(TextPrinter *win, GridTarget *t,
                           const uint8_t *p0, const uint8_t *p1,
                           unsigned ncols, unsigned delta, unsigned phase,
                           unsigned width_px, unsigned adv_px)
 {
-    uint16_t lt = grid_tile_linear(win);
-    unsigned c;
+    uint16_t to = win_u16(win, WIN_TILE_OFFSET);
+    unsigned base_rel = t->rel;
+    uint16_t lt;
+    unsigned c, next_rel;
 
-    (void)phase;
+    (void)delta;
     (void)width_px;
     (void)adv_px;
+    if (phase != 0u && to >= 2u)
+        to = (uint16_t)(to - 2u);
+    lt = (uint16_t)((unsigned)win_u16(win, WIN_TILE_BASE) + to);
+    next_rel = base_rel + ncols;
     if ((unsigned)lt + 2u * ncols > GRID_TILE_BITS) {
-        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)next_rel);
+        win_set_u16(win, WIN_TILE_OFFSET, (uint16_t)(to + 2u * ncols));
         return;
     }
     grid_pair_store(p0, t->base + 32u * lt);
     if (ncols > 1u)
         grid_pair_store(p1, t->base + 32u * (lt + 2u));
     for (c = 0u; c < ncols; ++c) {
-        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + c));
+        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(base_rel + c));
         UpdateTilemap_PreserveCursorX(win,
             (uint16_t)(lt + 2u * c), (uint16_t)(lt + 2u * c + 1u));
     }
-    win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
-    win_set_u16(win, WIN_TILE_OFFSET,
-                (uint16_t)(win_u16(win, WIN_TILE_OFFSET) + 2u * delta));
+    win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)next_rel);
+    win_set_u16(win, WIN_TILE_OFFSET, (uint16_t)(to + 2u * ncols));
 }
 
 /* tm1：TextTile_Resolve 落址 + tilemap 表项。 */
@@ -663,8 +686,21 @@ static void grid_skip_other(TextPrinter *win, GridTarget *t,
     win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
 }
 
+/* tm0 无墨迹字形（8px 空白 PCS）：推进一列 = +1 屏幕列 / +2 tile 偏移。 */
+static void grid_skip_tm0(TextPrinter *win, GridTarget *t,
+                          unsigned delta, unsigned wpx)
+{
+    (void)t;
+    (void)delta;
+    (void)wpx;
+    win_set_u8(win, WIN_CURSOR_TILE_X,
+               (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + 1u));
+    win_set_u16(win, WIN_TILE_OFFSET,
+                (uint16_t)(win_u16(win, WIN_TILE_OFFSET) + 2u));
+}
+
 static const GridModeOps sOpsTm0 = {
-    grid_load_tm0, grid_emit_tm0, grid_space_tm0, grid_skip_other
+    grid_load_tm0, grid_emit_tm0, grid_space_tm0, grid_skip_tm0
 };
 static const GridModeOps sOpsTm1 = {
     grid_load_tm1, grid_emit_tm1, grid_space_tm1, grid_skip_other
@@ -699,9 +735,20 @@ static void grid_draw_chs(TextPrinter *win, uint16_t gidx, unsigned phase,
 
     ncols = (phase + ink_w + 7u) >> 3;
     delta = (phase + adv) >> 3;
-    if (!grid_setup(win, &t) || gidx >= GRID_GLYPH_SLOTS) {
-        win_set_u8(win, WIN_CURSOR_TILE_X,
-                   (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + delta));
+    if (!grid_setup(win, &t, phase) || gidx >= GRID_GLYPH_SLOTS) {
+        if (win_u8(win, WIN_TEXTMODE) == 0u && !grid_is_buffered(win)) {
+            uint16_t to = win_u16(win, WIN_TILE_OFFSET);
+            unsigned raw_rel = win_u8(win, WIN_CURSOR_TILE_X);
+            unsigned base_rel = raw_rel - ((phase != 0u && raw_rel != 0u) ? 1u : 0u);
+
+            if (phase != 0u && to >= 2u)
+                to = (uint16_t)(to - 2u);
+            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(base_rel + ncols));
+            win_set_u16(win, WIN_TILE_OFFSET, (uint16_t)(to + 2u * ncols));
+        } else {
+            win_set_u8(win, WIN_CURSOR_TILE_X,
+                       (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + delta));
+        }
         return;
     }
     g = sel.data + (uint32_t)gidx * GRID_GLYPH_BYTES;
@@ -776,9 +823,8 @@ static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
         ops->space(win, phase, width_px);
         return;
     }
-    if (!grid_setup(win, &t)) {
-        win_set_u8(win, WIN_CURSOR_TILE_X,
-                   (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + delta));
+    if (!grid_setup(win, &t, phase)) {
+        ops->skip(win, &t, delta, width_px);
         return;
     }
     fn = win_u8(win, WIN_FONTNUM_REAL);

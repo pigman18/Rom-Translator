@@ -3235,3 +3235,130 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   `bug37_stone_party` 20261216T005330_943584（8 pairs），两侧均
   `[PROVE] OK`；帧 010/007 与上一版回归帧逐像素一致；学习列表
   `可以学习/不能学习`、进化石 `不能使用` 正常。
+
+---
+
+## 五十六、BUG-65 树果搅拌机选果菜单「查看标签」压右边框（2026-12-16 修复并 bot 验证）
+
+- 现象：all 存档树果搅拌机选果背包弹出菜单 `决定 / 查看标签 / 取消` 中
+  `查看标签` 压到右边框。
+- 根因（实测）：JP 弹出菜单打印函数 `0x080A0E80`（count=4 分支）
+  `0x080A0EEA..0x080A0EF8` 计算 left=`6*(i/2)+2`：左列 col2=x16，
+  右列 col8=x64；JP `MoveMenuCursor3`（`0x0806F620`）光标列式为
+  `6*q+gMenu.left`（光标三角在文字左一列成对 8px 列）。日文
+  `タグをみる` 5 字×8px=40px 占 x64..102，正常；中文 `查看标签`
+  4 字×12px 起点同为 x64，墨迹到 x110 压到边框。
+- 修法：保持 JP 原始菜单位置/光标公式不改（`patches/berry_tag_cn.asm`
+  无菜单/光标指令补丁），把 `texts_translated.json` 对应译文
+  `查看标签` 缩短为 `查看`（2 字×12px 墨迹 x64..86，在框内）。
+- 验收：产物 SHA256
+  `862a29cefdf87427431c1bded872ae660c2dcf2ebe74661d8636d2887e1f86ee`；
+  `_probe_berry_blender` `20261216T034241_574321`（111 pairs，两侧
+  `[PROVE] OK`）帧 053/054：左列 `决定` x16..38、`取消` x64..85，右列
+  `查看` x64..86，光标像素左列 x9..13 / 右列 x57..61，与 origin 帧
+  053/054 完全同位；回归 `_probe_pokeblock_case`
+  `20261216T034621_421118`（49 pairs）帧 012 菜单 `使用 / 登记 / 取消`
+  仍在 JP 原位、不压框。
+
+---
+
+## 五十七、BUG-66 树果标签页（43 种树果）日文标题/味道/短名、红圈位置与说明换行超宽（2026-12-16 修复并 bot 验证）
+
+- 现象：树果标签页 `きのみのタグ` 标题、`からい/しぶい/あまい/にがい/すっぱい`
+  味道标签、43 种树果短名（`クラボ` 等）仍为日文；五味道红圈仍按日文多字
+  位置绘制；部分树果两行说明译文含 `
+` 被第二段覆盖或超过一行宽度。
+- 根因（实测）：
+  - JP 初始化 `0x08140FD0` 加载 3 份静态资产：gfx `0x087F34F4`、BG1 map
+    `0x087F39B8`、BG2 map `0x087F3B4C`（lz77_swap）；CN 参考 ROM 对应
+    `0x08E783FC`（解压 0xC00 含中文字形）、`0x08E788E4`、`0x08E78A84`，
+    palette `0x08E7883C` 与 JP 逐字节相同。
+  - JP `0x081411FC` 在 `0x08141228..0x0814122E` 直接
+    `Menu_PrintText(berryInfo->name,15,4)`；`gBerries` 表 `0x083A1050`
+    stride 28 内联 7B 短名未翻译；43 个短名译文与已汉化道具名逐项相同。
+  - JP `0x081412F8` 创建五味道红圈的 x 常量 `0x0814132C/40/54/68/7C`
+    = 60/92/124/156/188（32px 步进，配日文多字标签）；CN 同函数为
+    48/88/128/168/208（40px 步进，配中文单字 `辣/涩/甜/苦/酸`）。
+  - 说明框起点 x32、右边界 x207，中文 12px 单行最多 14 字；旧译文
+    19 行含字面 \n（`\n`）且 >14 字。
+- 修法：
+  - `scripts/tiles/berry_tag_from_cn.py` 从 CN ROM 重压三份资产到
+    `hook/assets/berry_tag_cn_{gfx,bg1,bg2}.lz`；`patches/berry_tag_cn.asm`
+    将 `0x08141020/34/50` 三处字面量改为 `0x09FF4000/4400/4600`
+    （3 份数据分别占 `0x09FF4000..43D7` / `0x09FF4400..459C` /
+    `0x09FF4600..472C`，位于 `0x09FF1000..0x09FF33A0` contest header 数据之后
+    的 0x00 填充区，非 0xFF 空洞；tiles 阶段按构建后 ROM 末尾 `0x09FF4730`
+    起继续分配，产物保持 32MB）。画面显示 `树果标签` 与 `辣/涩/甜/苦/酸`。
+  - `0x0814122E` 的 bl 改跳 `0x081B50D0` 8B 跳板 →
+    `BerryTag_PrintName_C`（`src/berry/BerryTag_PrintName_hook.c`）：
+    按 `gSpecialVar_ItemId(0x0203825C)` 调 `ItemId_GetName`（JP
+    `0x080A5378`）取中文名再 `Menu_PrintText`；build.bat 增编译/链接/
+    game_syms 条目。
+  - `patches/berry_tag_cn.asm` 把红圈五处 x 常量改为 CN 五值
+    `0x2030/0x2058/0x2080/0x20A8/0x20D0`。
+  - `texts_translated.json` 19 行树果说明改为无换行、单行 ≤14 字。
+- 验收：产物 `862a29ce…`；`_probe_berry_blender`
+  `20261216T034241_574321` 111 pairs、`[PROVE] OK`；43 张标签帧
+  065–107 的 `ram.bin` `gSpecialVar_ItemId` 依次 133..175（No01..No43），
+  标题静态区 x0..110,y0..15 逐帧像素一致；43 帧红圈连通域 bbox 恒为
+  30px 宽（x33..62 / 73..102 / 113..142 / 153..182 / 193..222），中心
+  47.5/87.5/127.5/167.5/207.5，口味索引集合与 origin 逐帧一致；43 帧
+  两段说明均为完整两行且墨迹 x32..186；帧 108 底部边界仍 175、109 UP=174；
+  说明图 `images/POKEMON_RUBY_AXVJ00/berry_blender_tags_20261216.png`
+  （1452×972，3×3，帧 030/031/044/053/054/065/071/100/107，2× NEAREST）
+  逐面板像素复核通过。
+- 边界：退出帧 110/111 树果背包列表 No43 行仍走 `CopyItemName` 的
+  Enigma 分支显示日文短名，本轮不修；详见
+  `89-树果搅拌机选果与全树果标签场景-20261216.md`。
+
+---
+
+## 五十八、BUG-67 对话末字半字（tm0 混合字号游标缺根因修复，移除补位；2026-12-16 修复并 bot 验证）
+
+- 现象：`_probe_berry_blender` 帧 030 `启动树果搅拌机` 末字 `机` 仅
+  x88..95（8px，正常 11px）；帧 031 第二行 `拌机的树果` 末字 `果` 仅
+  x64..71；红色下箭头覆盖末字右半列。
+- 根因（tools/pokeruby + JP 反汇编 + 帧 031 tilemap 实测）：
+  - JP tm0 线性 tile 分配：tile=`TILE_BASE+TILE_OFFSET`。旧
+    `grid_emit_tm0` 以 `delta=(phase+adv)>>3` 同时推进 `TILE_OFFSET` 与
+    `CURSOR_TILE_X`；12px 汉字 `phase=0` 时 `ncols=2` 却只推进 `delta=1` 列，
+    奇数个字后两游标停在末字右半共享列（下一字起点）。
+  - 下箭头 JP `0x08003DAC` 的 tm0 分支 `0x08003DF2` 用 `TB+TO` 写箭头
+    tile 数据，并以当前 `CURSOR_TILE_X` 调 `UpdateTilemap` 改写该屏幕格；
+    旧临时方案只把 `TILE_OFFSET` 再 +2、不改 `CURSOR_TILE_X`，帧 030/031
+    仍被箭头格覆写右半。旧 `grid_tm0_line_align_tiles` 在 FE/FB 前补列是
+    同类症状补偿；JP 换行 `ScrollWindowTextLines_TextMode0`（`0x080039A8`
+    → tm0 分支 `0x080039D8`）按 `sLineLength=22` 重置
+    `TILE_OFFSET=2*22+4=48`（帧 031 第二行 tilemap 从 `TB+48` 起），补列
+    会被覆盖。
+- 修法：
+  - `src/text/text_draw.c`：tm0 改为「游标=下一空闲列」不变量——
+    `CURSOR_TILE_X`/`TILE_OFFSET` 在每字 emit 后推进本字实际占用的 `ncols`
+    列（`base_rel+ncols` / `base_to+2*ncols`）；当前字起点在 `phase!=0`
+    时回退一列（共享屏幕列/tile 对），`grid_setup`、`grid_load_screen`
+    （tm0 直接读计算出的 base tile）、`grid_emit_tm0` 统一使用；
+    `grid_space_tm0` 与新增 `grid_skip_tm0`（空白 PCS）按 +1 列/+2 tile
+    推进，`grid_draw_chs` 越界失败路径同步。
+  - `src/text/PrintNextChar_hook.c`：`grid_width_adv` 改为逐 token 跟踪
+    FC 06/Font、FC 07/DefaultFont 字号（Normal 12px / Small 10px / 单字节
+    8px），修复不同字号混排的 phase/列宽累计；删除
+    `grid_tm0_line_align_tiles` 旧补位及调用，删除临时
+    `WIN_ARROW_EXTRA_COL` 标记与下箭头前修改 `TILE_OFFSET` 的补丁
+    （`text_control.c`、`game.h` 回到 HEAD 内容）。
+- 验收：产物 `862a29ce…`；`_probe_berry_blender`
+  `20261216T034241_574321` 帧 030 `TO=26, ctx=11, cx=2`，末字 `机`
+  x88..98（11px 完整），箭头像素 x106..110（tile x104..111），间隔 5px；
+  帧 031 第二行 `TO=64, ctx=8, cx=2`，末字 `果` x64..74（11px 完整），
+  箭头像素 x82..86（tile x80..87），间隔 6px。回归（exit 0、两侧
+  `[PROVE] OK`）：`_probe_contest_play`
+  `20261216T034918_058629`（91 pairs，帧 003/086 对话箭头后末字完整）、
+  `mauville_city_boy` `20261216T034621_207421`（135 pairs）、
+  `_probe_pokeblock_case` `20261216T034621_421118`（49 pairs）、
+  `pokemon_menu` `20261216T034750_139499`（95 帧与上一基线逐像素一致）、
+  `bug42_summary_move_detail` `20261216T034852_765809`（231 pairs，帧
+  016–231 与 20261213 基线逐像素一致）、`summary_status_icons`
+  `20261216T034906_257887`（100 pairs）、`bag_pockets`/`start_menu`/`save`/
+  `options`/`dex`/`_probe_nav_search_menu` 均通过；`battle_dialog` 两次重跑、
+  `battle_scent` 一次重跑均在 origin 等遇敌超时（场景 RNG 问题，与本产物
+  无关），本轮未取得这两个战斗场景回归结果。详见
+  `89-树果搅拌机选果与全树果标签场景-20261216.md`。

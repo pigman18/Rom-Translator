@@ -28,7 +28,8 @@
     "contest_run / gamecorner_slots / _probe_contest_full": "2026-12-14 改映射：三场景的 warp 依赖队伍里的传送术，原 contest_run.sav / gamecorner_slots.sav 队伍已无传送术（8c65fad4…，载入停在 0:25）。实测 pc_warp.sav（SHA 5cd78d50…，Route118 68:7，队伍 #2 保留 moveId=100）可正常 warp 到 6:0 / 10:3；Contest Pass 与硬币由场景运行时写。",
     "contest_5char.sav": "2026-12-15 由 pc_warp.sav 派生（scripts/saves/set_contest_5char.py：队伍 slot0 改 species=139 多刺菊石兽 + 日文种名昵称，保留 HP/招式/落点/校验和）。用于华丽大赛结果页 5 字宝可梦名与训练家名列宽验收。",
     "_probe_contest_play": "2026-12-15 新增：华丽大赛正式比赛/出招菜单专项场景，复用 pc_warp.sav；用 press_until 等待 task3 func 出招菜单态(0x78F9)/结果页(0xE171)，覆盖 5 次出招菜单、4 招选择、B 返回与结果页。",
-    "contest_all_allowed.sav": "2026-12-16 由 roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav（SHA be6129d7…，13:4 (6,4) Lilycove 大厅 Master 级）派生（scripts/saves/allow_contest_mon.py：slot0 五项大会缎带 0→3，保留冠军缎带位，重加密并重算扇区校验和）；其余 5 只仍为 0。用于 all 存档报名选宠提示（1 只可以参加 + 5 只不能参加）验收。"
+    "contest_all_allowed.sav": "2026-12-16 由 roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav（SHA be6129d7…，13:4 (6,4) Lilycove 大厅 Master 级）派生（scripts/saves/allow_contest_mon.py：slot0 五项大会缎带 0→3，保留冠军缎带位，重加密并重算扇区校验和）；其余 5 只仍为 0。用于 all 存档报名选宠提示（1 只可以参加 + 5 只不能参加）验收。",
+    "all_berry_blender.sav": "2026-12-16 01:30 用户 all 存档（roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav，SHA d617d12a…）原样复制；位置 13:4 (18,10) Lilycove 大厅树果搅拌机前，树果口袋含 No01..No43 共 43 种。用于 _probe_berry_blender 树果选择菜单/全部 43 树果标签验收。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -357,7 +358,8 @@
     "_probe_link_trade_5char": "trade_5char.sav",
     "_probe_contest_5char": "contest_5char.sav",
     "_probe_contest_play": "pc_warp.sav",
-    "_probe_contest_all": "contest_all_allowed.sav"
+    "_probe_contest_all": "contest_all_allowed.sav",
+    "_probe_berry_blender": "all_berry_blender.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"
