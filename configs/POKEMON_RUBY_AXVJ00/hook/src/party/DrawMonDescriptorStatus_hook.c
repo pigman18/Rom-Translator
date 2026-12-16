@@ -31,26 +31,22 @@
  * ═══ 绘制几何（实测）═══
  * - 原状态块：BG0 charBase=1（0x06004000），map 0x0600F000；
  *   7 列 × 2 行；原字色 nibble 1=白 / 2=灰。
- * - tile 区（学习/雷之石）：charBase=1 的 0x1A0..0x1BE（0x1BF 起为剩余，
- *   0x1C0 起在 VRAM 0x06007800 已被 BG2 screen map 占用，绝不能写）。
- *   三组状态按 5 列紧凑排（每行 5 tile，下排 = 上排 +0x10）：
- *     0x8C → 上排 0x1A0..0x1A4 / 下排 0x1B0..0x1B4
- *     0x9A → 上排 0x1A5..0x1A9 / 下排 0x1B5..0x1B9
- *     0xA8 → 上排 0x1AA..0x1AE / 下排 0x1BA..0x1BE
- *   （旧版 stride 10：0xA8 基 0x1B4 的下排 0x1C4..0x1C8 写进 BG2 screen map
- *    0x06007800，造成学习列表顶部两行贴图花屏；同时 0x8C 下排末格 0x1B4
- *    与 0xA8 上排首格冲突，左栏「可以学习」末字被覆盖。2026-12-16 修复。）
- *   学习列表/雷之石帧实测 BG0 map 对 0x1A0..0x1BD 引用 0 次、30 个 tile
- *   内容全 0；避开 Lv/性别 0x14C..0x151、状态图标 0x18C..0x19B、
- *   底部提示 0x159..0x160、文本 arena 0xD7..0x14B。
- *   BUG-64 选宠帧实测：tile 0x1A0 被 BG0 map 0x0600F3A8（row14 col20）
- *   引用（palette F，是昵称末字的动态 tile），不能给 0x70/0x7E 用；
- *   改用选宠帧实测空闲且清零的 0x163 块（0x70，可以参加）与
- *   0x16A 块（0x7E，不能参加）：旧帧 map 引用 0 次、10 个 tile 内容全 0，
- *   位于底部提示 0x159..0x160 与状态图标 0x18C..0x19B 之间空隙。
+ * - tile 区（全部 6 个状态共用）：charBase=1 的 0xAB..0xC9（3 组 5 列 ×
+ *   2 行，每组上排 5 tile、下排 = 上排 +0x10）。该区位于队伍名 tm1 自然
+ *   网格 band2 上限 0xAA 与 band3 下限 0xD3 之间，实测所有队伍布局
+ *   （单打/双打名字 x=5/16 及 AdjustX 左移后 col0..21）都不会落到这里。
+ *   0x8C → 基 0xAB（上 AB..AF / 下 BB..BF）
+ *   0x9A → 基 0xB0（上 B0..B4 / 下 C0..C4）
+ *   0xA8 → 基 0xB5（上 B5..B9 / 下 C5..C9）
+ *   0x00 → 与 0x8C 共用 0xAB（进化石屏 vs 学习屏不同屏）
+ *   0x70 → 与 0x8C 共用 0xAB；0x7E → 与 0x9A 共用 0xB0（选宠屏同时出现
+ *     两者时两块分开；选宠屏与学习/进化石屏不同屏，可安全复用）
+ *   （2026-12-16：旧块 0x1A0..0x1BE 落在自然 band6 名字网格 0x18D..0x1A2
+ *    内，学习 HM01 时左栏 0x8C「可以学习」写 tile 0x1A0 覆盖了梦歌仙人掌
+ *    末字「掌」的下半 tile，造成末字缺块；旧选宠块 0x163/0x16A 也贴近
+ *    band5 名字上限 0x164。现统一搬到无名字网格的 0xAB..0xC9。）
  * - 每标签 4 字 × 10px = 40px，占 5 列 × 2 行；每列上排 tile 与
- *   下排 tile（= 上排 +0x10）成对写，学习/雷之石块基 0x1A0 / 0x1A5 / 0x1AA，
- *   选宠块基 0x163 / 0x16A。居中于 7 列块：相对列 1..5（像素 x=8..47）。
+ *   下排 tile（= 上排 +0x10）成对写。居中于 7 列块：相对列 1..5（像素 x=8..47）。
  * - Small 字库墨迹 x0..9 / y6..15；只画 15→调色板 1（白），
  *   14（阴影）丢弃：原版状态字是单色白，画灰会糊成重影（2026-12-08 实测）。
  */
@@ -65,10 +61,10 @@
 
 #define BUG36_BG0CNT        (*(volatile uint16_t *)0x04000008u)
 #define BUG36_BG_CHAR_BASE  0x06004000u   /* BG0CNT charBase==1 */
-#define BUG36_TILE_BASE     0x1A0u
+#define BUG36_TILE_BASE     0xABu
 #define BUG36_TILE_STRIDE   5u            /* 每行 5 tile；下排 = 上排 +0x10 */
-#define BUG64_TILE_CAN_ENTER     0x163u   /* 选宠帧空闲块：0x163..0x167 / 0x173..0x177 */
-#define BUG64_TILE_CANNOT_ENTER  0x16Au   /* 选宠帧空闲块：0x16A..0x16E / 0x17A..0x17E */
+#define BUG64_TILE_CAN_ENTER     BUG36_TILE_BASE
+#define BUG64_TILE_CANNOT_ENTER  (BUG36_TILE_BASE + BUG36_TILE_STRIDE)
 #define BUG36_LABEL_CHARS   4u
 
 static uint8_t dmd_glyph_px(const uint8_t *g, unsigned x, unsigned y)
