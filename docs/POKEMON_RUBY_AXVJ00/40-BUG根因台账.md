@@ -3646,3 +3646,62 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   本轮只验收 4/5 字名；type4 截断点已同修但未单独构造画面实测；场景用
   金手指/固定 RNG，未验证普通强度全流程、双打/联机及其他训练家全部文本。
 
+---
+
+## 六十五、学习招式状态贴图花屏与派生冠军房间紫色地板修复（2026-12-16，bot 验证）
+
+- **BUG A 学习招式队伍列表混合状态花屏**：
+  - 现象：TM50 过热学习列表正常；HM01 居合斩学习列表顶部出现紫黑错块，
+    左栏 ODDISH「可以学习」末字被破坏（用户两张 mGBA 截图）。
+  - 根因：`DrawMonDescriptorStatus_hook.c` 旧 tile 排布 `stride=10`，
+    `0x8C/0x9A/0xA8` 基址 `0x1A0/0x1AA/0x1B4` 且下排=上排+0x10：
+    `0xA8` 下排 `0x1C4..0x1C8` 在 BG0 charBase=1 落到物理
+    `0x06007880`，正好是 `BG2CNT=0x0F08` 的 BG2 screen map（base
+    `0x06007800`），写成 tilemap 垃圾表项；旧运行 VRAM 实测 BG2 map
+    行 2–4 出现 `0x0010/0x1000/0x1110/0x1111` 等。同时 `0x8C` 下排末格
+    `0x1B4` 与 `0xA8` 上排首格 `0x1B4` 重叠，覆盖「可以学习」第 4 字。
+    过热场景只画 `0x9A`，故正常。
+  - 修法：三组状态改为 5 列紧凑排布，`BUG36_TILE_STRIDE=5`，基址
+    `0x1A0/0x1A5/0x1AA`；上排 `0x1A0..0x1AE`、下排 `0x1B0..0x1BE`
+    （最大 `0x1BE < 0x1C0`，不碰 BG2 map 且无重叠）。修改文件
+    `hook/src/party/DrawMonDescriptorStatus_hook.c`。
+  - 验证：新增场景 `learn_tm50_overheat`、`learn_hm01_cut`（复用
+    `main_save_hof.sav`）。最新运行 `learn_tm50_overheat/20261216T191557_213533`
+    与 `learn_hm01_cut/20261216T191613_924362`（各 11 pairs、两侧
+    `[PROVE] OK`，两次运行帧 3–10 逐像素一致）：HM01 帧 010 顶部无错块、
+    左栏 `可以学习` 完整、右侧 `不能学习`/`已经学会` 清晰，全 11 帧逐帧查
+    看；TM50 帧 010 全 `不能学习` 正常。回归 `bug36_learn_tm24`
+    `191303_399743`、`bug36_learn_tm34` `191320_320101`、
+    `bug37_stone_party` `191336_609187` 学习/使用状态正常无花屏。
+- **BUG B 派生冠军房间存档紫色地板**：
+  - 现象：旧 `battle_trainer_names` / `hall_of_fame` 说明图内冠军房间地板
+    纯洋红 `(255,0,255)`；自然主存档传送入 16:4 地板为浅粉 `(231,181,222)`。
+  - 根因：`derive_hof_champion_room.py` 旧版清零 `SaveBlock1.mapView`；
+    原版 `LoadSavedMapView` 调 `SavedMapViewIsEmpty()` 有已知越界 bug
+    （循环 `0x200` 个 u16 超过 `mapView[0x100]`，读到 party 数据判非空），
+    把清零 mapView 的 14×15 窗口写回 `gBackupMapData`，地板 block 全变
+    `0x0000`。RAM 实测 `gBackupMapData`（0x02029588）行 12–25 列 6–20
+    旧派生存档全 0，自然进入同区域为正常地图值。
+  - 修法：`derive_hof_champion_room.py` 新增 `build_map_view(x,y)`，按
+    `SaveMapView` 坐标口径把 16:4 13×13 blockdata（经自然运行 RAM 验证）
+    在 28×27 backup 网格中提取 (6,12) 的 14×15 窗口写入 `mapView`
+    （非零 u16=210），其余清零；`mapView` 非零使原版判空 bug 不触发且写回
+    值与原地图一致。重生成 `all_hof_cr.sav` SHA256
+    `88e8a27440107ef28c03609dfc2a21d3815593fb954d48b123728f7e367f1607`
+    （14/14 校验一致）。
+  - 验证：`battle_trainer_names/20261216T190850_561809`（63 pairs）
+    帧 001 地板恢复浅粉、纯洋红像素 0；本运行帧 024 会心分支使后续派宠帧
+    位 +1，实测帧 020/029/037/044/052 的 4/5 字名完整。`_probe_hall_of_fame/
+    20261216T191015_108364`（128 pairs）房间地板帧 001–007/064–097 修复，
+    殿堂展示/信息页与旧已验证运行逐像素一致。重生成说明图
+    `battle_trainer_names_20261216.png`、`hall_of_fame_20261216.png` 纯洋红
+    像素均为 0；新增 `learn_tm_hm_status_20261216.png`（1920×700）。
+- **构建与边界**：`build.bat` 成功 `out/game.bin` 27984B SHA
+  `4e28e5d086d6c385e0572f28a34840790b0fa6773f5036c78a03c8da33a5b3a6`；
+  完整 `meowth full` 时标准产物 `translated.gba` 被运行中的 mGBA 占用
+  （WinError 1224），按规则未移动/替换，流水线自动写入试跑产物
+  `POKEMON_RUBY_AXVJ00_translated_new.gba`（SHA
+  `9f06238f42cf16c3cda91079c8ef4abafc0e4dc944523a2d257dac59b1ed302e`），
+  本轮新运行均在该试跑产物采集。关闭模拟器后需重跑完整流水线落盘标准路径。
+  详见 `96-学习招式状态贴图花屏与派生冠军房间紫色地板修复-20261216.md`。
+
