@@ -36,7 +36,8 @@
     "main_save_hof.sav": "2026-12-16 由用户主存档 roms/outputs/POKEMON_RUBY_AXVJ00_translated.sav（SHA f225920f…，MauvilleCity 0:2 (22,6)，队伍 6 只 Lv4..20）原样复制后，经 scripts/warp/warp_tool.py --apply --mon 1 给 2 号位植入传送术派生；用于主存档室外传送术瞬移殿堂触发大合照/昵称与物种名验收。",
     "battle_trainer_names.sav": "2026-12-16 新增玩家对战场景：复用 all_hof_cr.sav（由 all_champion.sav 派生，冠军房间 16:4 读档即触发冠军大吾战，队伍含 4/5 字物种名摇篮百合/太古盔甲/念力土偶/波士可多拉）；用于玩家对战派宠文本 4/5 字名显示验收。",
     "learn_tm50_overheat / learn_hm01_cut": "2026-12-16 新增学习招式状态文本场景：复用 main_save_hof.sav（用户主存档仅 2 号位植入传送术，队伍与 TM/HM 口袋不变：槽位 11=TM50 过热、12=HM01 居合斩）。用于学习普通技能正常对照与秘传技混排状态贴图修复验收。",
-    "learn_hm01_cut_adjust": "2026-12-16 新增：复用 main_save_hof.sav（用户主存档副本，初始队伍 ODDISH/蘑蘑菇/蛋/いひふへほ/蛇纹熊/梦歌仙人掌）。先在宝可梦队伍用「排序」把梦歌仙人掌移到队长位再移回底行，随后到背包招式学习器口袋学习 HM01 居合斩，验收调整后学习列表底行梦歌仙人掌末字完整。"
+    "learn_hm01_cut_adjust": "2026-12-16 新增：复用 main_save_hof.sav（用户主存档副本，初始队伍 ODDISH/蘑蘑菇/蛋/いひふへほ/蛇纹熊/梦歌仙人掌）。先在宝可梦队伍用「排序」把梦歌仙人掌移到队长位再移回底行，随后到背包招式学习器口袋学习 HM01 居合斩，验收调整后学习列表底行梦歌仙人掌末字完整。",
+    "starter_choose.sav": "2026-12-17 复制自主存档 roms/outputs/POKEMON_RUBY_AXVJ00_translated.sav（SHA 51ffac5c…，Route101 8:14，停在初始宠选择前）。用于初始宝可梦选择界面 label（分类+宝可梦/物种名）与左右切换验收。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -374,7 +375,8 @@
     "battle_trainer_names": "all_hof_cr.sav",
     "learn_tm50_overheat": "main_save_hof.sav",
     "learn_hm01_cut": "main_save_hof.sav",
-    "learn_hm01_cut_adjust": "main_save_hof.sav"
+    "learn_hm01_cut_adjust": "main_save_hof.sav",
+    "starter_choose": "starter_choose.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"

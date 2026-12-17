@@ -230,6 +230,11 @@ static uint8_t grid_bg(TextPrinter *win)
         return win_u8(win, WIN_COLOR_D);
     if (win_u8(win, WIN_TEXTMODE) == 2u)
         return win_u8(win, WIN_COLOR_D);
+    /* tm3：原版 tm3 绘制器（0x08003520）每字都读运行时 win[0x0D] 作背景色，
+     * 字符串里的 FC 04 可把背景改透明（初始宠 label：0F/00/08 -> 白字透明底）。
+     * 用 tpl[6]=15 会把整块字模底涂成白色方块。 */
+    if (win_u8(win, WIN_TEXTMODE) == 3u)
+        return win_u8(win, WIN_COLOR_D);
     if (tpl)
         return tpl[6];
     return win_u8(win, WIN_COLOR_D);
