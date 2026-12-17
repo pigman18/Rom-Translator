@@ -648,15 +648,24 @@ static void grid_space_tm0(TextPrinter *win, unsigned phase, unsigned width_px)
  * 我们此前只推进游标不写，导致之前画在该格的旧字留下（两位数等级的第二位）。
  * 这里照日版原样写，不加相位/视口判据；日版只有一个 if(buffer)，由
  * UpdateTilemap 内部处理。 */
+/* ARCH: 根因=text_draw.c grid_space_tm1 空格按整格写空白表项、忽略 phase; 已修根因=phase!=0 时 12px 前字占着当前列右半/左半，空格实际从下一列开始覆盖，只在下一列写空白表项并保留前字共享列 */
 static void grid_space_tm1(TextPrinter *win, unsigned phase, unsigned width_px)
 {
     uint16_t tb = win_u16(win, WIN_TILE_BASE);
+    uint8_t rel = win_u8(win, WIN_CURSOR_TILE_X);
 
-    (void)phase;
     (void)width_px;
+    /* phase=0：空格正好占当前 8px 整列，写空白表项清旧字；
+     * phase!=0（12px 汉字奇数相位）：当前列仍含前一个汉字的部分墨迹
+     * （其 tilemap 由前字写入、其余像素已铺背景），空格覆盖的是
+     * 「当前列 phase..7 + 下一列 0..phase-1」。不能在当前列写空白表项，
+     * 否则会把前字右半列清掉（列表「精英训练家/大小姐/吉他手」等
+     * 奇数词末字半字 BUG）；空白表项写到下一列即可清掉空格自己的
+     * 像素区，同时保留前字共享列。 */
+    if (phase != 0u)
+        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(rel + 1u));
     UpdateTilemap_PreserveCursorX(win, tb, (uint16_t)(tb + 1u));
-    win_set_u8(win, WIN_CURSOR_TILE_X,
-               (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + 1u));
+    win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(rel + 1u));
 }
 
 static void grid_space_tm3(TextPrinter *win, unsigned phase, unsigned width_px)

@@ -27,3 +27,9 @@ NavTitleMap:
 ; 中文 grid tm1 按 tpl[6] 着色会画成调色板 15 的粉色底块。
 .org 0x081BB7BA
     .byte 0x00
+
+; --- [左栏地点名] 0x080EC2E0 → C hook：按像素宽度右对齐并覆盖旧列 ---
+.org 0x080EC2E0
+    ldr r3, =(PokeNav_LeftLocName_Hook | 1)
+    bx r3
+.pool
