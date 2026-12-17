@@ -112,6 +112,37 @@ static void restore_left_panel(void)
     print_stats((uint32_t)blk[OFF_TE_SEL_BYTE]);
 }
 
+/* 列表窗是 32×32 tilemap 内循环滚动的 8 行窗口：当前行顶部 tile 行 y 与
+ * 同 band 的另一行 y±16（另一页，永不在同一 16 行可视窗内同时显示）仍留
+ * 着旧页的 map 表项。grid_store_col 的 grid_col_claims_tile 看到同 band
+ * 旧行引用同一列槽 → 翻半区（高列 col^16 到低列 / 低列 14/15 溢出到下一
+ * 段 col1），正好覆盖共享 tileData 的左栏字模（注册人数/对战次数/数字被
+ * 替换）。重画本行前把同 band 另一半行的 map 表项清成空白（001/002），
+ * 旧行表项不再占用 tile → 不触发翻半区，左栏字模保持不动。 */
+static void clear_other_half_band(uint32_t y)
+{
+    TextPrinter *win = *(TextPrinter **)(uintptr_t)ADDR_MENU_WINDOW_PTR;
+    const uint8_t *tpl;
+    volatile uint16_t *map;
+    uint32_t y2;
+    unsigned x;
+
+    if (!win)
+        return;
+    tpl = win_template(win);
+    if (!tpl)
+        return;
+    map = (volatile uint16_t *)(uintptr_t)win_u32(tpl, TPL_TILEMAP);
+    if (!map)
+        return;
+    y &= 31u;
+    y2 = (y + 16u) & 31u;
+    for (x = 13u; x <= 30u; ++x) {
+        map[y2 * 32u + x] = 0x0001u;
+        map[((y2 + 1u) & 31u) * 32u + x] = 0x0002u;
+    }
+}
+
 void PokeNav_TrainerEye_ListBlank_C(uint32_t index, uint32_t y)
 {
     uint8_t *flag = (uint8_t *)(uintptr_t)ADDR_TE_LIST_NEED_BLANK;
@@ -139,4 +170,5 @@ void PokeNav_TrainerEye_ListBlank_C(uint32_t index, uint32_t y)
         if (y >= RIGHT_T)
             blank(RIGHT_L, y, RIGHT_R, y1);
     }
+    clear_other_half_band(y);
 }

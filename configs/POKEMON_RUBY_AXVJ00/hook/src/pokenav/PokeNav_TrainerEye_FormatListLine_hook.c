@@ -26,6 +26,11 @@ typedef void (*string_fill_t)(uint8_t *dest, uint32_t fill, uint32_t n);
 #define CLASS_COL_PX     88u   /* 前导空格 8px + 10 格 ×8 */
 /* 右栏约 (13..28)×8px；整行垫满才能靠空格/Blank 短清长 */
 #define LINE_COL_PX      120u
+/* 红条标题宽 128px / 列表行可用约 136px；整行（含前导空格）留 4px 边距，
+ * 5 字名（小枫与小南）与 7 字职业（铁人三项运动员）按内容动态挪名字列。 */
+#define LINE_FIT_PX      124u
+#define CLASS_GAP_PX     8u
+#define NAME_MAX_BYTES   48u
 #define LINE_MAX         60u
 #define EMPTY_SPACES     0x20u /* 原 0x11；加长以免短清长残 */
 
@@ -64,6 +69,11 @@ void PokeNav_TrainerEye_FormatListLine_hook_C(uint8_t *dest, uint32_t index)
     uint8_t *trainer;
     const uint8_t *class_str;
     const uint8_t *name_str;
+    unsigned class_w;
+    unsigned name_w;
+    unsigned name_col;
+    unsigned min_col;
+    unsigned max_col;
     uint8_t *class_base;
     uint8_t *trainer_base;
     unsigned di;
@@ -96,7 +106,21 @@ void PokeNav_TrainerEye_FormatListLine_hook_C(uint8_t *dest, uint32_t index)
     di = copy_pcs(dest, di, class_str, LINE_MAX);
     dest[di] = 0xFF;
 
-    while (GetStringWidth(dest, LINE_MAX) < CLASS_COL_PX &&
+    /* 名字列：默认原版 88px；职业超宽（7 字 84px+前导 8px）时至少留 8px 缝，
+     * 名字超宽（4/5 字）时把名字列左移，使整行不超过 LINE_FIT_PX。 */
+    class_w = GetStringWidth(dest, LINE_MAX);
+    name_w = GetStringWidth(name_str, NAME_MAX_BYTES);
+    min_col = class_w + CLASS_GAP_PX;
+    max_col = (LINE_FIT_PX > name_w) ? (LINE_FIT_PX - name_w) : CLASS_COL_PX;
+    name_col = CLASS_COL_PX;
+    if (name_col < min_col)
+        name_col = min_col;
+    if (name_col > max_col)
+        name_col = max_col;
+    if (name_col < min_col)
+        name_col = min_col;
+
+    while (GetStringWidth(dest, LINE_MAX) < name_col &&
            di + 2u < LINE_MAX) {
         dest[di++] = 0x00;
         dest[di] = 0xFF;

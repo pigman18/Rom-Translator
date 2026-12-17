@@ -8404,7 +8404,7 @@
   {
     "status": 200,
     "original": "いえには ポケモンせんようの",
-    "translated": "我家有专门给宝可梦用的"
+    "translated": "我家有宝可梦专用的"
   },
   {
     "status": 200,
@@ -8944,7 +8944,7 @@
   {
     "status": 200,
     "original": "いつも なかよしの ポケモン！",
-    "translated": "总是亲密无间的宝可梦!"
+    "translated": "亲密无间的宝可梦!"
   },
   {
     "status": 200,
@@ -9622,7 +9622,7 @@
   {
     "status": 200,
     "original": "いわタイプ パワーで こうげき",
-    "translated": "以岩石属性的力量进行攻击"
+    "translated": "以岩石力量进行攻击!"
   },
   {
     "status": 200,
@@ -11978,7 +11978,7 @@
   {
     "status": 200,
     "original": "おかねを かけて そだてたよ！",
-    "translated": "可是花了大价钱养大的哦!"
+    "translated": "可是花了大价钱养的!"
   },
   {
     "status": 404,
@@ -15344,7 +15344,7 @@
   {
     "status": 200,
     "original": "かわら１０まい われるぜ！",
-    "translated": "我可是能劈碎10块瓦片的!"
+    "translated": "我能劈碎10块瓦片!"
   },
   {
     "status": 200,
@@ -18025,7 +18025,7 @@
   {
     "status": 200,
     "original": "げんきに している かしら？",
-    "translated": "不知道她过得好不好呢?"
+    "translated": "不知她过得好不好?"
   },
   {
     "status": 200,
@@ -20283,7 +20283,7 @@
   {
     "status": 200,
     "original": "こんじょう みせちゃう！",
-    "translated": "让你见识一下我的毅力!"
+    "translated": "让你见识我的毅力!"
   },
   {
     "status": 200,
@@ -20799,7 +20799,7 @@
   {
     "status": 200,
     "original": "さくせんなんて ひつようないぜ",
-    "translated": "战术什么的根本不需要!"
+    "translated": "根本不需要什么战术!"
   },
   {
     "status": 200,
@@ -26215,7 +26215,7 @@
   {
     "status": 200,
     "original": "たたかうことで ポケモンの",
-    "translated": "通过战斗来了解宝可梦的"
+    "translated": "通过战斗了解宝可梦"
   },
   {
     "status": 200,
@@ -29120,7 +29120,7 @@
   {
     "status": 200,
     "original": "でんきの ちからを みせるゼ！",
-    "translated": "让你见识一下电的力量吧!"
+    "translated": "让你见识下电的力量!"
   },
   {
     "status": 200,
@@ -37649,7 +37649,7 @@
   {
     "status": 200,
     "original": "みずポケモンで しょうぶ！",
-    "translated": "用水属性宝可梦来对战!"
+    "translated": "用水属性宝可梦对战!"
   },
   {
     "status": 200,
@@ -38573,7 +38573,7 @@
   {
     "status": 200,
     "original": "むしポケモンを つかまえるなら",
-    "translated": "要捕捉虫属性宝可梦的话"
+    "translated": "要抓虫属性宝可梦的话"
   },
   {
     "status": 200,
@@ -40450,7 +40450,7 @@
   {
     "status": 200,
     "original": "よく わからないけど がんばる",
-    "translated": "虽然不太明白,但我会努力\\n的。"
+    "translated": "不太明白但会努力!"
   },
   {
     "status": 200,
@@ -52536,7 +52536,7 @@
   {
     "status": 200,
     "original": "タイプに こだわらず なんでも",
-    "translated": "不拘泥于属性,什么都用"
+    "translated": "不拘属性,样样都用"
   },
   {
     "status": 200,
@@ -59309,7 +59309,7 @@
   {
     "status": 200,
     "original": "ビリビリ しびれさせるゼ！",
-    "translated": "噼里啪啦,电得你发麻!"
+    "translated": "噼里啪啦,电得发麻!"
   },
   {
     "status": 200,

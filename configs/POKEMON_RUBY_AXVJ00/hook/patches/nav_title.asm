@@ -21,3 +21,9 @@ NavTitleMap:
 
 .org 0x080EA0F4
     .word NavTitleMap
+
+; --- [左栏窗模板] 0x081BB7B4 backgroundColor（模板 +6）0x0F -> 0x00 ---
+; 原版左栏（地点/注册人数/对战次数/数字）字模底色实测索引 0；模板字段是 0x0F，
+; 中文 grid tm1 按 tpl[6] 着色会画成调色板 15 的粉色底块。
+.org 0x081BB7BA
+    .byte 0x00
