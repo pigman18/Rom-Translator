@@ -1164,6 +1164,12 @@ def _run_is_referenced(rom: bytes, addr: int) -> bool:
     for p in range(s, e + 1):
         if GBA_BASE + p in targets:
             return True
+    # 指针指向正文前的 0x00（空格）垫片（例：0x08184B24 -> 0x08184B28）也算被引用。
+    for k in range(1, 5):
+        if s - k < 0 or bytes(rom[s - k:s]) != b"\x00" * k:
+            break
+        if GBA_BASE + s - k in targets:
+            return True
     return False
 
 

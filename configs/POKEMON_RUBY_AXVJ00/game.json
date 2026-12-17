@@ -4,7 +4,8 @@
   "extraction": {
     "script_bank_min": "0x100000",
     "script_text_ptr_opcodes": [
-      103
+      103,
+      155
     ],
     "encoding": "pcs_gen3",
     "trusted_lz_bands": {

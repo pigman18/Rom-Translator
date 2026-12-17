@@ -1090,6 +1090,32 @@ def should_expand_shared_literal(
     return True
 
 
+def _script_ptr_op_at(rom: bytes | bytearray, ptr_addr: int) -> bool:
+    """指针站点前是否紧跟已知脚本文本指针命令（单字节操作码 / 内联命令头 / 命令字）。"""
+    return (
+        is_loadword_text_ptr(rom, ptr_addr)
+        or _script_inline_hdr_ok(rom, ptr_addr)
+        or _script_cmd_ptr_ok(rom, ptr_addr)
+    )
+
+
+def _zero_prefix_alias_ok(
+    rom: bytes | bytearray, ptr_addr: int, text_off: int, cur: int, expected_pointer: int
+) -> bool:
+    """指针指向正文前的 0x00（空格）垫片时，仍视为指向该正文。
+
+    实测 0x08184B28「とうひょう ちゅう‥」：脚本 message(0x67)/messageautoscroll(0x9b)
+    的指针值是 0x08184B24（比正文起始早 4 个 0x00）。这类站点只在脚本命令后出现，
+    且中间字节全 0x00，按别名接受并随正文一起重定向。
+    """
+    delta = expected_pointer - cur
+    if not (1 <= delta <= 4):
+        return False
+    if text_off - delta < 0 or bytes(rom[text_off - delta:text_off]) != b"\x00" * delta:
+        return False
+    return _script_ptr_op_at(rom, ptr_addr)
+
+
 def discover_pointer_sources(
     rom: bytes | bytearray,
     text_address: int,
@@ -1102,15 +1128,35 @@ def discover_pointer_sources(
     """
     text_off = _file(text_address)
     expected = text_off + BASE()
-    pat = struct.pack("<I", expected)
     out: list[str] = []
-    start = 0
-    while True:
-        i = rom.find(pat, start)
-        if i < 0:
+    seen_sites: set[int] = set()
+
+    def _scan(pat_val: int) -> None:
+        pat = struct.pack("<I", pat_val)
+        start = 0
+        while True:
+            i = rom.find(pat, start)
+            if i < 0:
+                break
+            if i not in seen_sites:
+                seen_sites.add(i)
+                out.append(f"0x{i + BASE():08X}")
+            start = i + 1
+
+    _scan(expected)
+    for k in range(1, 5):
+        if text_off - k < 0 or bytes(rom[text_off - k:text_off]) != b"\x00" * k:
             break
-        out.append(f"0x{i + BASE():08X}")
-        start = i + 1
+        pat = struct.pack("<I", expected - k)
+        start = 0
+        while True:
+            i = rom.find(pat, start)
+            if i < 0:
+                break
+            if i not in seen_sites and _script_ptr_op_at(rom, i):
+                seen_sites.add(i)
+                out.append(f"0x{i + BASE():08X}")
+            start = i + 1
     return out
 
 
@@ -1339,7 +1385,9 @@ def filter_pointer_sources(
         if compact in brand_compact_skip() and ptr_addr >= 0x100000:
             continue
         cur = struct.unpack_from("<I", rom, ptr_addr)[0]
-        if cur != expected_pointer:
+        if cur != expected_pointer and not _zero_prefix_alias_ok(
+            rom, ptr_addr, text_address, cur, expected_pointer
+        ):
             continue
         deny_bands = _policy().get("reject", {}).get("pointer_target", {}).get("addr_bands")
         if deny_bands and _parse_addr(deny_bands[0][0]) <= cur <= _parse_addr(deny_bands[0][1]):
