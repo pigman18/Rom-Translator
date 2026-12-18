@@ -34,7 +34,7 @@ OLD_BASE, OLD_STRIDE = 0x3923C0, 56
 
 def decode(raw: bytes) -> str:
     with contextlib.redirect_stdout(io.StringIO()):
-        from meowth.codec import decode_text
+        from rt.codec import decode_text
 
         return decode_text(raw)
 

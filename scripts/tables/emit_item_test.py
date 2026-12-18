@@ -45,10 +45,10 @@ DATA_ADDR = 0x09EC0000       # 新表位置（避开特性名的 0x09EB0000）
 
 
 def main() -> int:
-    from meowth.charmap import Charmap
-    from meowth.config_loader import get_charmap_path
-    from meowth.table_expand import encode_body
-    from meowth.table_stride import plan_stride_rewrite
+    from rt.charmap import Charmap
+    from rt.config_loader import get_charmap_path
+    from rt.table_expand import encode_body
+    from rt.table_stride import plan_stride_rewrite
 
     cm = Charmap(charmap_path=get_charmap_path("POKEMON_RUBY_AXVJ00"),
                  target_lang="zh-Hans")

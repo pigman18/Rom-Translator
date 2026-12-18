@@ -115,7 +115,7 @@ def _precise(rom: bytes, tr: dict) -> int:
         "图鉴分类名":     dict(base=0x384746, stride=28, n=386, name_offset=6),
         "秘密基地装饰名": dict(base=0x3C2A54, stride=28, n=120, name_offset=13),
     }
-    from meowth.codec import get_codec
+    from rt.codec import get_codec
     cd = get_codec("POKEMON_RUBY_AXVJ00")
 
     print("=" * 100)

@@ -68,7 +68,7 @@ ENTRY_KEY_ORDER = (
     "pointer_addresses",
 )
 
-# 保证可 import meowth（decode / scan）
+# 保证可 import rt（decode / scan）
 _SRC = REPO_ROOT / "src"
 if str(_SRC) not in sys.path:
     sys.path.insert(0, str(_SRC))
@@ -186,7 +186,7 @@ def _slot_text(
     rom: bytes, off: int, window: int, *, eos: int = 0xFF
 ) -> tuple[str, bytes]:
     """在 ``[off, off+window)`` 内读到 ``eos``（默认 FF）为止；返回 (解码, 含 eos 的原文)。"""
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     if window <= 0 or off < 0 or off >= len(rom):
         return "", b""
@@ -297,7 +297,7 @@ def default_translated_path(game_id: str) -> Path:
 
 
 def read_pcs(rom: bytes, off: int, maxlen: int = 256) -> bytes | None:
-    """读到 FF 的 PCS 体（含 EOS）；本地实现，不 import meowth.extract。"""
+    """读到 FF 的 PCS 体（含 EOS）；本地实现，不 import rt.extract。"""
     if off < 0 or off >= len(rom):
         return None
     end = rom.find(bytes([EOS]), off, min(len(rom), off + maxlen))
@@ -427,7 +427,7 @@ def extract_struct(
     filters: list[dict[str, Any]] | None = None,
 ) -> list[dict]:
     """结构体行表：按行 entry_size 步进，名称读到 eos（默认 FF）；byte_length=原文实际长。"""
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     mid = mod["id"]
     start = parse_addr(mod.get("start"))
@@ -494,7 +494,7 @@ def extract_stride_ptr(
         eos_window = 24
     if end < start:
         return []
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     out: list[dict] = []
     i = 0
@@ -1048,7 +1048,7 @@ class GarbageHeuristicFilter(TextFilter):
         """
         o = original or ""
         try:
-            from meowth.policy import is_garbage_jp
+            from rt.policy import is_garbage_jp
 
             if is_garbage_jp(o):
                 return True
@@ -1976,7 +1976,7 @@ def _msg_include_needle_bodies(
 
 def _encode_jp_needle(text: str) -> bytes | None:
     """把抽出原文编码为 JP PCS（含 FF）。失败返回 None。"""
-    from meowth.jp_pcs import CHAR_TO_BYTE
+    from rt.jp_pcs import CHAR_TO_BYTE
 
     if not text:
         return None
@@ -2164,7 +2164,7 @@ class MsgReader:
         real_raw = read_pcs(rom, real_a, pcs_maxlen)
         if real_raw is None:
             return None
-        from meowth.jp_pcs import decode_pcs
+        from rt.jp_pcs import decode_pcs
 
         text = decode_pcs(real_raw)
         if not (plain_original(text) or "").strip(" \t\n"):
@@ -2188,9 +2188,9 @@ def extract_scan(
     filters: list[dict[str, Any]] | None = None,
     fallback_filters: list[dict[str, Any]] | None = None,
 ) -> list[dict]:
-    # 只用 jp_pcs + 本地 read_pcs / SCRIPT_BANK_MIN；禁止 import meowth.extract
+    # 只用 jp_pcs + 本地 read_pcs / SCRIPT_BANK_MIN；禁止 import rt.extract
     #（extract 会 load_game_config → 读流水线 texts.json，与 util 导出死锁）。
-    from meowth.jp_pcs import decode_pcs, looks_like_jp_text
+    from rt.jp_pcs import decode_pcs, looks_like_jp_text
 
     filt = _merge_legacy_length_filters(mod, filters)
     mid = mod["id"]
@@ -2809,7 +2809,7 @@ def _to_file_offset(addr: int | None, rom_len: int, *, default: int) -> int:
 
 def _encode_keyword_pcs(keyword: str) -> bytes | None:
     """把纯字形关键字编成 PCS 字节；含无法编码的字符则返回 None。"""
-    from meowth.jp_pcs import CHAR_TO_BYTE
+    from rt.jp_pcs import CHAR_TO_BYTE
 
     out = bytearray()
     for ch in keyword:
@@ -2865,7 +2865,7 @@ def scan_keyword(
       句子 = rom[prev_FF+1 : next_FF]（含结尾 FF）
       解码后做子串匹配。
     """
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     if not keyword:
         raise SystemExit("keyword must not be empty")
@@ -3282,7 +3282,7 @@ def preview_lost_rom_strings(
     rom: bytes, spans: list[tuple[int, int]]
 ) -> list[dict[str, Any]]:
     """坏句起点的 PCS 解码（对照挖掉的整段）。"""
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     rows: list[dict[str, Any]] = []
     for fo, end in spans:
@@ -3986,7 +3986,7 @@ def _slot_text_ok(rom: bytes, off: int, window: int) -> bool:
     ``looks_like_jp_text`` 会误杀；故此处只看「FF 结尾、体非全空、解码非空
     且不混入未识别 <xx> 垃圾」。再要求至少 2 个非空格/非ー 的有效字形，
     以排除邻接结构的 1 字残片（き/ス）与纯填充（ー、空格）。"""
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     if off < 0 or off + window > len(rom):
         return False
@@ -4203,7 +4203,7 @@ def _guess_struct(rom: bytes, addr: int) -> dict | None:
 
 def _guess_stride_ptr(rom: bytes, addr: int) -> dict | None:
     """反推 type=stride_ptr 指针表（默认 stride 4）。"""
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     step = 4
 
@@ -4246,7 +4246,7 @@ def _guess_stride_ptr(rom: bytes, addr: int) -> dict | None:
 
 def _varlen_block_hint(rom: bytes, addr: int) -> dict | None:
     """兜底：addr 落在 FF 结尾变长串块，给近似边界（无定长语义）。"""
-    from meowth.jp_pcs import decode_pcs
+    from rt.jp_pcs import decode_pcs
 
     n = len(rom)
 

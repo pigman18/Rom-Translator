@@ -93,9 +93,9 @@ def main() -> int:
 
     # 译文能否塞进 16B
     print()
-    from meowth.charmap import Charmap
-    from meowth.config_loader import get_charmap_path
-    from meowth.table_expand import encode_body
+    from rt.charmap import Charmap
+    from rt.config_loader import get_charmap_path
+    from rt.table_expand import encode_body
 
     cm = Charmap(charmap_path=get_charmap_path("POKEMON_RUBY_AXVJ00"),
                  target_lang="zh-Hans")

@@ -194,7 +194,7 @@ class ProbeSession:
         # 解码表：日版底包按 JP PCS 单字节 + charmap 双字节（F7 00 / F9 00）
         single: dict[int, str] = {}
         try:
-            from meowth.jp_pcs import BYTE_TO_CHAR as JP_BYTE_TO_CHAR
+            from rt.jp_pcs import BYTE_TO_CHAR as JP_BYTE_TO_CHAR
             single = dict(JP_BYTE_TO_CHAR)
         except Exception:
             pass

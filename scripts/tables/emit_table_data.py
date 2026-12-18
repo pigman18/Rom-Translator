@@ -158,9 +158,9 @@ def read_original_name(rom: bytes, off: int, usable: int, eos: int) -> bytes:
 
 
 def main() -> int:
-    from meowth.charmap import Charmap
-    from meowth.config_loader import get_charmap_path
-    from meowth.codec import get_codec
+    from rt.charmap import Charmap
+    from rt.config_loader import get_charmap_path
+    from rt.codec import get_codec
 
     cm = Charmap(charmap_path=get_charmap_path(GAME), target_lang="zh-Hans")
     codec = get_codec(GAME)
@@ -332,7 +332,7 @@ def main() -> int:
     OUT_DATA.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     # ---- table_relink.asm：把引用旧基址的字面量改成新基址 ----
-    from meowth.table_stride import find_literal_sites
+    from rt.table_stride import find_literal_sites
 
     rl = [
         "; " + "=" * 79,

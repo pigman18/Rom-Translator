@@ -49,7 +49,7 @@ END_OFF = BASE + STRIDE * COUNT - 1
 
 def main() -> int:
     write = "--write" in sys.argv
-    from meowth.codec import get_codec
+    from rt.codec import get_codec
 
     cd = get_codec(GAME)
     rom = ROM.read_bytes()

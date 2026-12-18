@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "meowth"
-version = "0.4.5"
-description = "GBA Pokemon ROM translation tool with CLI and GUI support"
+name = "rt"
+version = "0.5.0"
+description = "GBA Pokemon ROM translation tool with CLI and pywebview panel"
 requires-python = ">=3.10"
 dependencies = [
     "click>=8.0",
@@ -13,18 +13,23 @@ dependencies = [
     "PyYAML>=6.0",
     "rapidfuzz>=3.0",
     "capstone>=5.0",
+    "pywebview>=5.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0", "pytest-asyncio>=0.21"]
-gui = ["customtkinter>=5.2.0", "Pillow>=10.0.0"]
 
 [project.scripts]
-meowth = "meowth.cli:main"
-meowth-gui = "meowth.gui:main"
+rt = "rt.cli:main"
+
+[tool.setuptools]
+include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+rt = ["web/index.html", "manual_entries.json"]
 
 # Binary files are downloaded at runtime from GitHub releases
 # Do not include them in the PyPI package to keep size small

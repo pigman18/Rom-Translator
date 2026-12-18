@@ -131,7 +131,7 @@ def fmt_bytes(b: bytes) -> str:
 
 
 def emit_stride_asm(rom: bytes) -> tuple[str, int]:
-    from meowth.table_stride import find_ldrs, plan_stride_rewrite
+    from rt.table_stride import find_ldrs, plan_stride_rewrite
 
     lines = [
         "; =============================================================================",

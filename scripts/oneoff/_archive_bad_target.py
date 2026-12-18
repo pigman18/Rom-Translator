@@ -24,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from meowth.jp_pcs import decode_pcs  # noqa: E402
+from rt.jp_pcs import decode_pcs  # noqa: E402
 
 GID = "POKEMON_RUBY_AXVJ00"
 CFG = Path("configs") / GID / "translate"

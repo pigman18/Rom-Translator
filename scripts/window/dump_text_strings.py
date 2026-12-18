@@ -38,7 +38,7 @@ def decode_pcs(rom: Rom, addr: int, limit: int = 96) -> tuple[str, int] | None:
     if raw[-1] != 0xFF:
         return None
     try:
-        from meowth.jp_pcs import decode_pcs as dec
+        from rt.jp_pcs import decode_pcs as dec
         txt = dec(bytes(raw))
     except Exception:
         return None

@@ -14,9 +14,9 @@ import json
 import sys
 from pathlib import Path
 
-from meowth.charmap import Charmap
-from meowth.config_loader import texts_json_path
-from meowth.write_plan import build_write_plan
+from rt.charmap import Charmap
+from rt.config_loader import texts_json_path
+from rt.write_plan import build_write_plan
 
 
 def main() -> int:

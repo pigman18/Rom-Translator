@@ -10,11 +10,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from meowth.seed_translate import seed_translate_file  # noqa: E402
-from meowth.charmap import Charmap  # noqa: E402
-from meowth.core.config import TranslationConfig  # noqa: E402
-from meowth.core.engine import TranslationEngine, detect_game  # noqa: E402
-from meowth.jp_pcs import decode_pcs  # noqa: E402
+from rt.seed_translate import seed_translate_file  # noqa: E402
+from rt.charmap import Charmap  # noqa: E402
+from rt.core.config import TranslationConfig  # noqa: E402
+from rt.core.engine import TranslationEngine, detect_game  # noqa: E402
+from rt.jp_pcs import decode_pcs  # noqa: E402
 
 BASE = 0x08000000
 # Curated high-value UI block (title / start menu / early UI)

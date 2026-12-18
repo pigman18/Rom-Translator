@@ -1,15 +1,15 @@
 # Binary files are downloaded at runtime from GitHub releases
 # Keep only the loader module, exclude all binary artifacts
-include src/meowth/binaries/__init__.py
-include src/meowth/binaries/loader.py
+include src/rt/binaries/__init__.py
+include src/rt/binaries/loader.py
 
 # Exclude all binary files and their dependencies
-recursive-exclude src/meowth/binaries/windows *
-recursive-exclude src/meowth/binaries/macos *
-recursive-exclude src/meowth/binaries/linux *
-exclude src/meowth/binaries/windows
-exclude src/meowth/binaries/macos
-exclude src/meowth/binaries/linux
+recursive-exclude src/rt/binaries/windows *
+recursive-exclude src/rt/binaries/macos *
+recursive-exclude src/rt/binaries/linux *
+exclude src/rt/binaries/windows
+exclude src/rt/binaries/macos
+exclude src/rt/binaries/linux
 
 # Include documentation
 include README.md

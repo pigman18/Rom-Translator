@@ -31,7 +31,7 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from meowth.jp_pcs import decode_pcs, looks_like_jp_text  # noqa: E402
+from rt.jp_pcs import decode_pcs, looks_like_jp_text  # noqa: E402
 
 GAME = "POKEMON_RUBY_AXVJ00"
 TEXTS = ROOT / "configs" / GAME / "translate" / "texts.json"

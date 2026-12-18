@@ -148,7 +148,7 @@ def decode_text(
             continue
         if b >= 0xFC:
             if b == 0xFC and i + 1 < n:
-                from meowth.pcs_codes import fc_arg_count
+                from rt.pcs_codes import fc_arg_count
 
                 cmd = data[i + 1]
                 end = i + 2 + fc_arg_count(cmd)
@@ -3234,7 +3234,7 @@ def run_log(args: argparse.Namespace) -> int:
         return 2
 
     if args.game == DEFAULT_GAME:
-        from meowth.jp_pcs import BYTE_TO_CHAR as JP_BYTE_TO_CHAR
+        from rt.jp_pcs import BYTE_TO_CHAR as JP_BYTE_TO_CHAR
 
         single = dict(JP_BYTE_TO_CHAR)  # AXVJ 日版底包：非 F7 单字节按日文 PCS
         decode_mode = "日文PCS"

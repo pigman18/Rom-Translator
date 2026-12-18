@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>ROM 汉化器 · RT</title>
+<style>
+
+:root{--bg:#0b0e13;--panel:#131821;--panel2:#19202b;--field:#0f141c;--btn:#222b39;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);--fg:#eef2f8;--fg2:#c3ccd9;--muted:#8d99ab;--dim:#697587;--accent:#35d39a;--accent2:#3b82f6;--amber:#f5b04a;--red:#f07167;--r:10px;}
+*{box-sizing:border-box;} html,body{height:100%;margin:0;}
+body{background:var(--bg);color:var(--fg);font:13.5px/1.6 "Microsoft YaHei UI","Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;}
+button,input,select{font:inherit;color:inherit;}
+input[type=text],input[type=password],select{background:var(--field);border:1px solid var(--line);border-radius:7px;padding:7px 10px;color:var(--fg);font-size:13px;outline:none;}
+input:focus,select:focus{border-color:rgba(53,211,154,.6);box-shadow:0 0 0 3px rgba(53,211,154,.1);}
+button{background:var(--btn);border:1px solid var(--line);border-radius:7px;padding:7px 14px;color:var(--fg2);cursor:pointer;font-size:13px;transition:.12s;}
+button:hover{background:#2b3648;border-color:var(--line2);color:#fff;}
+button.primary{background:linear-gradient(180deg,#38d59c,#25a874);border-color:#38d59c;color:#04130d;font-weight:700;font-size:14px;padding:9px 18px;}
+button.ghost{background:transparent;border-color:var(--line2);color:var(--fg2);}
+button.mini{padding:4px 10px;font-size:12px;}
+.topbar{display:flex;flex-direction:column;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:#0e1219;}
+.trow{display:flex;align-items:center;gap:8px;}
+.flabel{font-size:12px;color:var(--muted);flex:none;letter-spacing:.3px;}
+.grow{flex:1;min-width:100px;}
+.romtag{font-size:12px;color:#8ff0cb;border:1px solid rgba(53,211,154,.4);border-radius:999px;padding:2px 10px;white-space:nowrap;}
+main{flex:1;min-height:0;display:grid;grid-template-columns:430px 1fr;gap:12px;padding:12px 16px 14px;}
+.ops{display:flex;flex-direction:column;gap:10px;min-height:0;}
+.data{display:flex;flex-direction:column;gap:10px;min-height:0;}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);}
+.card h2{margin:0 0 8px;font-size:14.5px;font-weight:700;letter-spacing:.2px;}
+.hint{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.5;}
+.apicard .chkline{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--fg2);margin:2px 0 10px;}
+.row2{display:flex;gap:10px;margin-bottom:8px;}
+.row2>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;margin:0;}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;}
+.linkbtn{background:none;border:none;padding:2px 0;color:var(--muted);font-size:12px;}
+.adv{display:none;margin-top:8px;} .adv.show{display:block;}
+.modcard{flex:1;min-height:0;display:flex;flex-direction:column;}
+.modbtns{display:flex;gap:6px;margin-bottom:8px;}
+.modbtns button{padding:4px 10px;font-size:12px;border-radius:6px;}
+.modlist{flex:1;min-height:100px;overflow-y:auto;background:#0e131b;border:1px solid var(--line);border-radius:8px;padding:6px 8px;}
+.mgroup{font-size:12px;font-weight:700;color:#8ce9bf;margin:10px 0 4px;letter-spacing:.5px;}
+.mgroup:first-child{margin-top:2px;}
+.mrow{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:6px;border:1px solid transparent;cursor:pointer;}
+.mrow.on{background:rgba(53,211,154,.055);border-color:rgba(53,211,154,.12);}
+.mrow:hover{background:rgba(255,255,255,.045);}
+.mline{display:flex;align-items:center;gap:8px;}
+.mline input{accent-color:var(--accent);width:15px;height:15px;margin:0;}
+.mlabel{font-size:13px;font-weight:600;color:var(--fg);}
+.mband{margin-left:auto;font-size:11px;color:var(--dim);background:rgba(255,255,255,.04);padding:1px 6px;border-radius:4px;}
+.mdesc{font-size:11.5px;line-height:1.5;color:var(--muted);padding-left:23px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.modstats{font-size:12px;color:var(--muted);margin-top:8px;}
+.gamebar{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);padding:7px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;}
+.gamebar b{color:var(--fg);font-size:12.5px;} .gnote{margin-left:auto;color:#8ce9bf;}
+.actions{display:flex;gap:8px;align-items:center;} .actions #start{flex:1;}
+.status-msg{font-size:12px;color:var(--muted);}
+.cardhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .cardhead h2{margin:0;flex:1;}
+.timeline{display:flex;gap:8px;margin-bottom:10px;}
+.stg{flex:1;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--dim);font-size:13px;}
+.stg em{font-style:normal;font-size:11px;color:var(--dim);margin-left:auto;font-family:Consolas,monospace;}
+.stg .ic{font-size:15px;}
+.stg.done{color:#8ce9bf;border-color:rgba(53,211,154,.35);} .stg.done .ic{color:var(--accent);}
+.stg.on{color:#cfe7ff;border-color:rgba(59,130,246,.55);background:rgba(59,130,246,.09);} .stg.on .ic{color:#7fb7ff;}
+.barrow{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);}
+.stageHint{width:104px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.progress{flex:1;height:9px;border-radius:5px;background:#0c1118;border:1px solid var(--line);overflow:hidden;}
+.progress b{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#35d39a);}
+.pct{width:44px;text-align:right;font-variant-numeric:tabular-nums;}
+.logcard{flex:1;min-height:0;display:flex;flex-direction:column;}
+.loghead{display:flex;align-items:center;gap:8px;margin-bottom:8px;} .loghead h2{margin:0;} .loghead .grow{flex:1;}
+.logbox{flex:1;min-height:0;overflow-y:auto;background:#090d13;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.7 Consolas,"Microsoft YaHei UI",monospace;}
+.logline{display:flex;gap:8px;color:#cfd8e6;} .logline.warning{color:var(--amber);} .logline.error{color:var(--red);} .logline.muted{color:var(--dim);}
+.lt{color:#566273;flex:none;} .lv{color:#7b8799;width:42px;flex:none;font-size:11px;} .lm{white-space:pre-wrap;word-break:break-word;}
+.proto-tag{position:fixed;right:14px;bottom:10px;font-size:11px;color:#6d7a8c;background:rgba(0,0,0,.55);border:1px solid var(--line);padding:3px 9px;border-radius:999px;pointer-events:none;z-index:99;}
+
+.stg.fail{color:#ffb4ad;border-color:rgba(240,113,103,.5);background:rgba(240,113,103,.08);}
+.stg.fail .ic{color:var(--red);}
+.vsep{width:1px;height:18px;background:rgba(255,255,255,.14);margin:0 2px;flex:none;}
+.topbar button{background:transparent;border-color:var(--line2);color:var(--fg2);}
+.topbar button:hover{background:rgba(255,255,255,.06);color:#fff;}
+.gamebar .gname{color:var(--fg);font-weight:600;font-size:12.5px;}
+.empty{color:var(--dim);font-style:italic;font-size:12px;}
+.logbox .ln{display:flex;gap:8px;color:#cfd8e6;}
+.logbox .ln.warning{color:var(--amber);} .logbox .ln.error{color:var(--red);} .logbox .ln.muted{color:var(--dim);}
+.logbox .ts{color:#566273;flex:none;} .logbox .lv{color:#7b8799;width:42px;flex:none;font-size:11px;} .logbox .lm{white-space:pre-wrap;word-break:break-word;}
+.loghead .grow{flex:1;}
+.adv{display:none;margin-top:8px;} .adv.show{display:block;}
+.adv .row2{margin-bottom:0;}
+.status-msg{font-size:12px;color:var(--muted);}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="trow">
+    <span class="flabel">ROM 文件</span>
+    <input type="text" id="rom" class="grow" spellcheck="false" placeholder="选择日版 GBA ROM…">
+    <button id="browseRom">浏览</button>
+    <span id="romtag" class="romtag">未选择</span>
+  </div>
+  <div class="trow">
+    <span class="flabel">BDF 字体</span>
+    <input type="text" id="font" class="grow" spellcheck="false" placeholder="可选">
+    <button id="browseFont">浏览</button>
+    <span class="vsep"></span>
+    <span class="flabel">输出目录</span>
+    <input type="text" id="output" class="grow" spellcheck="false">
+    <button id="browseOutput">浏览</button>
+  </div>
+</header>
+
+<main>
+  <section class="ops">
+    <div class="card apicard">
+      <h2>大模型 API</h2>
+      <label class="chkline"><input type="checkbox" id="seedOnly"><span>跳过 API（仅缓存 / 种子翻译）</span></label>
+      <div class="row2">
+        <div><label class="flabel">服务商</label><select id="provider"></select></div>
+        <div><label class="flabel">模型</label><input type="text" id="model" spellcheck="false"></div>
+      </div>
+      <div class="fld"><label class="flabel">API 密钥</label><input type="password" id="apiKey" placeholder="sk-…"></div>
+      <button class="linkbtn" id="toggleAdv">+ 高级选项</button>
+      <div class="adv" id="adv">
+        <div class="row2">
+          <div><label class="flabel">批大小</label><input type="text" id="batchSize" value="30"></div>
+          <div><label class="flabel">并发数</label><input type="text" id="workers" value="10"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card modcard">
+      <div class="modhead">
+        <div><h2>翻译模块</h2><p class="hint">勾选要汉化的地址模块（不勾选则保留日文）</p></div>
+      </div>
+      <div class="modbtns">
+        <button id="modAll">全选</button>
+        <button id="modNoDirty">全选（不含脏）</button>
+        <button id="modNone">全不选</button>
+      </div>
+      <div class="modlist" id="modlist"><div class="empty">请先选择 ROM</div></div>
+      <div class="modstats" id="modstats"></div>
+    </div>
+
+    <div class="gamebar">
+      <span>当前游戏</span>
+      <span class="gname" id="gamename">未识别</span>
+      <span class="gnote" id="gamenote"></span>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="start">开始汉化</button>
+      <button id="stop" disabled>停止</button>
+      <button id="copyCmd">复制命令</button>
+      <span class="status-msg" id="statustext">空闲</span>
+    </div>
+  </section>
+
+  <section class="data">
+    <div class="card stagecard">
+      <div class="cardhead"><h2>进度</h2><span class="status-msg" id="stageStatus">等待开始</span></div>
+      <div class="timeline" id="timeline">
+        <div class="stg" data-stage="translate"><span class="ic">○</span><span>翻译</span><em>translate</em></div>
+        <div class="stg" data-stage="tile"><span class="ic">○</span><span>贴图</span><em>tile</em></div>
+        <div class="stg" data-stage="hook"><span class="ic">○</span><span>注入</span><em>hook</em></div>
+        <div class="stg" data-stage="build"><span class="ic">○</span><span>打包</span><em>build</em></div>
+      </div>
+      <div class="barrow">
+        <span class="stageHint" id="stageHint">等待开始</span>
+        <div class="progress"><b id="barfill"></b></div>
+        <span class="pct" id="batchLabel">0%</span>
+      </div>
+    </div>
+
+    <div class="card logcard">
+      <div class="loghead">
+        <h2>日志</h2><span class="grow"></span>
+        <button class="ghost mini" id="clearLog">清空</button>
+        <button class="ghost mini" id="openLog">打开日志</button>
+      </div>
+      <div class="logbox" id="log"><span class="empty">等待任务…</span></div>
+    </div>
+  </section>
+</main>
+
+
+<script>
+const $ = id => document.getElementById(id);
+let CFG = {}, SNAP = {games:[], gamesById:{}, modules:{}, providers:[], actions:{}}, curGame = "";
+let modItems = [], modSel = {}, pending = false, running = false;
+let pollTimer = null, lastPct = 0;
+const STAGE_NAMES = {translate:"翻译", tile:"贴图", hook:"注入", build:"打包"};
+const STAGE_STATUS = {translate:"pending", tile:"pending", hook:"pending", build:"pending"};
+
+function esc(s){ return String(s); }
+
+function appendLog(level, msg, ts){
+  const box = $("log");
+  const empty = box.querySelector(".empty");
+  if(empty) empty.remove();
+  const lv = ["info","warning","error"].includes(level) ? level : "info";
+  const line = document.createElement("div");
+  line.className = "ln " + lv;
+  const stamp = ts || new Date().toTimeString().slice(0,8);
+  const tsEl = document.createElement("span"); tsEl.className="ts"; tsEl.textContent = `[${stamp}] `;
+  const lvEl = document.createElement("span"); lvEl.className="lv";
+  lvEl.textContent = lv === "warning" ? "WARN" : (lv === "error" ? "ERROR" : "INFO");
+  const msgEl = document.createElement("span"); msgEl.className="lm"; msgEl.textContent = esc(msg);
+  line.append(tsEl, lvEl, msgEl);
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function logEmpty(){
+  $("log").innerHTML = '<span class="empty">等待任务…</span>';
+}
+
+function setProgress(pct, note){
+  lastPct = Math.max(0, Math.min(100, Number(pct) || 0));
+  $("barfill").style.width = lastPct.toFixed(1) + "%";
+  $("batchLabel").textContent = lastPct.toFixed(0) + "%";
+  if(note) $("stageHint").textContent = note.slice(0, 28);
+}
+
+function setStage(stage, status){
+  const el = document.querySelector(`.stg[data-stage="${stage}"]`);
+  if(!el) return;
+  STAGE_STATUS[stage] = status;
+  el.classList.remove("on","done","fail");
+  const ic = el.querySelector(".ic");
+  if(status === "started"){ el.classList.add("on"); ic.textContent = "◉"; $("stageHint").textContent = `${stage} · ${STAGE_NAMES[stage]||""}`; }
+  else if(status === "completed"){ el.classList.add("done"); ic.textContent = "✓"; }
+  else if(status === "failed"){ el.classList.add("fail"); ic.textContent = "✗"; }
+  else { ic.textContent = "○"; }
+}
+
+function resetStages(){
+  for(const k of Object.keys(STAGE_STATUS)) setStage(k, "pending");
+  $("stageHint").textContent = "等待开始";
+  setProgress(0, "");
+}
+
+function setBusy(on){
+  running = !!on;
+  $("start").disabled = running;
+  $("stop").disabled = !running;
+}
+
+function setStatusText(t){
+  $("statustext").textContent = t;
+  const ss = $("stageStatus"); if(ss) ss.textContent = t;
+}
+
+function updateRomTag(info){
+  const tag = $("romtag");
+  tag.classList.remove("ok","warn");
+  if(!info){ tag.textContent = "未识别"; return; }
+  if(info.ok && info.implemented){
+    tag.classList.add("ok");
+    tag.textContent = `${info.name || info.game} · ${info.code || ""}`;
+    tag.title = info.note || "";
+  } else {
+    tag.classList.add("warn");
+    tag.textContent = info.ok ? `${info.name || info.game} · 未实现` : (info.note || "未识别");
+    tag.title = info.note || "";
+  }
+}
+
+function fillProviders(){
+  const sel = $("provider");
+  sel.innerHTML = "";
+  SNAP.providers.forEach(p => {
+    const o = document.createElement("option");
+    o.value = p.id; o.textContent = p.id;
+    sel.appendChild(o);
+  });
+}
+
+function providerDefaultModel(name){
+  const p = (SNAP.providers || []).find(x => x.id === name);
+  return p ? p.default_model : "";
+}
+
+function loadModules(gameId){
+  modItems = []; modSel = {};
+  if(!gameId || !SNAP.modules || !SNAP.modules[gameId]){
+    $("modlist").innerHTML = '<div class="empty">请先选择 ROM</div>';
+    $("modstats").textContent = "";
+    return;
+  }
+  const snap = SNAP.modules[gameId];
+  modItems = snap.items || [];
+  const saved = Array.isArray(CFG.modules) ? CFG.modules : null;
+  // 保存过选择就用保存的，否则用模块默认勾选
+  if(saved && saved.length){
+    for(const m of modItems) modSel[m.id] = saved.includes(m.id);
+  } else {
+    for(const m of modItems) modSel[m.id] = !!m.default;
+  }
+  renderModules();
+}
+
+function renderModules(){
+  const list = $("modlist");
+  list.innerHTML = "";
+  if(!modItems.length){
+    list.innerHTML = '<div class="empty">请先选择 ROM</div>';
+    $("modstats").textContent = "";
+    return;
+  }
+  let lastGroup = "";
+  for(const m of modItems){
+    const g = m.group || "";
+    if(g !== lastGroup){
+      const gh = document.createElement("div"); gh.className = "mgroup"; gh.textContent = g || "其他";
+      list.appendChild(gh); lastGroup = g;
+    }
+    const row = document.createElement("label"); row.className = "mrow" + (modSel[m.id] ? " on" : "");
+    const l1 = document.createElement("div"); l1.className = "mline";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!modSel[m.id];
+    cb.onchange = () => { modSel[m.id] = cb.checked; row.classList.toggle("on", cb.checked); updateModStats(); };
+    const lab = document.createElement("span"); lab.className="mlabel"; lab.textContent = m.label_raw || m.label || m.id;
+    l1.append(cb, lab);
+    const bands = m.addr_bands || [];
+    if(bands.length){
+      const band = document.createElement("span"); band.className="mband";
+      band.textContent = bands.length + " 段";
+      band.title = bands.map(b => `${String(b[0]).replace(/^0x/i,"").toUpperCase()}-${String(b[1]).replace(/^0x/i,"").toUpperCase()}`).join(", ");
+      l1.appendChild(band);
+    }
+    row.appendChild(l1);
+    if(m.description){
+      const d = document.createElement("div"); d.className="mdesc"; d.textContent = m.description; d.title = m.description;
+      row.appendChild(d);
+    }
+    list.appendChild(row);
+  }
+  updateModStats();
+}
+
+function updateModStats(){
+  let cc=0, cb=0, uc=0, ub=0;
+  for(const m of modItems){
+    const n = (m.addr_bands || []).length;
+    if(modSel[m.id]){ cc++; cb += n; } else { uc++; ub += n; }
+  }
+  $("modstats").textContent = `已选 ${cc} 个模块 · ${cb} 段区间　|　未选 ${uc} 个模块 · ${ub} 段区间`;
+}
+
+function selectedModules(){
+  return modItems.filter(m => modSel[m.id]).map(m => m.id);
+}
+
+function showGame(info){
+  curGame = (info && info.ok && info.game) ? info.game : "";
+  $("gamename").textContent = info && info.name ? info.name : "未识别";
+  $("gamenote").textContent = info && info.note ? info.note : "";
+  if(info) updateRomTag(info);
+  loadModules(curGame);
+}
+
+async function applyDetect(path){
+  if(!path){ showGame(null); updateRomTag(null); return null; }
+  let info = null;
+  try { info = await pywebview.api.detect_rom(path); } catch(e){ info = null; }
+  showGame(info);
+  return info;
+}
+
+function gatherCfg(){
+  const out = {
+    rom: $("rom").value.trim(),
+    font: $("font").value.trim(),
+    output: $("output").value.trim(),
+    seed_only: $("seedOnly").checked,
+    provider: $("provider").value,
+    model: $("model").value.trim(),
+    batch_size: $("batchSize").value.trim() || "30",
+    workers: $("workers").value.trim() || "10",
+    modules: selectedModules(),
+  };
+  return out;
+}
+
+function gatherParams(){
+  const p = gatherCfg();
+  p.api_key = $("apiKey").value.trim();
+  p.source = "ja";
+  p.target = "zh-Hans";
+  return p;
+}
+
+async function saveCfg(){
+  try { await pywebview.api.save_config(gatherCfg()); } catch(e){}
+}
+
+async function browseRom(){
+  try{
+    const r = await pywebview.api.browse_rom();
+    if(r && r.path){
+      $("rom").value = r.path;
+      if(r.detect) showGame(r.detect);
+    }
+  }catch(e){ appendLog("error", "选择 ROM 失败: " + e); }
+}
+
+async function browseFont(){
+  try{
+    const r = await pywebview.api.browse_font();
+    if(r && r.path) $("font").value = r.path;
+  }catch(e){ appendLog("error", "选择字体失败: " + e); }
+}
+
+async function browseOutput(){
+  try{
+    const r = await pywebview.api.browse_output();
+    if(r && r.path) $("output").value = r.path;
+  }catch(e){ appendLog("error", "选择输出目录失败: " + e); }
+}
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((resolve, reject) => {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.left="-9999px";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); resolve(); } catch(e){ reject(e); }
+    ta.remove();
+  });
+}
+
+async function copyCommand(){
+  const r = await pywebview.api.command("full", gatherParams(), gatherCfg(), curGame);
+  if(!r || !r.ok){ appendLog("error", (r && r.err) || "生成命令失败"); return; }
+  try{
+    await copyText(r.cmd);
+    appendLog("info", "已复制构建命令: " + (r.display || "").replace(/\n/g, " | "));
+  }catch(e){ appendLog("error", "复制失败: " + e); }
+}
+
+async function startTask(){
+  if(pending) return;
+  const p = gatherParams();
+  if(!p.rom){ appendLog("error", "请选择 ROM 文件"); return; }
+  if(!p.seed_only && !p.api_key){
+    appendLog("error", "请填写 API 密钥（或勾选「跳过 API」）");
+    return;
+  }
+  const info = await applyDetect(p.rom);
+  if(!info || !info.ok || !info.implemented){
+    appendLog("error", "ROM 未识别或后端尚未实现");
+    return;
+  }
+  await saveCfg();
+  pending = true;
+  resetStages();
+  $("log").innerHTML = "";
+  try{
+    const r = await pywebview.api.start("full", p, gatherCfg(), curGame);
+    if(!r || !r.ok){
+      appendLog("error", (r && r.err) || "启动失败");
+      return;
+    }
+    setBusy(true);
+  }catch(e){
+    appendLog("error", "启动失败: " + e);
+  }finally{
+    pending = false;
+  }
+}
+
+async function stopTask(){
+  try{
+    const r = await pywebview.api.stop();
+    if(r && !r.ok) appendLog("warning", r.err || "没有在跑的任务");
+  }catch(e){ appendLog("error", "停止失败: " + e); }
+}
+
+async function openLog(){
+  try{
+    const r = await pywebview.api.open_log();
+    if(r && !r.ok) appendLog("warning", r.err || "还没有日志");
+  }catch(e){ appendLog("error", "打开日志失败: " + e); }
+}
+
+function handleLine(raw){
+  if(raw.startsWith("@@P ")){
+    const body = raw.slice(4);
+    const i = body.indexOf("|");
+    const pct = parseFloat(i >= 0 ? body.slice(0, i) : body);
+    const note = i >= 0 ? body.slice(i + 1) : "";
+    if(!isNaN(pct)) setProgress(pct, note);
+    return;
+  }
+  if(raw.startsWith("@@STAGE ")){
+    const body = raw.slice(8); const i = body.indexOf("|");
+    const stage = i >= 0 ? body.slice(0, i) : body;
+    const st = i >= 0 ? body.slice(i + 1) : "";
+    setStage(stage, st);
+    return;
+  }
+  if(raw.startsWith("@@LOG ")){
+    const body = raw.slice(6); const i = body.indexOf("|");
+    const lv = i >= 0 ? body.slice(0, i) : "info";
+    const msg = i >= 0 ? body.slice(i + 1) : body;
+    appendLog(lv, msg.replace(/\\n/g, "\n"));
+    return;
+  }
+  if(raw.startsWith("@@DONE ")){
+    try{
+      const d = JSON.parse(raw.slice(7));
+      if(d.ok){
+        appendLog("info", "汉化完成！输出: " + (d.output || ""));
+      } else {
+        appendLog("error", "汉化失败: " + (d.error || "未知错误"));
+      }
+    }catch(e){ }
+    return;
+  }
+  if(raw.startsWith("@@")) return;
+  if(raw.startsWith("[结束，退出码")){
+    const m = raw.match(/退出码\s*(-?\d+)/);
+    appendLog("info", raw);
+    if(m && Number(m[1]) !== 0) appendLog("error", `进程异常退出（${m[1]}）`);
+    return;
+  }
+  appendLog("info", raw);
+}
+
+async function poll(){
+  if(!window.pywebview || !pywebview.api) return;
+  try{
+    const r = await pywebview.api.poll();
+    for(const raw of (r.lines || [])) handleLine(raw);
+    setStatusText(r.status || (r.running ? "运行中…" : "空闲"));
+    if(!pending && r.running !== running) setBusy(!!r.running);
+  }catch(e){}
+}
+
+async function boot(){
+  logEmpty();
+  try{ CFG = await pywebview.api.config(); }catch(e){ CFG = {}; }
+  try{ SNAP = await pywebview.api.scenes(); }catch(e){
+    SNAP = {games:[], actions:{}, modules:{}, providers:[]};
+  }
+  fillProviders();
+  $("provider").value = CFG.provider || (SNAP.providers[0] && SNAP.providers[0].id) || "deepseek";
+  $("model").value = CFG.model || providerDefaultModel($("provider").value);
+  $("rom").value = CFG.rom || "";
+  $("font").value = CFG.font || "";
+  $("output").value = CFG.output || "";
+  $("seedOnly").checked = !!CFG.seed_only;
+  $("batchSize").value = CFG.batch_size || "30";
+  $("workers").value = CFG.workers || "10";
+
+  $("browseRom").onclick = browseRom;
+  $("browseFont").onclick = browseFont;
+  $("browseOutput").onclick = browseOutput;
+  $("start").onclick = startTask;
+  $("copyCmd").onclick = copyCommand;
+  $("stop").onclick = stopTask;
+  $("openLog").onclick = openLog;
+  $("clearLog").onclick = logEmpty;
+  $("modAll").onclick = () => { for(const m of modItems) modSel[m.id] = true; renderModules(); };
+  $("modNone").onclick = () => { for(const m of modItems) modSel[m.id] = false; renderModules(); };
+  $("modNoDirty").onclick = () => { for(const m of modItems) modSel[m.id] = !m.dirty; renderModules(); };
+  $("toggleAdv").onclick = () => {
+    const show = $("adv").classList.toggle("show");
+    $("toggleAdv").textContent = show ? "− 收起高级选项" : "+ 高级选项";
+  };
+  $("provider").onchange = () => {
+    const cur = $("model").value.trim();
+    const prevDefaults = (SNAP.providers || []).map(p => p.default_model);
+    if(!cur || prevDefaults.includes(cur)) $("model").value = providerDefaultModel($("provider").value);
+  };
+  $("rom").onchange = () => applyDetect($("rom").value.trim());
+  for(const id of ["rom","font","output","model","batchSize","workers"]){
+    $(id).addEventListener("change", saveCfg);
+  }
+  $("seedOnly").addEventListener("change", saveCfg);
+  $("provider").addEventListener("change", saveCfg);
+
+  await applyDetect(CFG.rom || "");
+  if(!CFG.rom) updateRomTag(null);
+  pollTimer = setInterval(poll, 120);
+}
+
+window.addEventListener("pywebviewready", boot);
+</script>
+</body>
+</html>

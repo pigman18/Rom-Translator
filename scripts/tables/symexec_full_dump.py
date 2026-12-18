@@ -66,7 +66,7 @@ def find_ldrs(rom: bytes, base: int, back: int = 4096) -> list[int]:
 
 
 def dump(rom: bytes, ldr: int, stride: int, table: str, fwd: int = 96) -> None:
-    from meowth.thumb_symexec import solve_site, find_function_start
+    from rt.thumb_symexec import solve_site, find_function_start
 
     entry = find_function_start(rom, ldr, limit=256)
     r = solve_site(rom, ldr)
@@ -109,7 +109,7 @@ def main() -> int:
         dump(rom, only, hit[1] if hit else -1, hit[0] if hit else "?")
         return 0
 
-    from meowth.thumb_symexec import solve_site
+    from rt.thumb_symexec import solve_site
 
     n = 0
     for name, base, stride in TABLES:

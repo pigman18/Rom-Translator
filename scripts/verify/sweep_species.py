@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path.cwd()
 SWEEP = ROOT / "work/POKEMON_RUBY_AXVJ00/sweep"
 INDEX = ROOT / "work/_species_index.json"
-# 官方工具与产物路径从 game.json 读，避免在 .py 里硬编码游戏 ID（DONT.md）
+# 官方工具与产物路径从 game.json 读，避免在 .py 里硬编码游戏 ID
 GAME_JSON = ROOT / "configs/POKEMON_RUBY_AXVJ00/game.json"
 
 

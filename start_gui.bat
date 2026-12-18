@@ -7,15 +7,15 @@ if exist "venv\Scripts\activate.bat" (
 
 set PYTHONPATH=%cd%\src
 
-python -c "import customtkinter" 2>nul
+python -c "import webview" 2>nul
 if errorlevel 1 (
-    echo Missing GUI deps. Run:
-    echo   pip install -e ".[gui]"
+    echo Missing panel dependency. Run:
+    echo   pip install pywebview
     pause
     exit /b 1
 )
 
-python -m meowth.gui.app
+python -m rt panel
 if errorlevel 1 (
     echo.
     echo GUI exited with an error.

@@ -36,7 +36,7 @@ TABLES = [
 
 
 def main() -> int:
-    from meowth.codec import get_codec
+    from rt.codec import get_codec
     cd = get_codec("POKEMON_RUBY_AXVJ00")
     rom = ROM.read_bytes()
 

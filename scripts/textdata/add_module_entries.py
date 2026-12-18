@@ -31,7 +31,7 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    from meowth.config_loader import set_active_game_id, texts_json_path
+    from rt.config_loader import set_active_game_id, texts_json_path
 
     set_active_game_id(args.game)
 
@@ -48,7 +48,7 @@ def main() -> int:
         return 2
     rom = rom_path.read_bytes()
 
-    from meowth.tables import extract_module
+    from rt.tables import extract_module
 
     fresh = extract_module(rom, args.module)
     if not fresh:

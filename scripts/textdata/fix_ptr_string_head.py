@@ -33,9 +33,9 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from meowth.jp_pcs import decode_pcs, looks_like_jp_text  # noqa: E402
-from meowth.seed_translate import seed_translate_entry  # noqa: E402
-from meowth.config_loader import set_active_game_id  # noqa: E402
+from rt.jp_pcs import decode_pcs, looks_like_jp_text  # noqa: E402
+from rt.seed_translate import seed_translate_entry  # noqa: E402
+from rt.config_loader import set_active_game_id  # noqa: E402
 
 GAME = "POKEMON_RUBY_AXVJ00"
 TEXTS = ROOT / "configs" / GAME / "translate" / "texts.json"

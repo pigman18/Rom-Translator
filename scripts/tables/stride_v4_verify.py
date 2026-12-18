@@ -38,7 +38,7 @@ TABLES = [
 
 
 def main() -> int:
-    from meowth.table_stride import plan_stride_rewrite, verify_applied
+    from rt.table_stride import plan_stride_rewrite, verify_applied
 
     rom = ROM.read_bytes()
 

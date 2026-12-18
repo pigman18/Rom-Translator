@@ -158,11 +158,11 @@ cd "configs\POKEMON_RUBY_AXVJ00\hook"
 > 原地跑会报 `Table file "./charmap.txt" does not exist` / `graphic\fonts.s does not exist`，
 > 这是正常现象，不是构建缺陷。单独验证汇编层请走下方完整流水线。
 
-## Meowth 完整流水线验证（需要 BDF 字库 + 种子翻译，不需要 API Key）
+## RT 完整流水线验证（需要 BDF 字库 + 种子翻译，不需要 API Key）
 ```powershell
-# 从仓库根运行（CLI 在 src\meowth，桥接在 src\MeowthBridge）
+# 从仓库根运行（CLI 在 src\rt）
 $env:PYTHONPATH = "$PWD\src"
-C:\Python314\python.exe -m meowth full "roms\origin\POKEMON_RUBY_AXVJ00.gba" --seed-only --target zh-Hans -o "roms\outputs"
+C:\Python314\python.exe -m rt full "roms\origin\POKEMON_RUBY_AXVJ00.gba" --seed-only --target zh-Hans -o "roms\outputs"
 ```
 - `--seed-only`：不调用 LLM API，只用离线种子翻译
 - ⚠️ `--modules` 已废弃（CLI 标注 Ignored）：AXVJ 固定抽取/翻译全量 texts，

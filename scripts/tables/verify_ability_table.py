@@ -47,11 +47,11 @@ EOS = 0xFF
 
 
 def main() -> int:
-    from meowth.charmap import Charmap
-    from meowth.config_loader import get_charmap_path
-    from meowth.table_expand import encode_body
-    from meowth.thumb_symexec import solve_site
-    from meowth.table_stride import find_ldrs, thumb_shift
+    from rt.charmap import Charmap
+    from rt.config_loader import get_charmap_path
+    from rt.table_expand import encode_body
+    from rt.thumb_symexec import solve_site
+    from rt.table_stride import find_ldrs, thumb_shift
 
     cm = Charmap(charmap_path=get_charmap_path("POKEMON_RUBY_AXVJ00"),
                  target_lang="zh-Hans")
@@ -106,7 +106,7 @@ def main() -> int:
     # 3. 用 table_stride 生成 patch
     print()
     print("=== 3. 生成 patch（只改 K==8 的站点）===")
-    from meowth.table_stride import rewrite_table_stride
+    from rt.table_stride import rewrite_table_stride
     rr = rewrite_table_stride(rom, BASE, OLD_STRIDE, new_stride,
                               require_full=False)
     print(f"  识别站点 {rr.n_sites}/{rr.n_ldrs}")

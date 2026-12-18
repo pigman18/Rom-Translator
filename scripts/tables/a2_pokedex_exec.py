@@ -48,11 +48,11 @@ ALLOC_SIZE = 0x100000
 
 
 def main() -> int:
-    from meowth.charmap import Charmap
-    from meowth.config_loader import get_charmap_path
-    from meowth.table_expand import (ExpandAllocator, expand_fixed,
+    from rt.charmap import Charmap
+    from rt.config_loader import get_charmap_path
+    from rt.table_expand import (ExpandAllocator, expand_fixed,
                                      encode_body, describe)
-    from meowth.table_relink import (find_literal_sites, find_ldr_literals,
+    from rt.table_relink import (find_literal_sites, find_ldr_literals,
                                      patch_literal)
 
     cm = Charmap(charmap_path=get_charmap_path("POKEMON_RUBY_AXVJ00"),

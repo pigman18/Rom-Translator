@@ -27,12 +27,12 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from meowth.charmap import Charmap
-from meowth.config_loader import game_config_dir, texts_json_path
-from meowth.extract import ptr_in_trusted_lz, trusted_lz_spans
-from meowth.jp_pcs import decode_pcs
-from meowth.modules import entry_is_script_like
-from meowth.policy import (
+from rt.charmap import Charmap
+from rt.config_loader import game_config_dir, texts_json_path
+from rt.extract import ptr_in_trusted_lz, trusted_lz_spans
+from rt.jp_pcs import decode_pcs
+from rt.modules import entry_is_script_like
+from rt.policy import (
     BIRCH_PTR_ALLOW,
     TITLE_LZ_BAND,
     _ptr_array_element_ok,
@@ -45,7 +45,7 @@ from meowth.policy import (
     ptr_site_in_text_body,
     title_gfx_ptr_deny,
 )
-from meowth.write_plan import (
+from rt.write_plan import (
     _find_anchor,
     _ptr_sources_for_entry,
     _text_ptr_index,

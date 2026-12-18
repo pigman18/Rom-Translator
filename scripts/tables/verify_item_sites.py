@@ -30,8 +30,8 @@ md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_THUMB)
 
 
 def main() -> int:
-    from meowth.thumb_symexec import solve_site
-    from meowth.table_stride import find_ldrs
+    from rt.thumb_symexec import solve_site
+    from rt.table_stride import find_ldrs
 
     rom = ROM.read_bytes()
     BASE, STRIDE = 0x39A648, 40

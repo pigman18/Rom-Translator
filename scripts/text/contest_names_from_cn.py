@@ -24,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 
-from meowth.charmap import Charmap  # noqa: E402
+from rt.charmap import Charmap  # noqa: E402
 
 ORIGIN_ROM = ROOT / "roms" / "origin" / "POKEMON_RUBY_AXVJ00.gba"
 CN_ROM = ROOT / "work" / "cn_rom_ascii.gba"

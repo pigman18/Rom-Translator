@@ -33,7 +33,7 @@ ROM_PATH = ROOT / "roms" / "origin" / "POKEMON_RUBY_AXVJ00.gba"
 BASE = 0x08000000
 
 sys.path.insert(0, str(ROOT / "src"))
-from meowth.jp_pcs import decode_pcs  # noqa: E402
+from rt.jp_pcs import decode_pcs  # noqa: E402
 
 
 def to_int(v):

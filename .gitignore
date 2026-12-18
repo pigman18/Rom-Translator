@@ -98,9 +98,9 @@ hma_workdir/
 # ============================================================
 # Pre-built binaries（由 CI / 本地脚本生成，不入库）
 # ============================================================
-src/meowth/binaries/windows/
-src/meowth/binaries/macos/
-src/meowth/binaries/linux/
+src/rt/binaries/windows/
+src/rt/binaries/macos/
+src/rt/binaries/linux/
 tools/armips
 tools/armips.exe
 
@@ -191,3 +191,5 @@ configs/*/fonts/*_firered*.csv
 
 # 本地 skill 挂载（junction 指向根 skills/，单一来源）
 .claude/skills/
+
+/var/

@@ -19,7 +19,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from meowth.jp_pcs import decode_pcs
+from rt.jp_pcs import decode_pcs
 
 GID = "POKEMON_RUBY_AXVJ00"
 BASE = 0x39DF50
