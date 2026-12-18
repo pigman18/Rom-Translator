@@ -127,7 +127,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_SAPP_AXPJ00.gba`（日版蓝宝石，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_SAPP_AXPJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `161888875179dea385c87e211518ca0893c53f5246e3413e664c69394c3bbfa0` |
+| 当前 SHA256 | `4f000079b4f44d6dc56f6887024e47c085fd9dbcf18d413c44ae236b81e60568` |
 | 配置目录 | `configs/POKEMON_SAPP_AXPJ00/` |
 | 说明与验收 | `docs/POKEMON_SAPP_AXPJ00/` |
 | 效果图库 | `images/POKEMON_SAPP_AXPJ00/` |
@@ -166,4 +166,9 @@ python -m rt panel
 
 ![存档](images/POKEMON_SAPP_AXPJ00/save_20261218.png)
 
-> 验收范围、场景与边界见 `docs/POKEMON_SAPP_AXPJ00/00-总览.md`。
+#### 剧情文本全量同步（2026-12-19）
+
+![剧情文本全量同步](images/POKEMON_SAPP_AXPJ00/story_sync_mauville_boy_20261219.png)
+
+> 验收范围、场景与边界见 `docs/POKEMON_SAPP_AXPJ00/00-总览.md` 与
+> `docs/POKEMON_SAPP_AXPJ00/01-剧情文本全量同步-20261219.md`。

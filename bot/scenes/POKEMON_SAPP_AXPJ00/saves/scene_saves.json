@@ -5,7 +5,8 @@
   "substitute_notes": {
     "rocs_sapphire.sav": "复制自 tools/RoCs-PC/05 - Gen III - RSE Collection/Save Data/Pokemon Sapphire.sav（英文版收集档，玩家名 RoC，位置 13:1 LilycoveCity_CoveLilyMotel_2F）；用于 Sapphire 菜单/对话冒烟对照，非日版新档。",
     "blank_128k.bin": "128KB 全 FF 空存档（复制自 Ruby 场景同名文件），用于 Sapphire 新游戏流程。",
-    "newgame_male.sav": "由 newgame_name_male 场景 translated final.sav 复制（2026-12-18T183513_987006，玩家名存为日文 ユウキ、显示 祐树，位置 InsideOfTruck 2:2）；用于 Sapphire 日版存档场景。"
+    "newgame_male.sav": "由 newgame_name_male 场景 translated final.sav 复制（2026-12-18T183513_987006，玩家名存为日文 ユウキ、显示 祐树，位置 InsideOfTruck 2:2）；用于 Sapphire 日版存档场景。",
+    "story_sync_pc_warp.sav": "2026-12-19 新增：复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/pc_warp.sav（SHA 5cd78d50…，Route118 68:7，队伍含传送术）；用于 Sapphire 剧情同步场景 story_sync_mauville_boy。"
   },
   "scenes": {
     "start_menu": "rocs_sapphire.sav",
@@ -15,6 +16,7 @@
     "dex": "rocs_sapphire.sav",
     "navigator": "rocs_sapphire.sav",
     "options": "rocs_sapphire.sav",
-    "save": "rocs_sapphire.sav"
+    "save": "rocs_sapphire.sav",
+    "story_sync_mauville_boy": "story_sync_pc_warp.sav"
   }
 }

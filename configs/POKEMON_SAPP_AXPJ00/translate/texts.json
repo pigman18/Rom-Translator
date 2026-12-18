@@ -172693,7 +172693,7 @@
       "byte_length": 56,
       "original": " プラスパワーを ポケモンに つかって\nこうげきりょくを たかめるんだ！\n\nこれで しょうり まちがいなし さ！",
       "original_hex": "00 9d 77 5d 9b 7c ae 2d 00 9f 59 73 7e 16 00 12 06 50 13 fe 0a 03 3a 07 28 36 08 2d 00 10 06 22 29 2e 41 ab fb 0a 2a 44 00 0c 36 03 28 00 1f 11 37 02 15 0c 00 0b ab ff",
-      "translated": " 给宝可梦使用力量粉\\n提高攻击力!\\p这样胜利肯定没问题啦!",
+      "translated": "我要带上力量强化\\n在对战中提升攻击力。\\p这样我就能确保胜利！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x082DEA00"
