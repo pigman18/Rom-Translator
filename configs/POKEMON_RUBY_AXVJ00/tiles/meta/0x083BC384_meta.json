@@ -1,0 +1,34 @@
+{
+  "name": "0x083BC384",
+  "rom_address": "0x083BC384",
+  "format": "4bpp",
+  "compression": "none",
+  "raw_size": 2048,
+  "sprite_size_px": [
+    32,
+    128
+  ],
+  "sprite_count": 1,
+  "tile_size_px": [
+    8,
+    8
+  ],
+  "tiles_per_sprite": 64,
+  "tile_order": "row_major",
+  "palette": {
+    "rom_address": "0x083BC364",
+    "format": "gbapal555",
+    "bank_count": 1,
+    "palette_size": 32,
+    "colors_per_bank": 16
+  },
+  "palette_bank_per_sprite": null,
+  "use_per_sprite_bank": false,
+  "pointer_sources": [],
+  "sprites": [
+    {
+      "index": 0,
+      "file": "0x083BC384_00.png"
+    }
+  ]
+}
