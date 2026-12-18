@@ -72,7 +72,7 @@ python -m rt panel
 
 ![宝可梦导航器](images/POKEMON_RUBY_AXVJ00/effect_navigator_20261217.png)
 
-![训练家之眼全列表](images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261217.png)
+![训练家之眼全列表](images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261218.png)
 
 ![查找详情与标记确认弹窗](images/POKEMON_RUBY_AXVJ00/nav_search_menu_20261218.png)
 
