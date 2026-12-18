@@ -1,7 +1,7 @@
 /* TextSource_hook.c — 文本源指针映射（只读；绝不改写任何缓冲）
  *
  * 目标：save 场景玩家名（SaveBlock2 @0x02024C04 = 75 53 57 FF「ユウキ」）
- * 显示成 pin 区中文「祐树」（0x09FE0000 = F7 00 1E 91 F7 00 0C 3C FF）。
+ * 显示成 pin 区中文「祐树」（0x08EC0000 = F7 00 1E 91 F7 00 0C 3C FF）。
  *
  * 硬性约束（前一次失败教训）：
  *   绝不能对任意文本指针调用 TrainerName_RewriteInPlace。它会原地改写

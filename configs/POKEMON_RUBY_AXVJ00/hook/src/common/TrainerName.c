@@ -2,7 +2,7 @@
  *
  * 背景（2026-12-03 定案）：
  *   预设名表 0x083E9638..（stride 8 的指针表 0x081BC1CC/0x081BC1F4）与
- *   原区串一律保持日文；译文由翻译链路写进固定区 0x09FE0000（pin）。
+ *   原区串一律保持日文；译文由翻译链路写进固定区 0x08EC0000（pin）。
  *   显示时由本文件把「日文名」换成「pin 区中文串」；写档路径不经过本文件，
  *   所以 SaveBlock2 永远保存日文（用户 2026-12-03 实测：75 53 57 ff）。
  *
@@ -13,7 +13,7 @@
  */
 #include <stdint.h>
 
-#define PIN_BASE   0x09FE0000u
+#define PIN_BASE   0x08EC0000u
 #define PIN_STRIDE 16u
 
 /* 原区预设名地址 → pin 索引（只登记已 pin 的两条，其余表项仍走 relocate） */

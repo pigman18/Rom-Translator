@@ -3,16 +3,16 @@
 ; ----------------------------------------------------------------------------
 ; 1) 静态 BG 资产（CN 参考 ROM 对照，lz77_swap）：
 ;    JP 初始化函数 0x08140FD0 状态 0/1/2 分别加载：
-;      0x08141014 ldr r0, =0x087F34F4 (gBerryCheck_Gfx)     → 改 0x09FF4000
-;      0x08141024 ldr r0, =0x087F39B8 (berry_tag BG1 map)    → 改 0x09FF4400
-;      0x08141044 ldr r0, =0x087F3B4C (berry_tag_title BG2)  → 改 0x09FF4600
+;      0x08141014 ldr r0, =0x087F34F4 (gBerryCheck_Gfx)     → 改 0x08EC4000
+;      0x08141024 ldr r0, =0x087F39B8 (berry_tag BG1 map)    → 改 0x08EC4400
+;      0x08141044 ldr r0, =0x087F3B4C (berry_tag_title BG2)  → 改 0x08EC4600
 ;    CN 参考 ROM（SHA 84952cc9…）对应资产解压后：gfx 0xC00（含中文
 ;    辣/涩/甜/苦/酸），BG1 0x800，BG2 0x800（标题「树果标签」），palette 与
 ;    JP 逐字节相同；由 scripts/tiles/berry_tag_from_cn.py 生成三份 .lz。
-;    数据分别放在 0x09FF4000..43D7（gfx）/ 0x09FF4400..459C（bg1）/
-;    0x09FF4600..472C（bg2）；位于 contest header 数据 0x09FF1000..0x09FF33A0 之后
-;    的 0x00 填充区（非 0xFF 空洞）。tiles 阶段按构建后 ROM 末尾 0x09FF4730 起
-;    继续分配重定位数据（流水线日志 new_palette=0x09FF4730），最终对齐 32MB。
+;    数据分别放在 0x08EC4000..43D7（gfx）/ 0x08EC4400..459C（bg1）/
+;    0x08EC4600..472C（bg2）；位于 contest header 数据 0x08EC1000..0x08EC33A0 之后
+;    的空闲区。tiles 阶段按构建后 ROM 末尾 0x08F00000 起
+;    继续分配重定位数据（流水线日志 new_palette=0x08F00000），最终对齐 16MB。
 ;
 ; 2) 树果标签短名（43 只）：0x0814122E 原 bl Menu_PrintText(berryInfo->name,
 ;    left=15, top=4) 改跳 0x081B50D0 跳板（原 8B 全 0 空洞，0x50D8 起已有
@@ -28,17 +28,17 @@
 
 ; --- 1) 静态资产指针 ---
 .org 0x08141020
-    .word 0x09FF4000
+    .word 0x08EC4000
 .org 0x08141034
-    .word 0x09FF4400
+    .word 0x08EC4400
 .org 0x08141050
-    .word 0x09FF4600
+    .word 0x08EC4600
 
-.org 0x09FF4000
+.org 0x08EC4000
     .incbin "./assets/berry_tag_cn_gfx.lz"
-.org 0x09FF4400
+.org 0x08EC4400
     .incbin "./assets/berry_tag_cn_bg1.lz"
-.org 0x09FF4600
+.org 0x08EC4600
     .incbin "./assets/berry_tag_cn_bg2.lz"
 
 ; --- 2) 树果短名打印跳板 ---

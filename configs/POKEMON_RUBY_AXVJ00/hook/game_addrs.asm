@@ -130,12 +130,12 @@ GameBinAddresses                       equ 0x08800000  ; C: ADDR_GAME_BIN
 ; StyleLeft 表已移除（宝可梦名起笔左移 = hook 常量 CHS_NAME_PHRASE_LEFT）
 ; PhraseOffsets / PhraseTable 已废弃（2026-11-12）：短语表不再生成，
 ; 0x08810000 / 0x08820000 两段归还为空闲。不要再用这两个地址。
-FontChsNormal                          equ 0x09000000  ; C: ADDR_FONT_CHS_NORMAL
+FontChsNormal                          equ 0x08A00000  ; C: ADDR_FONT_CHS_NORMAL
 ; 8px 小汉库（meowth 管线生成，与 Normal 同 128B/字 容器；队伍名等小字窗使用）
-FontChsSmall                           equ 0x09100000  ; C: ADDR_FONT_CHS_SMALL
+FontChsSmall                           equ 0x08AE0000  ; C: ADDR_FONT_CHS_SMALL
 ; 中汉库（9x11 墨迹，2026-11-02 新增第 4 槽；源 middle.bdf）
-; 落点 0x09320000 在原版 8MB ROM 之外，且与 Sym/SlotTable/tiles 均不重叠。
-FontChsMiddle                          equ 0x09320000  ; C: ADDR_FONT_CHS_MIDDLE
+; 落点 0x08BD0000 位于 8~16MB 扩展区（16MB 目标布局），且与 Sym/SlotTable/tiles 均不重叠。
+FontChsMiddle                          equ 0x08BD0000  ; C: ADDR_FONT_CHS_MIDDLE
 ; 0x09500000 段：串页方案（2026-11-11 白天）曾在此后置烙入 4.4MB 页表，
 ; 该方案因「页池盖住原版场景图块」已整体退役，新引擎是纯函数 tile 网格，
 ; 构建期零页表。此常量只作历史地址登记，main.asm 不 include、C 不引用。
@@ -144,7 +144,7 @@ PageTableVMA                           equ 0x09500000
 FontSubTable                           equ 0x081BB3BC  ; C: ADDR_FONT_SUBTABLE
 FontType1Map                           equ 0x081B34A8  ; C: ADDR_FONT_TYPE1_MAP
 ; Sym punct: free ROM after Small; Font3 8x16 4bpp U+L (not 16x16 2bpp)
-PokeRSFontChsSymAddress                equ 0x091E0000  ; C: ADDR_FONT_CHS_SYM
+PokeRSFontChsSymAddress                equ 0x08BC0000  ; C: ADDR_FONT_CHS_SYM
 ; 0x09EA0000 归还为空闲。不要在 hook 里重新引入查表。
 ; EWRAM pitch slots (JP+CN share CHS pool; do not dual-path FontFunc):
 ;   ChsPitchCtrl  @ 0x0203FF80 (16B): cur, gen, pad[2], age[8]

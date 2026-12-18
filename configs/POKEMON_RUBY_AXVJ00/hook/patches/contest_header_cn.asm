@@ -8,10 +8,10 @@
 ;   选 20 组 CN map 之一，并写入 157 个共享 tile。
 ;   源表：CN ROM 0x08E964B8；源行/列见 scripts/tiles/contest_header_from_cn.py。
 ; 数据布局：
-;   0x09FF1000  20 × 48 halfword map（24 列 × 2 行）
-;   0x09FF1800  20 × u32 map 指针（0x09FF1000 + i*96）
-;   0x09FF1900  157 × u16 tile 号
-;   0x09FF2000  157 × 32B tile 数据
+;   0x08EC1000  20 × 48 halfword map（24 列 × 2 行）
+;   0x08EC1800  20 × u32 map 指针（0x08EC1000 + i*96）
+;   0x08EC1900  157 × u16 tile 号
+;   0x08EC2000  157 × 32B tile 数据
 ; ============================================================================
 
 ; --- 调用点：0x080BD3DC 原 bl 0x080BE9B0 ---
@@ -30,12 +30,12 @@
     add r0, r2, r0                 ; rank*5
     add r0, r0, r1                 ; +category
     lsl r0, r0, #2                 ; *4 (pointer size)
-    ldr r2, =0x09FF1800            ; map pointer table
+    ldr r2, =0x08EC1800            ; map pointer table
     ldr r7, [r2, r0]               ; selected map
 
     ldr r0, =0x06000000
-    ldr r1, =0x09FF2000            ; shared tile data
-    ldr r2, =0x09FF1900            ; tile number list
+    ldr r1, =0x08EC2000            ; shared tile data
+    ldr r2, =0x08EC1900            ; tile number list
     mov r3, #0
 loop_tile:
     ldrh r4, [r2]
@@ -80,14 +80,14 @@ loop_map2:
     .pool
 
 ; --- 20 组 map / 指针 / tile 号 / tile 数据 ---
-.org 0x09FF1000
+.org 0x08EC1000
     .incbin "./assets/contest_header_cn_maps.bin"
 
-.org 0x09FF1800
+.org 0x08EC1800
     .incbin "./assets/contest_header_cn_map_ptrs.bin"
 
-.org 0x09FF1900
+.org 0x08EC1900
     .incbin "./assets/contest_header_cn_dest.bin"
 
-.org 0x09FF2000
+.org 0x08EC2000
     .incbin "./assets/contest_header_cn_tiles.bin"

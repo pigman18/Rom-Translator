@@ -60,7 +60,7 @@ static const uint8_t s_slash_str[] = { 0xBAu, 0xFFu };
 #define POOL_TILE      0x212u         /* 专用 24 格：0x212..0x229 */
 #define STATUS_LABEL_TILE 0x22Au      /* 状态标签专用 6 格：0x22A..0x22F */
 #define STATUS_LABEL_PAL  0x0Du
-#define NORMAL_FONT_ADDR  0x09000000u /* 中文 Normal 12px 字库 */
+#define NORMAL_FONT_ADDR  0x08A00000u /* 中文 Normal 12px 字库 */
 #define LV_FIRST_COL   4u
 #define CLEAR_LAST_COL 8u             /* 清屏右界；性别实际位置 = 等级数字后空一格 */
 

@@ -21,7 +21,7 @@
 #define TRADE_TILE_SCRATCH 0x02039360u  /* pokeruby gTileBuffer，0x400 B */
 #define TRADE_SCRATCH_LONG  0x0201DD00u /* TradeEwramStruct.filler_0dd00（0x1300B） */
 #define TEXT_INIT_PRINT    0x080030A9u  /* Text_InitWindowAndPrintText（|1） */
-#define CHS_FONT_NORMAL    0x09000000u
+#define CHS_FONT_NORMAL    0x08A00000u
 
 typedef void (*TradeTextInitPrintFn)(void *win, const uint8_t *text,
                                      uint16_t tile_start_offset,

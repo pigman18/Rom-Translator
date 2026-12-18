@@ -121,12 +121,9 @@ def apply_rows(
     if not isinstance(rom, bytearray):
         rom = bytearray(rom)
 
-    # 正文扩展区：表区之后，避开 TABLE_AREA
+    # 正文扩展区：16MB 布局下位于字库之后、表区之前（默认 0x00CB0000）
     if write_offset is None:
-        write_offset = max(0x01400000, TABLE_AREA_END_SAFE())
-    # 若 ROM 已含表区数据，仍从 0x01400000 起写常规正文（与历史 inject 一致）
-    if write_offset < 0x01400000:
-        write_offset = 0x01400000
+        write_offset = 0x00CB0000
 
     stats = {
         "relocated": 0,

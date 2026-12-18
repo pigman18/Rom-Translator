@@ -69,7 +69,7 @@ class TranslationConfig:
 
     # Tiles dir (tiles_patcher export output: *_meta.json + *.png/*.raw).
     # When set, the pipeline runs a tiles stage AFTER build_rom and patches the
-    # final ROM (must not run before: armips font incbin at 0x09000000 would
+    # final ROM (must not run before: armips font incbin at 0x08A00000 would
     # overwrite relocated tiles).
     tiles_dir: Path | None = None
 

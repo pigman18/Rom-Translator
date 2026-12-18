@@ -23,10 +23,10 @@
 #define ADDR_DEX_TEXT_UNKNOWN_POKE         0x083E9688u
 #define ADDR_DRAW_INITIAL_DOWN_ARROW       0x08003F4Cu
 #define ADDR_DRAW_INITIAL_DOWN_ARROW_BODY  0x08003DACu
-#define ADDR_FONT_CHS_MIDDLE               0x09320000u
-#define ADDR_FONT_CHS_NORMAL               0x09000000u
-#define ADDR_FONT_CHS_SMALL                0x09100000u
-#define ADDR_FONT_CHS_SYM                  0x091E0000u
+#define ADDR_FONT_CHS_MIDDLE               0x08BD0000u
+#define ADDR_FONT_CHS_NORMAL               0x08A00000u
+#define ADDR_FONT_CHS_SMALL                0x08AE0000u
+#define ADDR_FONT_CHS_SYM                  0x08BC0000u
 #define ADDR_FONT_FUNC_TABLE               0x081BB3ACu
 #define ADDR_FONT_SUBTABLE                 0x081BB3BCu
 #define ADDR_FONT_TYPE1_MAP                0x081B34A8u
@@ -61,7 +61,7 @@
  * 0x08810000 / 0x08820000 两段已归还为空闲（产物里是 FF 填充），
  * 需要新的固定 VMA 数据区时可用。
  */
-/* Sym punct bank (9×64B), after Small @ 0x09100000+0xE0000.
+/* Sym punct bank (9×64B), after Small @ 0x08AE0000+0xE0000.
  * Font3 layout: upper+lower 8×8 @4bpp-index (0/E/F), NOT 16×16 2bpp.
  * Inject hex = JP PCS (00 space, 37。 3A、 3B， 3C！ 3D？ 3E： …);
  * PrintNextChar draw_chs_pcs: Sym/blank/JP-via-CHS → same DrawGlyph. */

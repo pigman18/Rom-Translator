@@ -64,7 +64,7 @@ if errorlevel 1 exit /b 1
 
 rem 2026-11-11: paging scheme (page table / PHYS pool / column pool) retired entirely.
 rem Runtime logic all lives in PrintNextChar_hook.c + include/text_grid.h:
-rem tile id is a pure function of screen row/col; font bank 0x09000000 is loaded by font_patch,
+rem tile id is a pure function of screen row/col; font bank 0x08A00000 is loaded by font_patch,
 rem no page table at build time; engine.run_full() no longer patches 0x09500000 afterwards.
 rem reference/ removed 2026-11-02: 5 ref* symbols had no callers (was ~8KB).
 

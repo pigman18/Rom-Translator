@@ -297,8 +297,8 @@ class RomWriter:
         return rom
 
     @staticmethod
-    def align_rom(rom: bytearray, min_size: int = 0x02000000) -> bytearray:
-        """Pad ROM up to a power-of-two size (default floor 32MB) with 0xFF.
+    def align_rom(rom: bytearray, min_size: int = 0x01000000) -> bytearray:
+        """Pad ROM up to a power-of-two size (default floor 16MB) with 0xFF.
 
         Flash carts (EZ Flash Omega etc.) size the ROM window by power of two
         and need trailing free space to inject their own patch code. The armips
@@ -352,12 +352,9 @@ class RomWriter:
         font_end = self._font_slots_end_offset()
         floor = max(self.EXPANSION_START, font_end)
         if self._is_armips:
-            # ARMIPS 已先把 ROM 扩到 32MB 并写好 game.bin/字库/hook 池(0x09E00000)。
-            # 此刻若用 _find_free_space(..., fill=0x00) 往回扫，会把 hook 池之后
-            # 的 0x00 填充当成空闲区 → relocate 正文从 0x09E00000 起写，与 hook
-            # 池紧邻/挤到 ROM 末尾，遇敌战斗访问 ROM 高区时数据被破坏 → PC 跑飞
-            # (0x04002FE8)。故必须固定从 floor (= expansion_start, 字库 Sym 之后、
-            # hook 池之前的安全空隙) 开始，不再"猜"空闲。
+            # ARMIPS 已按 16MB 布局写好 game.bin/字库/hook 池与表区；16MB 目标下
+            # 不能用 _find_free_space 往回扫猜空闲区，必须固定从 floor
+            # (= expansion_start, 字库之后、表区之前的安全空隙 0x00CB0000) 开始。
             free_start = floor
         else:
             free_start = max(

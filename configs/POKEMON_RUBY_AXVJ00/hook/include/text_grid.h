@@ -35,7 +35,7 @@
 #define GRID_COLS_PER_SEG   (GRID_SEG_TILES / 2u)   /* 31 列 */
 #define GRID_TILE_LIMIT     0x1F0u                  /* 不写 >= 0x1F0 的 tile */
 
-/* 字库：0x09000000 起 7168 槽 × 128B，顺序 TL(0) BL(32) TR(64) BR(96)，
+/* 字库：0x08A00000 起 7168 槽 × 128B，顺序 TL(0) BL(32) TR(64) BR(96)，
  * 4bpp **低半字节 = 左像素**（scripts/font/build_chinese_font.py --nibble-order lo-first，
  * engine.py:1919），墨迹值 0/15，墨迹盒 12×12 放在 16×16 槽的 x=0..11 / y=3..14。 */
 #define GRID_FONT_NORMAL    ADDR_FONT_CHS_NORMAL

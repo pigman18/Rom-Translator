@@ -353,7 +353,7 @@ NickSlot2_Tramp:
 ;   0x811C9E6  b    0x811CA28
 ;
 ; 进入本 hook 时寄存器：r0=mon, r1=2, r2=dst —— 与 NickSlot(0x0811C7AA)
-; 完全一致，故直接复用 NickSlot_Hook（species → 0x09EB0AF4 + species*24）。
+; 完全一致，故直接复用 NickSlot_Hook（species → 0x08E70AF4 + species*24）。
 ;
 ; ── 为什么必须换数据源 ────────────────────────────────────────────────
 ; nickname[10] 是 Gen3 存档定长字段，存的是**日文原名**（本项目铁律：

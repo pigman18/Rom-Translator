@@ -137,7 +137,7 @@ def module_allows_slot(game_id: str, module_id: str | None) -> bool:
 def module_pin_config(game_id: str, module_id: str | None) -> dict | None:
     """模块 ``write.pin``：单条固定区写入（不改指针、不动原区）。
 
-    ``write.pin: {base: '0x09FE0000', stride: 16}``
+    ``write.pin: {base: '0x08EC0000', stride: 16}``
     条目须带 ``pin_index``；译文写到 ``base + pin_index*stride``，
     由自家 hook 直接读该新区。用于「原表/指针保持日文，只显示中文」的场景。
     """

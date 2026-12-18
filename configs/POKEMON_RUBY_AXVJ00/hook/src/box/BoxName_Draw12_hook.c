@@ -17,7 +17,7 @@
  *   · 初始绘制 0x08096D90（DrawBoxName 内）；
  *   · 切盒/滑动重绘 0x08096F28（0x08096E50 内），否则 R/L 切盒会重画回日文。
  *   其余仍由游戏自己的 DrawBoxName 负责 sprite / 位置 / 调色板 / 计数；
- *   · 名字条内容改成 F7 中文「箱子N」，12px 字形取自项目字库 0x09000000，
+ *   · 名字条内容改成 F7 中文「箱子N」，12px 字形取自项目字库 0x08A00000，
  *     每个字 16px 槽（TL/BL/TR/BR 四片）写进 sprite 的 row0/row1；
  *   · 数字仍调原版 0x08092478 画，外观与原版一致；
  *   · 非「ボックスN」的自定义盒子名原样交回 0x080925BC。
@@ -30,7 +30,7 @@
 typedef unsigned char u8;
 typedef unsigned int u32;
 
-#define FONT_CHS ((const u8 *)0x09000000u)
+#define FONT_CHS ((const u8 *)0x08A00000u)
 
 /* 原版名字渲染：0x080925BC(name, dest, pal, arg3, scratch) */
 typedef void (*JpNameFn)(const u8 *name, u8 *dest, u32 pal, u32 arg3, u32 scratch);

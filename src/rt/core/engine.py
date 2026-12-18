@@ -1454,7 +1454,7 @@ class TranslationEngine:
             # --- 12px 渲染：纯函数 tile 网格，无页表 ---
             # 2026-11-11 晚：串页方案（页表 / PHYS 池 / 列内容池）整体退役。
             # 运行时按「tile = TILE_BASE + (row&7)*62 + col*2」的纯函数直接在
-            # 原版字库区内逐像素合成，字库已在 0x09000000 由 font_patch 烙入，
+            # 原版字库区内逐像素合成，字库已在 0x08A00000 由 font_patch 烙入，
             # 构建期不再需要任何按 ROM 绝对地址建的表。
             # 旧 install_page_table() 后置烙入阶段在此删除：它会在 0x09500000
             # 写 4.4MB 死数据，且与新引擎的 VRAM 归属结论冲突。
@@ -2540,7 +2540,7 @@ class TranslationEngine:
                 f"redirects={len(plan.get('redirects') or [])}",
             )
             font_end = writer._font_slots_end_offset()
-            floor = max(writer.EXPANSION_START, font_end, 0x01400000)
+            floor = max(writer.EXPANSION_START, font_end)
             print(
                 f"Expansion region start: 0x{floor:08X} "
                 f"(write.plan rows/redirects)"

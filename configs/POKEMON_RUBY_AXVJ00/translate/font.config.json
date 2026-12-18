@@ -31,7 +31,7 @@
  "font_slots": [
   {
    "label": "Normal",
-   "addr": 150994944,
+   "addr": 144703488,
    "glyph_count": 7168,
    "bytes_per_glyph": 128,
    "bdf": "normal.bdf",
@@ -48,7 +48,7 @@
   },
   {
    "label": "Middle",
-   "addr": 154271744,
+   "addr": 146604032,
    "glyph_count": 7168,
    "bytes_per_glyph": 128,
    "bdf": "middle.bdf",
@@ -58,7 +58,7 @@
   },
   {
    "label": "Small",
-   "addr": 152043520,
+   "addr": 145620992,
    "glyph_count": 7168,
    "bytes_per_glyph": 128,
    "bdf": "small.bdf",
@@ -73,7 +73,7 @@
   },
   {
    "label": "Sym",
-   "addr": 152961024,
+   "addr": 146538496,
    "glyph_count": 9,
    "bytes_per_glyph": 64,
    "slot_size": 576,

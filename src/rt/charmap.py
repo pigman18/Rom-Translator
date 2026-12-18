@@ -28,7 +28,7 @@ _DEFAULT_GLYPH_PREFIX = bytes([0xF7, 0x00])
 _GLYPH_HDR_LEN = 2                   # 前缀长度（F7 00），码位另占 2 字节
 _DEFAULT_IDEOSPACE = bytes([0x00])   # Gen3 的 0x00 就是空格
 # Sentence punct = JP PCS single-bytes (same hex as AXVJ original).
-# Drawn from CHS Sym @ 0x091E0000 (glyph 0x36..).
+# Drawn from CHS Sym @ 0x08BC0000 (glyph 0x36..).
 # Legal inject hex: 00 space, 37 。, 3A 、, 3B ，, 3C ！, 3D ？, 3E ：, B0 …, AE -, AF ·
 _FONT3_SYM_PUNCT: dict[str, int] = {
     "。": 0x37,

@@ -14,7 +14,7 @@
 
 输出（configs/POKEMON_RUBY_AXVJ00/hook/assets/）：
 - contest_header_cn_maps.bin      20 × 48 halfword（24 列 × 2 行）
-- contest_header_cn_map_ptrs.bin  20 × u32，指向 0x09FF1000 + i*96
+- contest_header_cn_map_ptrs.bin  20 × u32，指向 0x08EC1000 + i*96
 - contest_header_cn_tiles.bin     所有 map 引用的唯一 tile（32B/个）
 - contest_header_cn_dest.bin      唯一 tile 号（u16）
 """
@@ -33,7 +33,7 @@ DEFAULT_VRAM = (
 )
 OUT = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/assets"
 
-MAP_BASE = 0x09FF1000
+MAP_BASE = 0x08EC1000
 MAP_SIZE = 48 * 2
 RANK_SRC = [(0, 0, 9), (0, 9, 8), (0, 17, 8), (2, 0, 9)]
 CAT_SRC = [(2, 17, 10), (4, 0, 11), (4, 11, 10), (4, 21, 10), (6, 0, 10)]

@@ -4,7 +4,7 @@
 已实测（2026-12-13）：
 - JP/CN 的盒子 header / misc 图块集都是 **lz77_swap**，不是标准 LZ77；
   用标准解压会得到错位字节，误判成「动态文字」。
-- JP header（box_panel.asm 已重定位到 0x09E00000）与运行时 BG0 0x5000
+- JP header（box_panel.asm 已重定位到 0x08EC5000）与运行时 BG0 0x5000
   的 47 个 tile 逐字节一致；misc 0x0838C320 与 BG1 0x6800 的 85 个 tile
   逐字节一致。说明这些标签是静态预渲染 tile。
 - CN 版同场景的标题 tile ID 与 JP 完全相同（0x280..0x294），可 1:1 复制；
@@ -34,7 +34,7 @@ BOX_PANEL_ASM = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/patches/box_panel.asm"
 OUT_DIR = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/assets"
 PREVIEW_DIR = ROOT / "work/_check/pc_storage_zh"
 
-JP_HEADER_SRC = 0x0838BF44      # 原 header gfx（box_panel 已搬到 0x09E00000）
+JP_HEADER_SRC = 0x0838BF44      # 原 header gfx（box_panel 已搬到 0x08EC5000）
 JP_MISC_SRC = 0x0838C320        # 盒子按钮/标签 gfx
 CN_HEADER_SRC = 0x08E8DEC0
 CN_MISC_SRC = 0x08E8E244
@@ -43,9 +43,9 @@ JP_MISC_BASE_TILE = 0x340       # misc gfx 在 VRAM 0x6800 -> tile 0x340
 
 def read_box_panel_header() -> bytes:
     txt = BOX_PANEL_ASM.read_text(encoding="utf-8")
-    m = re.search(r"\.org 0x09E00000\n(.*?)\n\.org 0x09E01000", txt, re.S)
+    m = re.search(r"\.org 0x08EC5000\n(.*?)\n\.org 0x08EC6000", txt, re.S)
     if not m:
-        raise SystemExit("box_panel.asm 里找不到 0x09E00000 数据块")
+        raise SystemExit("box_panel.asm 里找不到 0x08EC5000 数据块")
     data = bytearray()
     for ln in m.group(1).splitlines():
         ln = ln.strip()

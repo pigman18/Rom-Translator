@@ -20,7 +20,7 @@
  *   ADDR_POCKET_PARAMS:     u8 pitch, ink_top, ink_h, tile_base, 4B 保留
  *
  * ═══ 字库格式（text_grid.h）═══
- *   NORMAL 0x09000000，7168 槽 × 128B，顺序 TL/BL/TR/BR，
+ *   NORMAL 0x08A00000，7168 槽 × 128B，顺序 TL/BL/TR/BR，
  *   4bpp 低半字节=左像素；墨迹 12×12 在 16×16 槽的 x=0..11 / y=2..13
  *   （ROM 逐像素实测；早期文档写 y3..14 是错的，ink_top 取 3 会丢最上一行）。
  *   F7 00 hi lo → 槽号 = GRID_LEAD_ADJUST(hi)*256 + lo。

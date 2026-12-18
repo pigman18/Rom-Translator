@@ -111,7 +111,7 @@ def _burn_patch_table_redirects(rom_path: Path, build_dir: Path) -> None:
             continue
         addr = int(m.group(1), 16)
         i += 1
-        if addr >= 0x09000000:
+        if addr >= 0x08800000:
             continue
         data = bytearray()
         while i < len(lines):
@@ -145,9 +145,9 @@ def _burn_patch_table_redirects(rom_path: Path, build_dir: Path) -> None:
         print(f"[patch-table] burned {patches} redirect/insn patch(es) after armips")
 
 
-# AXVJ: Sym punct bank lives after Small (0x09100000+0xE0000). Must match
+# AXVJ: Sym punct bank lives after Small (0x08AE0000+0xE0000). Must match
 # ADDR_FONT_CHS_SYM in patch/src/game.h — never overlay JP Font3 @ 0x081B7AAC.
-_AXVJ_SYM_VMA = 0x091E0000
+_AXVJ_SYM_VMA = 0x08BC0000
 
 
 def _normalize_font_slots(cfg: dict[str, Any], game_id: str = "") -> list[dict[str, Any]]:
@@ -810,10 +810,10 @@ def apply_font_patch(
         )
 
     shutil.copy2(rom_path, build_dir / "baserom.gba")
-    # patch_table .org 落在 ~0x09EB0000（文件偏 0x01EB0000）。8MB 底盘
-    # 不够长时 armips 静默写丢表（道具名指针全 FF → 背包列表空白）。
+    # patch_table .org 落在 ~0x08E70000（16MB 布局）。armips 对高址 .org 写丢，
+    # baserom 需补齐到 15MB 底盘（末 1MB 留给 tiles 阶段，最终对齐 16MB）。
     _baserom = build_dir / "baserom.gba"
-    _need = 0x01F00000
+    _need = 0x00F00000
     _sz = _baserom.stat().st_size
     if _sz < _need:
         with _baserom.open("ab") as _bf:

@@ -9,7 +9,7 @@
 ;   [文本引擎] src/text/ 三件套：entry.s（EngineEntry，game.bin 起点）+
 ;                                PrintNextChar_hook.c（纯函数 tile 网格渲染器）+
 ;                                hooks_origin.s（P01 订址桩，只 hook PrintNextChar）
-;              tile = TILE_BASE+(row&7)*62+col*2，字库 0x09000000 由 font_patch
+;              tile = TILE_BASE+(row&7)*62+col*2，字库 0x08A00000 由 font_patch
 ;              装入；构建期零页表、零 PHYS 池，见 docs/DESIGN_TEXT_12PX_GRID.md
 ;   [纯值]   patches/*.asm           就地指令/数据改写，无 C 依赖
 ;   [装载]   game.bin @0x08800000 + fonts + slot 表
@@ -82,6 +82,7 @@
 .include "./patches/contest_misc_cn.asm"
 .include "./patches/berry_tag_cn.asm"
 .include "./patches/berry_blender_cn.asm"
+.include "./patches/contest_moves_stride32.asm"
 
 ; ---- C 文本引擎（jp2chs 全面接管）/ 字库 / slot 表 ----
 .org GameBinAddresses

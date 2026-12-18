@@ -24,9 +24,9 @@ from .table_stride import plan_stride_rewrite
 from .thumb_symexec import solve_site_auto
 
 GBA_BASE = 0x08000000
-# 文件偏移。文本搬迁大约在 0x01400000，字库在 0x01000000，这张表放在二者之后。
-TABLE_AREA = 0x01EB0000
-TABLE_AREA_END = 0x01F00000
+# 文件偏移。文本搬迁在 0x00CB0000~0x00E70000，字库在 0x00A00000~0x00CB0000，这张表放在二者之后（16MB 布局）。
+TABLE_AREA = 0x00E70000
+TABLE_AREA_END = 0x00EC0000
 
 
 def _off(value) -> int:
