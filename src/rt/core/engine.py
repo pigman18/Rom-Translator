@@ -1393,7 +1393,7 @@ class TranslationEngine:
         return "\n".join(f"  {src} = {tgt}" for src, tgt in terms.items())
 
     def run_full(self) -> Path:
-        """Run full pipeline: translate → tile → hook → build.
+        """Run full pipeline: translate → hook → build → tile.
 
         Stage packs under configs/<game_id>/: game.json, translate/,
         tile/, hook/. ``build`` is abstract (armips + injection, no folder).

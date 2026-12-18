@@ -3,7 +3,7 @@
 
 The product pipeline loads ``translate/texts.json`` directly (no ROM
 re-extract), so newly declared modules need their corpus entries appended
-explicitly. This helper runs ``meowth.tables.extract_module`` for a module
+explicitly. This helper runs ``rt.tables.extract_module`` for a module
 that already exists in ``texts.json``'s ``modules`` object and appends any
 missing entries (id-deduped) to the same file.
 

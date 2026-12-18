@@ -158,9 +158,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:430px 1fr;gap:12px;p
       <div class="cardhead"><h2>进度</h2><span class="status-msg" id="stageStatus">等待开始</span></div>
       <div class="timeline" id="timeline">
         <div class="stg" data-stage="translate"><span class="ic">○</span><span>翻译</span><em>translate</em></div>
-        <div class="stg" data-stage="tile"><span class="ic">○</span><span>贴图</span><em>tile</em></div>
         <div class="stg" data-stage="hook"><span class="ic">○</span><span>注入</span><em>hook</em></div>
         <div class="stg" data-stage="build"><span class="ic">○</span><span>打包</span><em>build</em></div>
+        <div class="stg" data-stage="tile"><span class="ic">○</span><span>贴图</span><em>tile</em></div>
       </div>
       <div class="barrow">
         <span class="stageHint" id="stageHint">等待开始</span>
@@ -295,6 +295,7 @@ function loadModules(gameId){
     for(const m of modItems) modSel[m.id] = !!m.default;
   }
   renderModules();
+  $("modlist").scrollTop = 0;
 }
 
 function renderModules(){
@@ -517,6 +518,10 @@ function handleLine(raw){
     return;
   }
   if(raw.startsWith("@@")) return;
+  if(raw.startsWith("[已停止]")){
+    appendLog("info", raw);
+    return;
+  }
   if(raw.startsWith("[结束，退出码")){
     const m = raw.match(/退出码\s*(-?\d+)/);
     appendLog("info", raw);

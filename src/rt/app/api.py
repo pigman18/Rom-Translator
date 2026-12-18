@@ -111,6 +111,7 @@ class Api:
         self.lines: deque[str] = deque()
         self.lock = threading.Lock()
         self.status = "空闲"
+        self._stopped = False
 
     # ── 配置 / 注册表 ────────────────────────────────────────
     def config(self) -> dict:
@@ -232,6 +233,7 @@ class Api:
 
     def _spawn(self, argv: list[str], env: dict, display: str) -> dict:
         self.status = "运行中…"
+        self._stopped = False
         try:
             self.proc = subprocess.Popen(
                 argv, cwd=str(paths.PROJECT), env=env,
@@ -251,16 +253,22 @@ class Api:
                 self.lines.append(raw)
             _log_write(raw + "\n")
         proc.wait()
-        tail = f"[结束，退出码 {proc.returncode}]"
+        if self._stopped:
+            tail = "[已停止]"
+            status = "已停止"
+        else:
+            tail = f"[结束，退出码 {proc.returncode}]"
+            status = "空闲" if proc.returncode == 0 else f"结束（{proc.returncode}）"
         with self.lock:
             self.lines.append(tail)
         _log_write(tail + "\n")
-        self.status = "空闲" if proc.returncode == 0 else f"结束（{proc.returncode}）"
+        self.status = status
 
     def stop(self) -> dict:
         proc = self.proc
         if proc is None or proc.poll() is not None:
             return {"ok": False, "err": "没有在跑的任务"}
+        self._stopped = True
         try:
             if os.name == "nt":
                 subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],

@@ -29,7 +29,7 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from util.gdb_patcher import GdbClient, GdbError
-from meowth.jp_pcs import decode_pcs, BYTE_TO_CHAR as JP_SINGLE
+from rt.jp_pcs import decode_pcs, BYTE_TO_CHAR as JP_SINGLE
 
 HOST, PORT = "127.0.0.1", 2345
 LOGDIR = os.path.dirname(os.path.abspath(__file__))
@@ -125,7 +125,7 @@ def decode_text(data, single, double):
             out.append(f"\\{data[i + 1]:02X}"); i += 2; continue
         if b == 0xFC and i + 1 < n:
             try:
-                from meowth.pcs_codes import fc_arg_count
+                from rt.pcs_codes import fc_arg_count
                 end = i + 2 + fc_arg_count(data[i + 1])
                 if end <= n:
                     out.append("\\CC" + "".join(f"{x:02X}" for x in data[i + 1:end]))
@@ -330,7 +330,7 @@ class Tracer:
 
 def looks_jp(body):
     try:
-        from meowth.jp_pcs import looks_like_jp_text
+        from rt.jp_pcs import looks_like_jp_text
         return looks_like_jp_text(bytes(body) + b"\xff")
     except Exception:
         return False
