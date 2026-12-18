@@ -1,6 +1,6 @@
 import re
 
-from .patch_table import GBA_BASE, TABLE_AREA_END, _off
+from .patch_table import GBA_BASE, TABLE_AREA_END, _off, table_area_end as _table_area_end
 from .struct_trampoline import _encode_body
 
 
@@ -12,9 +12,11 @@ def plan_struct_stride_reflow(
     encoder,
     cursor: int,
     *,
-    table_area_end: int = TABLE_AREA_END,
+    table_area_end: int | None = None,
     gba_base: int = GBA_BASE,
 ) -> tuple[dict | None, int, str | None]:
+    if table_area_end is None:
+        table_area_end = _table_area_end()
     """按配置里的 ``read.reflow`` 扩 stride 并重排字段，整表克隆到新区。
 
     装饰名（0x3C2A44）走这条：名字没有 StringCopyN 读点（旁路做不了），

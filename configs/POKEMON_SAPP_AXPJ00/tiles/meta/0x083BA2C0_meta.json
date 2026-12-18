@@ -1,0 +1,57 @@
+{
+  "name": "0x083BA2C0",
+  "rom_address": "0x083BA2C0",
+  "format": "4bpp",
+  "compression": "lz77_swap",
+  "raw_size": 1536,
+  "sprite_size_px": [
+    96,
+    32
+  ],
+  "sprite_count": 1,
+  "tile_size_px": [
+    8,
+    8
+  ],
+  "tiles_per_sprite": 48,
+  "tile_order": "row_major",
+  "palette": {
+    "rom_address": "0x083BA14C",
+    "format": "gbapal555",
+    "bank_count": 3,
+    "palette_size": 96,
+    "colors_per_bank": 16
+  },
+  "palette_bank_per_sprite": null,
+  "use_per_sprite_bank": false,
+  "pointer_sources": [
+    {
+      "address": "0x080ED9C8",
+      "current_value": "0x083BA2C0",
+      "label": ""
+    }
+  ],
+  "sprites": [
+    {
+      "index": 0,
+      "file": "0x083BA2C0_00.png"
+    }
+  ],
+  "sprite_layout": [
+    {
+      "tile_offset": 0,
+      "tile_w": 8,
+      "tile_h": 4,
+      "count": 1,
+      "bank": 0,
+      "merge": true
+    },
+    {
+      "tile_offset": 32,
+      "tile_w": 4,
+      "tile_h": 4,
+      "count": 1,
+      "bank": 0
+    }
+  ]
+}

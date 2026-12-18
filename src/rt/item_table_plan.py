@@ -12,7 +12,7 @@ from __future__ import annotations
 import struct
 from typing import Callable
 
-from .patch_table import GBA_BASE, TABLE_AREA_END, _fit
+from .patch_table import GBA_BASE, TABLE_AREA_END, _fit, table_area_end
 
 OLD_BASE = 0x39A648
 OLD_STRIDE = 40
@@ -190,7 +190,7 @@ def plan_item_table(
                 name = name[: name.index(0xFF) + 1]
         blob += build_item_entry(rom, i, name)
 
-    if cursor + len(blob) > TABLE_AREA_END:
+    if cursor + len(blob) > table_area_end():
         return None, cursor, "补丁表区域满了"
     new_base = cursor
     cursor = (cursor + len(blob) + 3) & ~3

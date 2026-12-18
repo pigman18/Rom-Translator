@@ -5,6 +5,7 @@
 当前已收录游戏：
 
 - [宝可梦 红宝石 日版（POKEMON_RUBY_AXVJ00）](#宝可梦-红宝石日版pokemon_ruby_axvj00)
+- [宝可梦 蓝宝石 日版（POKEMON_SAPP_AXPJ00）](#宝可梦-蓝宝石日版pokemon_sapp_axpj00)
 
 ## RT 快速用法
 
@@ -105,3 +106,52 @@ python -m rt panel
 ![16MB 布局验收](images/POKEMON_RUBY_AXVJ00/effect_rom_16mb_20261218.png)
 
 > 更多逐场景修复对照图与验收记录见 `images/POKEMON_RUBY_AXVJ00/` 与 `docs/POKEMON_RUBY_AXVJ00/`。
+
+---
+
+## 宝可梦 蓝宝石 日版（POKEMON_SAPP_AXPJ00）
+
+| 项 | 值 |
+| --- | --- |
+| 原版 ROM | `roms/origin/POKEMON_SAPP_AXPJ00.gba`（日版蓝宝石，8 MB） |
+| 汉化产物 | `roms/outputs/POKEMON_SAPP_AXPJ00_translated.gba`（16 MB） |
+| 当前 SHA256 | `2fc8e11f939143618c0f6e45e666d099df6c026fc385a9ff47665374a9d61797` |
+| 配置目录 | `configs/POKEMON_SAPP_AXPJ00/` |
+| 说明与验收 | `docs/POKEMON_SAPP_AXPJ00/` |
+| 效果图库 | `images/POKEMON_SAPP_AXPJ00/` |
+
+> 标题画面与标题 banner 暂时保留日版；其余配置、字库、文本渲染与 UI 移植自红宝石汉化。
+
+### 汉化效果
+
+#### 新游戏、标题与默认名
+
+![新游戏与默认名](images/POKEMON_SAPP_AXPJ00/newgame_name_male_20261218.png)
+
+#### 开始菜单与设置
+
+| 开始菜单 | 设置界面 |
+| --- | --- |
+| ![开始菜单](images/POKEMON_SAPP_AXPJ00/start_menu_20261218.png) | ![设置界面](images/POKEMON_SAPP_AXPJ00/options_20261218.png) |
+
+#### 背包
+
+![背包](images/POKEMON_SAPP_AXPJ00/bag_20261218.png)
+
+#### 宝可梦队伍与摘要
+
+![宝可梦队伍与摘要](images/POKEMON_SAPP_AXPJ00/pokemon_menu_20261218.png)
+
+#### 图鉴
+
+![图鉴](images/POKEMON_SAPP_AXPJ00/dex_20261218.png)
+
+#### 导航器与训练家之眼
+
+![导航器与训练家之眼](images/POKEMON_SAPP_AXPJ00/navigator_20261218.png)
+
+#### 存档
+
+![存档](images/POKEMON_SAPP_AXPJ00/save_20261218.png)
+
+> 验收范围、场景与边界见 `docs/POKEMON_SAPP_AXPJ00/00-总览.md`。

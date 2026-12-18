@@ -1,0 +1,8 @@
+{
+  "expands_rom": true,
+  "expansion_start": "0x00CB0000",
+  "font_boundary": "0x00E70000",
+  "table_area": "0x00EC8000",
+  "table_area_end": "0x00F00000",
+  "_table_area_note": "Sapphire 16MB 布局：relocated 正文与 redirect 占用延伸到 0xE70AF4 之后，会覆盖原 0x00E70000 表区；表区迁到空闲的 0x00EC8000..0x00F00000（pin/contest/berry/PC 占 0xEC0000..0xEC7000，tiles 从 0x00F00000 起）。"
+}

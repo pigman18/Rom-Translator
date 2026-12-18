@@ -29,6 +29,34 @@ TABLE_AREA = 0x00E70000
 TABLE_AREA_END = 0x00EC0000
 
 
+def _game_table_override() -> tuple[int, int]:
+    """Per-game table area override from ``hook/config.json`` (font_patch)."""
+    try:
+        from .config_loader import get_active_game_id, load_game_config, parse_int_addr
+        gid = get_active_game_id()
+        if not gid:
+            return TABLE_AREA, TABLE_AREA_END
+        fp = load_game_config(gid).get("font_patch") or {}
+        ta = fp.get("table_area")
+        te = fp.get("table_area_end")
+        if ta is None and te is None:
+            return TABLE_AREA, TABLE_AREA_END
+        return (
+            parse_int_addr(ta, TABLE_AREA),
+            parse_int_addr(te, TABLE_AREA_END),
+        )
+    except Exception:
+        return TABLE_AREA, TABLE_AREA_END
+
+
+def table_area() -> int:
+    return _game_table_override()[0]
+
+
+def table_area_end() -> int:
+    return _game_table_override()[1]
+
+
 def _off(value) -> int:
     v = int(str(value), 16) if not isinstance(value, int) else value
     if v >= GBA_BASE:
@@ -146,7 +174,7 @@ def plan_patch_table(
         "",
     ]
     bins: list[tuple[str, bytes]] = []
-    cursor = TABLE_AREA
+    cursor = table_area()
     stats = {"emitted": [], "skipped": []}
 
     for name, mod in modules.items():
@@ -271,9 +299,9 @@ def plan_patch_table(
             continue
 
         blob_size = len(blob)
-        if cursor + blob_size > TABLE_AREA_END:
+        if cursor + blob_size > table_area_end():
             stats["skipped"].append((name, "补丁表区域满了"))
-            lines.append(f"; {name}: 0x{TABLE_AREA:07X} 区域放不下")
+            lines.append(f"; {name}: 0x{table_area():07X} 区域放不下")
             continue
         new_base = cursor
         cursor = (cursor + blob_size + 3) & ~3

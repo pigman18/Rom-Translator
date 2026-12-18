@@ -29,6 +29,8 @@ from .patch_table import (
     GBA_BASE,
     TABLE_AREA,
     TABLE_AREA_END,
+    table_area,
+    table_area_end,
     _choose_stride,
     _code_base,
     _fit,
@@ -454,10 +456,10 @@ def _finish_table(
         # 注意 rom 是 8MB 的 origin，目标可能在扩容区（8~31MB），故用
         # TABLE_AREA_END（最终 ROM 上界）判界，而非 len(rom)。
         new_base = target_ptr - GBA_BASE if target_ptr >= GBA_BASE else target_ptr
-        if new_base < 0 or new_base + blob_size > TABLE_AREA_END:
+        if new_base < 0 or new_base + blob_size > table_area_end():
             return None, cursor, "write.target_ptr 越界"
     else:
-        if cursor + blob_size > TABLE_AREA_END:
+        if cursor + blob_size > table_area_end():
             return None, cursor, "补丁表区域满了"
         new_base = cursor
         cursor = (cursor + blob_size + 3) & ~3
@@ -1285,7 +1287,7 @@ def _plan_pool_relocate(
 
         new_base = cursor
         cursor = (cursor + len(body) + 3) & ~3
-        if cursor > TABLE_AREA_END:
+        if cursor > table_area_end():
             return cursor, moved
 
         sites: list[dict] = []
@@ -1370,7 +1372,7 @@ def build_write_plan(
     redirects: list[dict] = []
     skip: list[dict] = []
     table_notes: list[tuple[str, str]] = []
-    cursor = TABLE_AREA
+    cursor = table_area()
 
     # 仅 stride 算「整表已写入」；struct 只有读点钩成功才加入，失败回落逐条 redirect
     table_modules: set[str] = {

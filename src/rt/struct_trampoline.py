@@ -13,7 +13,7 @@ import re
 import struct
 from typing import Callable
 
-from .patch_table import GBA_BASE, TABLE_AREA_END, _off
+from .patch_table import GBA_BASE, TABLE_AREA_END, _off, table_area_end
 from .table_stride import find_literal_sites
 
 Encoder = Callable[[str], bytes]
@@ -522,7 +522,7 @@ def plan_struct_trampoline(
         ptr_bytes += struct.pack("<I", gba)
 
     blob = bytes(ptr_bytes) + bytes(str_blob) + bytes(stub)
-    if cursor + len(blob) > TABLE_AREA_END:
+    if cursor + len(blob) > table_area_end():
         return None, cursor, "补丁表区域满了"
     cursor = (cursor + len(blob) + 3) & ~3
 
@@ -932,7 +932,7 @@ def plan_struct_name_ptr(
         ptrs[idx] = GBA_BASE + na
         na = (na + len(raw) + 3) & ~3
     total = na - cursor
-    if cursor + total > TABLE_AREA_END:
+    if cursor + total > table_area_end():
         return None, cursor, "补丁表区域满了"
 
     # 名字串区
@@ -1320,7 +1320,7 @@ def plan_struct_name_ptr_fold(
         ptrs[idx] = GBA_BASE + na
         na = (na + len(enc_by_idx[idx]) + 3) & ~3
     total = na - cursor
-    if cursor + total > TABLE_AREA_END:
+    if cursor + total > table_area_end():
         return None, cursor, "补丁表区域满了"
 
     names = bytearray(total - blob_len)
@@ -1545,7 +1545,7 @@ def plan_struct_same_stride_clone(
     else:
         partial_note = ""
 
-    if cursor + len(blob) > TABLE_AREA_END:
+    if cursor + len(blob) > table_area_end():
         return None, cursor, "补丁表区域满了"
     new_base = cursor
     cursor = (cursor + len(blob) + 3) & ~3

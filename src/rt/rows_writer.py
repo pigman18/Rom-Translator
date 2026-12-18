@@ -246,9 +246,9 @@ def apply_rows(
 
 
 def TABLE_AREA_END_SAFE() -> int:
-    from .patch_table import TABLE_AREA_END
+    from .patch_table import table_area_end
 
-    return TABLE_AREA_END
+    return table_area_end()
 
 
 def apply_plan(

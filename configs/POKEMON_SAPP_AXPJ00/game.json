@@ -1,0 +1,55 @@
+{
+  "game_id": "POKEMON_SAPP_AXPJ00",
+  "label": "宝可梦 蓝宝石 (日版)",
+  "extraction": {
+    "script_bank_min": "0x100000",
+    "script_text_ptr_opcodes": [
+      103,
+      155
+    ],
+    "encoding": "pcs_gen3",
+    "trusted_lz_bands": {
+      "addr_bands": [
+        [
+          "0x1FFF90",
+          "0x398FE4"
+        ],
+        [
+          "0x39DFE4",
+          "0x7FFFFF"
+        ]
+      ],
+      "description": "可信LZ压缩区，注入阶段解压安全范围"
+    },
+    "reject": {
+      "gfx_string_target": {
+        "addr_bands": [
+          [
+            "0x36FFF8",
+            "0x398FE4"
+          ],
+          [
+            "0x39DFE4",
+            "0x3E8FA8"
+          ],
+          [
+            "0x3EA7E8",
+            "0x3EFFE8"
+          ]
+        ],
+        "description": "图形区字符串目标拒绝：这些地址不视为文本字符串（S2目标验证）"
+      }
+    },
+    "allow": {
+      "设置菜单": {
+        "addr_bands": [
+          [
+            "0x37B504",
+            "0x37B5BE"
+          ]
+        ],
+        "description": "设置(选项)菜单文本池：せってい/はなしの はやさ/せんとうエフェクト/しあいの ルール/サウンド/ウインドウ/おわる/ボタンの モード + 取值项。实测 0x37B50C..0x37B5C6 共 186B 56 条，均以 FC 05 前缀开头。"
+      }
+    }
+  }
+}
