@@ -30,7 +30,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_RUBY_AXVJ00.gba`（日版红宝石 3.0，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_RUBY_AXVJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `d752b0746a606631882fc6f620ce34a79b5f1d1da1027d45e19ccd09b4fd1ece` |
+| 当前 SHA256 | `422e1793d37e977b30c11e039fe6ea7e508215485c4448628017eb6034510090` |
 | 配置目录 | `configs/POKEMON_RUBY_AXVJ00/` |
 | 说明与验收 | `docs/POKEMON_RUBY_AXVJ00/` |
 | 效果图库 | `images/POKEMON_RUBY_AXVJ00/` |
@@ -104,6 +104,10 @@ python -m rt panel
 #### 美版固定表译文同步（2026-12-18）
 
 ![美版固定表译文同步](images/POKEMON_RUBY_AXVJ00/fixed_tables_rsc_20261218.png)
+
+#### 剧情文本同步试点（2026-12-18）
+
+![剧情文本同步试点](images/POKEMON_RUBY_AXVJ00/story_pilot_mauville_boy_20261218.png)
 
 #### 构建验收
 
