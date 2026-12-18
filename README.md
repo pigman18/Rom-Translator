@@ -30,7 +30,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_RUBY_AXVJ00.gba`（日版红宝石 3.0，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_RUBY_AXVJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `6b1ac8d13de618dae2757eab0f6275d7e2c81e6d3c837add7b7cf8882f45a9b4` |
+| 当前 SHA256 | `d752b0746a606631882fc6f620ce34a79b5f1d1da1027d45e19ccd09b4fd1ece` |
 | 配置目录 | `configs/POKEMON_RUBY_AXVJ00/` |
 | 说明与验收 | `docs/POKEMON_RUBY_AXVJ00/` |
 | 效果图库 | `images/POKEMON_RUBY_AXVJ00/` |
@@ -101,6 +101,10 @@ python -m rt panel
 | --- | --- |
 | ![殿堂](images/POKEMON_RUBY_AXVJ00/hall_of_fame_main_20261216.png) | ![联机交换](images/POKEMON_RUBY_AXVJ00/trade_link_full_20261215.png) |
 
+#### 美版固定表译文同步（2026-12-18）
+
+![美版固定表译文同步](images/POKEMON_RUBY_AXVJ00/fixed_tables_rsc_20261218.png)
+
 #### 构建验收
 
 ![16MB 布局验收](images/POKEMON_RUBY_AXVJ00/effect_rom_16mb_20261218.png)
@@ -115,7 +119,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_SAPP_AXPJ00.gba`（日版蓝宝石，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_SAPP_AXPJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `2fc8e11f939143618c0f6e45e666d099df6c026fc385a9ff47665374a9d61797` |
+| 当前 SHA256 | `161888875179dea385c87e211518ca0893c53f5246e3413e664c69394c3bbfa0` |
 | 配置目录 | `configs/POKEMON_SAPP_AXPJ00/` |
 | 说明与验收 | `docs/POKEMON_SAPP_AXPJ00/` |
 | 效果图库 | `images/POKEMON_SAPP_AXPJ00/` |
