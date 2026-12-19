@@ -12,7 +12,7 @@
 
     # 用除目标外的所有 preset 建库，识别目标
     python scripts/tiles/ocr_prerendered.py \
-        --config configs/POKEMON_RUBY_AXVJ00/translate/prerendered.json \
+        --config configs/POKEMON_RUBY_AXVJ00/tiles/prerendered.json \
         --target strip_3b9434_136_54_128x16_d259
 
     # 只从指定 preset 建库
@@ -134,7 +134,7 @@ def ocr_entry(cfg: dict, entry: dict, atlas: dict) -> list[dict]:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(ROOT / "configs/POKEMON_RUBY_AXVJ00/translate/prerendered.json"))
+    ap.add_argument("--config", default=str(ROOT / "configs/POKEMON_RUBY_AXVJ00/tiles/prerendered.json"))
     ap.add_argument("--target", required=True)
     ap.add_argument("--atlas", action="append", default=None, help="只用这些 preset 建库；默认全部")
     ap.add_argument("--max-dist", type=int, default=8,

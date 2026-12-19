@@ -6,7 +6,7 @@
 | 目录 | 做什么 | 常用入口 |
 |---|---|---|
 | `build/` | 静态守门 | `evidence_gate.py --status/--check`（取证记录，`hook/build.bat` 已不再调用）；`lint_lua.py`（bot 改完先跑） |
-| `font/` | 中文字库生成、预览、修补 | `gen_chs_bdfs.py`（BDF，`font.config.json` 引用）；`build_chinese_font.py`（出 C 数组/头文件）；`bdf_preview.py`、`test_glyph_18.py`、`glyph_valign.py`、`bdf_fill_missing.py`、`patch_font_punct.py` |
+| `font/` | 中文字库生成、预览、修补 | `gen_chs_bdfs.py`（BDF，读取 `game.json → fonts`）；`build_chinese_font.py`（出 C 数组/头文件）；`bdf_preview.py`、`test_glyph_18.py`、`glyph_valign.py`、`bdf_fill_missing.py`、`patch_font_punct.py` |
 | `verify/` | 符号/地址校验（**不做成品 ROM 静态验收**） | `verify_pokeruby_jp_sym.py`、`verify_jp_addrs.py`；`hexdiff.py` |
 | `textdata/` | 抽取→翻译→注入链的辅助 | `run_axvj_pipeline.py`、`run_batch.py`、`run_verify_batch.py`、`build_baseline.py`、`coverage_report.py`、`merge_extract_cfg.py`、`fix_ptr_*.py`、`apply_text_cleanup.py`、`full_ref_index.py` |
 | `tables/` | 表几何 / stride / 汇编数据生成 | `emit_table_data.py`、`emit_item_test.py`、`emit_ability_test.py`、`gen_item_stride.py`（`src/meowth/item_table_plan.py` 引用）、`stride_v4_verify.py`、`a2_final_plan.py` |
@@ -26,7 +26,7 @@
 
 ## 不能随意改路径的引用
 
-- `configs/.../translate/font.config.json` 说明 → `scripts/font/gen_chs_bdfs.py`
+- `configs/<game>/game.json` 的 `fonts` 段 → `scripts/font/gen_chs_bdfs.py`
 - `src/meowth/item_table_plan.py` → `scripts/tables/gen_item_stride.py`
 - `src/meowth/struct_trampoline.py` → `scripts/gdb/find_callers.py`
 

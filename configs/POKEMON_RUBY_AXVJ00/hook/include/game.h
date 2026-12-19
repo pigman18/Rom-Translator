@@ -26,7 +26,6 @@
 #define ADDR_FONT_CHS_MIDDLE               0x08BD0000u
 #define ADDR_FONT_CHS_NORMAL               0x08A00000u
 #define ADDR_FONT_CHS_SMALL                0x08AE0000u
-#define ADDR_FONT_CHS_SYM                  0x08BC0000u
 #define ADDR_FONT_FUNC_TABLE               0x081BB3ACu
 #define ADDR_FONT_SUBTABLE                 0x081BB3BCu
 #define ADDR_FONT_TYPE1_MAP                0x081B34A8u
@@ -61,12 +60,6 @@
  * 0x08810000 / 0x08820000 两段已归还为空闲（产物里是 FF 填充），
  * 需要新的固定 VMA 数据区时可用。
  */
-/* Sym punct bank (9×64B), after Small @ 0x08AE0000+0xE0000.
- * Font3 layout: upper+lower 8×8 @4bpp-index (0/E/F), NOT 16×16 2bpp.
- * Inject hex = JP PCS (00 space, 37。 3A、 3B， 3C！ 3D？ 3E： …);
- * PrintNextChar draw_chs_pcs: Sym/blank/JP-via-CHS → same DrawGlyph. */
-#define SYM_GLYPH_BASE             0x36u
-#define SYM_GLYPH_COUNT            9u
 /* Legacy single-slot (unused by hook; kept for docs/config). */
 /* Pitch slot table: ctrl @ FF80 (16B), slots[8] @ FF90 (64B). */
 /* DrawOptionMenuChoice 选中调色板覆盖（避开 FFF0/F7F8） */

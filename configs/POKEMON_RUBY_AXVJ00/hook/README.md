@@ -14,8 +14,7 @@ hook/
 │   ├── player_pc.asm         #    PC 玩家名
 │   ├── initialpoke.asm       #    P06 P09 P10 P11 P12 初始宠 label 整组
 │   ├── pokedex.asm           #    P19~P23 图鉴名字列 ×5
-│   ├── start_menu.asm        #    开始菜单
-│   └── ui_pss.asm            #    P17 P18 PSS 图标列
+│   └── start_menu.asm        #    开始菜单
 ├── src/                      # 【复杂钩子】gcc 编入 out/game.bin + armips 订址桩
 │   ├── text/                 #    文本引擎域（收敛为三件套）
 │   │   ├── entry.s           #      P01 跳板 EngineEntry（链接首位约束）
@@ -28,10 +27,9 @@ hook/
 │   │   ├── entry.s           #      跳板 MapName_DisplayCellLength
 │   │   ├── MapNamePopup_hook.c
 │   │   └── hooks_origin.s
-│   ├── battle/               #    P03 池常量 + 复杂钩三件套
-│   │   ├── hooks_origin.s    #      池字面量 0x04000008→0x04000006
-│   │   ├── UpdateNickInHealthbox_entry.s
-│   │   └── UpdateNickInHealthbox_hook.c
+│   ├── battle/               #    血条昵称/战斗名 hook（P03/P10 已撤销，见 hooks_origin.s）
+│   │   ├── hooks_origin.s
+│   │   └── MonName_HealthboxCopy_entry.s 等 entry.s
 │   ├── pokedex/              #    P07 三件套
 │   │   ├── hooks_origin.s
 │   │   ├── UnusedPrintMonName_entry.s
@@ -40,14 +38,11 @@ hook/
 │       ├── hooks_origin.s
 │       ├── DrawOptionMenuChoice_entry.s
 │       └── DrawOptionMenuChoice_hook.c
-├── reference/                # 【2026-11-02 已删除】5 个 ref* 符号无调用者（原占约 8KB）
-│                              #   旧绘制原语随 2026-11-11 串页重构一并删除
+├── assets/                   # 补丁/钩子 incbin 的二进制资产
+├── include/                  # C 共享头（game.h / text_*.h）
 ├── link/game.ld              # gcc 链接脚本（VMA 0x08800000）
-├── gen/                      # 生成物：translated_slot.asm（流水线写，勿手改）
-├── graphic/                  # 生成物：fonts.s + phrase_data（流水线写，勿手改）
-├── out/                      # 生成物：game.bin / game.map / game_syms.asm（勿手改）
-├── build.bat                 # 【权威】Windows 构建
-└── Makefile                  # WSL 构建（2026-11-11 按 text 三件套 / 10 obj 重写，未实测）
+├── out/                      # 预编产物：game.bin / game_syms.asm（勿手改；game.map 为构建中间产物，不入库）
+└── build.bat                 # 【权威】Windows 构建（唯一构建脚本）
 ```
 
 ## 2. 新补丁分类决策树
@@ -134,10 +129,11 @@ Q1 需要用 C 写逻辑吗？（查表 / 协议解析 / 寄存器编组 / 超�
 
 1. 新地址一律先进 `game_addrs.asm`（带一行用途注释），补丁里只引用 equ，
    禁止裸写十六进制（历史遗留除外，重构时顺手收编）；
-2. 需要从 C 回填给 armips 的符号，必须同时在两处登记提取规则：
-   `build.bat`（findstr + echo）和 `Makefile`（grep + printf），两边列表保持一致；
+2. 需要从 C 回填给 armips 的符号，必须登记进 `build.bat` 的提取规则（findstr + echo）；
 3. `out/game_syms.asm` 是生成物，勿手改；
-4. **美版符号 ≠ 日版存在**：proximity 换算（含 jp.sym 的 UNVERIFIED 链）必须
+4. **美版符号 ≠ 日版存在**：proximity 换算（原 `pokeruby_jp.sym` 已移除，已验证地址见
+   `docs/POKEMON_RUBY_AXVJ00/109-符号表移除与已验证地址-20261219.md`；如需符号表可运行
+   `scripts/verify/gen_pokeruby_jp.py` 重新生成，UNVERIFIED 链）必须
    反汇编验证行为后才可订址。案例（2026-08-22）：GetGlyphWidth/GetStringWidth
    在 AXVJ 根本未编译——打印步进由 FontFuncTable 各处理器硬编码、全 ROM 无
    FC 控制码 switch / cmp#0x16 特征；game_addrs 曾错标 0x08004228（实为
@@ -155,18 +151,15 @@ Q1 需要用 C 写逻辑吗？（查表 / 协议解析 / 寄存器编组 / 超�
               meowth 流水线（font_patch.apply_font_patch）
                      ├─ 复制 hook/ → work/{game}/build/
                      ├─ 复制 charmap.txt 到 staging 根
-                     ├─ 生成 graphic/fonts.s + phrase_data.asm
-                     ├─ 生成 gen/translated_slot.asm
+                     ├─ 生成 graphic/fonts.s + gen/patch_table.asm 等（staging）
                      └─ armips main.asm ──► output.gba
 ```
 
 - **game.bin 重编后必须重跑 armips**（syms 回填变了）；
 - **不要 `cd hook && armips main.asm`**：`main.asm` 的 `./charmap.txt`、
-  `./graphic/fonts.s`、`./gen/translated_slot.asm` 只在流水线 staging 目录里齐全，
+  `./graphic/fonts.s` 只在流水线 staging 目录里齐全，
   原地跑必然报 `does not exist`。单独验证汇编层请用完整打包命令（见 `docs/PACK_ROM.md`）。
-- **`build.bat` 是权威构建脚本**（Windows）。`Makefile` 与 `build.bat` 的
-  **10 个 obj** 顺序逐项对齐（2026-11-11 串页重构后：text 域只剩
-  `text_entry.o` + `PrintNextChar_hook.o`，旧三个 .c 已删除）。
+- **`build.bat` 是唯一构建脚本**（Windows；原未实测的 WSL Makefile 已删除）。
   构建期**零页表**：字库由 `font_patch` 装入 `0x09000000`，运行时直接按
   `gidx` 取 128B 字模；`engine.run_full()` 不再后置烙入 `0x09500000`。
   串页方案（4.4MB 页表 / PHYS 288 对）因页池盖住原版场景图块已整体退役，
@@ -174,18 +167,14 @@ Q1 需要用 C 写逻辑吗？（查表 / 协议解析 / 寄存器编组 / 超�
 - **可选运行时诊断**：`set EXTRA_CFLAGS=-DGRID_DIAG && build.bat` 会把每个字的
   `phase/col/t0/fg/bg/win[0x0D]/tpl[6]` 写进 EWRAM `0x0203E000` 环形区；
   bot 的 `NNN.ram.bin` 偏移 `+0x3E000` 可离线解码。产品构建不带此宏。
-  当前环境未装 WSL，`Makefile` 尚未实测——首次使用请先核对产物
-  `game.bin` 大小/符号（`EngineEntry` 必须等于 `0x08800000`）。
-- WSL 构建（待实测）：先 `scripts/wsl-interop-setup.sh`（binfmt 注册），然后
-  `PATH="$REPO/tools/wsl-bin:$PATH" make`；包装器内置 `</dev/null`
-  （Windows 控制台 exe 在此环境不重定向 stdin 会永久阻塞）。
+  构建后请核对产物 `game.bin` 大小/符号（`EngineEntry` 必须等于 `0x08800000`）。
 
 ## 8. 禁止事项
 
 1. ❌ 往 `main.asm` 加 `.org` 补丁——它只允许出现 include 与 incbin；
 2. ❌ 在 `hook/` 目录内跑翻译管线——会在本地生成 `work/` 递归嵌套垃圾
    （现存一棵待清理，别再添新的）；staging 由管线统一写到 `work/{游戏ID}/build/`；
-3. ❌ 手改 `out/`、`gen/` 下任何生成物；
+3. ❌ 手改 `out/`（以及 staging 的 `gen/`、`graphic/`）下任何生成物；
 4. ❌ armips 侧文件使用 `@` 注释（见 §5）；
 5. ❌ 裸写新十六进制地址（见 §6.1）；
 6. ❌ 删除补丁不走「删整节 + 更新 PATCHES_INVENTORY.md 状态」流程——
@@ -198,7 +187,7 @@ Q1 需要用 C 写逻辑吗？（查表 / 协议解析 / 寄存器编组 / 超�
 [ ] 2. 按 §2 决策树定层，确定归属文件
 [ ] 3. 分配 Pxx ID，docs/PATCHES_INVENTORY.md 登记行
 [ ] 4. 写节头（§4 模板）+ 补丁体；新地址先入 game_addrs.asm
-[ ] 5. 若新增 game.bin 导出符号：同步 build.bat + Makefile 的 syms 列表
+[ ] 5. 若新增 game.bin 导出符号：同步 build.bat 的 syms 列表
 [ ] 6. 构建：game.bin（如动了 C）→ armips → 模拟器冒烟
 [ ] 7. 校验：订址桩字面量 == syms 地址（可临时 dump 或用调试器确认）
 ```
@@ -319,15 +308,19 @@ InitWindowTileData_Origin     # 预留未实现
 
 ### 10.7 三档字库（2026-11-02）与两条必守铁律
 
-字库来源唯一：`configs/{game}/fonts/{normal,middle,small}.bdf`；四套槽位由
-`translate/font.config.json` 的 `font_slots[].bdf` / `[].ink` 逐槽指定。
+字库来源唯一：`configs/<game>/fonts/{normal,middle,small}.bdf`；三套槽位由
+`configs/<game>/game.json` 的 `fonts.font_slots[].bdf` / `[].ink` 逐槽指定。
 
 | 槽位 | 地址 | BDF | 墨迹 | 步进 | 使用者 |
 |---|---|---|---|---|---|
 | Normal | `0x09000000` | normal.bdf | 11×11 | 12 | 对话/菜单/摘要 |
 | Middle | `0x09320000` | middle.bdf | 9×11 | 12 | 备用第 4 套 |
 | Small  | `0x09100000` | small.bdf | 9×9 | 9 | 队伍名/战斗名（`fontId==4`） |
-| Sym    | `0x091E0000` | normal.bdf | 11×11 | — | 标点 |
+
+> 2026-12-19：原 `Sym` 标点小库已移除。标点不再单独建库：`。！？：…ー・「」『』` 等
+> 使用日版原版字体字形（PCS 单字节 `AD/AB/AC/F0/B0/AE/AF/B3/B4/B1/B2`，由原版
+> `GetGlyphTilePointers` 直出）；日版原版没有字形的 `，、；` 走 CHS Normal F7 槽
+> （`patch_font_punct.py` 用 BDF 补字形）。
 
 **铁律 1 —— 半字节顺序必须是 lo-first。**
 `pack_slot16_4bpp(lo_first=True)`：左像素占**低** 4 位。旧 `*_unshadow` bin 是这个
@@ -343,7 +336,7 @@ InitWindowTileData_Origin     # 预留未实现
   （start_menu 实测墨块由 `[11,11]` 退化为 `[28]`）。
 - 现行：Normal/Middle 12（12%8=4 二相稳定），Small 9（9%8=1，仅短名用，可接受）。
 
-改字体尺寸时**只改** `font.config.json` 的 `ink`，步进在
+改字体尺寸时**只改** `game.json → fonts.font_slots[].ink`，步进在
 `GetChineseFontWidthFunc` 与 `game.h` 的 `CHS_GLYPH_ADVANCE_PX` 两处同步。
 
 ### 10.6 实施顺序（2026-08-25 深夜定稿；P24 已撤销）

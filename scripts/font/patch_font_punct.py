@@ -161,6 +161,8 @@ def patch_font(font_path: Path, charmap_path: Path, bdf_path: Path, *,
         0x1B8F: "\u201D",   # "
         # katakana middle dot (U+30FB not in SimSun, use U+00B7 glyph)
         0x1B90: "\u30FB",   # ・
+        # semicolon (日版原版无 ；，走 CHS Normal F7 槽 1E91)
+        0x1B91: "\uFF1B",   # ；
     }
 
     # U+30FB is not in some BDFs; fall back to U+00B7 glyph

@@ -1,6 +1,13 @@
 {
   "game_id": "POKEMON_SAPP_AXPJ00",
   "label": "宝可梦 蓝宝石 (日版)",
+  "layout": {
+    "expands_rom": true,
+    "expansion_start": "0x00CB0000",
+    "font_boundary": "0x00E70000",
+    "table_area": "0x00EC8000",
+    "table_area_end": "0x00F00000"
+  },
   "extraction": {
     "script_bank_min": "0x100000",
     "script_text_ptr_opcodes": [
@@ -48,8 +55,141 @@
             "0x37B5BE"
           ]
         ],
-        "description": "设置(选项)菜单文本池：せってい/はなしの はやさ/せんとうエフェクト/しあいの ルール/サウンド/ウインドウ/おわる/ボタンの モード + 取值项。实测 0x37B50C..0x37B5C6 共 186B 56 条，均以 FC 05 前缀开头。"
+        "description": "设置(选项)菜单文本池：せってい/はなしの はやさ/せんとうエフェクト/しあいの ルール/サウンド/ウインドウ/おわる/ボタンの モード + 取值项(おそい/ふつう/はやい/みる…)。实测 0x0837B504..0x0837B5BE。"
       }
     }
+  },
+  "translate": {
+    "placeholders": [
+      "？？？？？"
+    ],
+    "rejects": [],
+    "reject": {
+      "title_gfx_sites": {
+        "sites": [
+          "0x78EA4",
+          "0x78F74",
+          "0x78FD0",
+          "0x79094",
+          "0x79240",
+          "0x79244",
+          "0x7924C",
+          "0x79250",
+          "0x79258",
+          "0x79260",
+          "0x79268",
+          "0x79270",
+          "0x79274",
+          "0x79278",
+          "0x7927C",
+          "0x7951C",
+          "0x79524",
+          "0x1379D0",
+          "0x137A24",
+          "0x137A40",
+          "0x1214B8",
+          "0x36D684"
+        ],
+        "description": "标题/Pokenav/开始菜单的图形指针站点，S1指针分类+S5 RewriteGate拒绝"
+      },
+      "pointer_target": {
+        "addr_bands": [
+          [
+            "0x836CF90",
+            "0x836FFF8"
+          ]
+        ],
+        "description": "指针目标地址拒绝范围（标题LZ区，内存空间），S5 RewriteGate拒绝"
+      }
+    },
+    "allow": {
+      "birch_early_pool": {
+        "sites": [
+          "0x7968",
+          "0x79B8",
+          "0x7AFC",
+          "0x7B44",
+          "0x7D34",
+          "0x7F44",
+          "0x80BC",
+          "0x82CC",
+          "0x8454"
+        ],
+        "description": "博士开场对话Thumb文字池指针站点，S5 allowlist（低ROM文字池放行）"
+      },
+      "trainer_ui": {
+        "sites": [
+          "0x13E1F0",
+          "0x13E204",
+          "0x3A3310",
+          "0x3A331C",
+          "0x397B3C",
+          "0x3A68B0"
+        ],
+        "description": "训练师卡/确认/返回等中ROM UI指针站点，S1 allowlist（GFX拒绝区例外放行）"
+      }
+    }
+  },
+  "charmap": {
+    "escape": true,
+    "ideospace_bytes": [
+      1,
+      247
+    ],
+    "chinese_leads": [
+      [
+        1,
+        5
+      ],
+      [
+        7,
+        26
+      ],
+      [
+        28,
+        30
+      ]
+    ]
+  },
+  "fonts": {
+    "embed_primary": true,
+    "font_slots": [
+      {
+        "label": "Normal",
+        "addr": 144703488,
+        "glyph_count": 7168,
+        "bytes_per_glyph": 128,
+        "bdf": "normal.bdf",
+        "ink": "12x12",
+        "pad_top": 2,
+        "shadow": false,
+        "advance": 12,
+        "shadow_bdf": "normal.base.shadow.bdf",
+        "absolute": true
+      },
+      {
+        "label": "Middle",
+        "addr": 146604032,
+        "glyph_count": 7168,
+        "bytes_per_glyph": 128,
+        "bdf": "middle.bdf",
+        "ink": "9x11",
+        "pad_top": 2,
+        "shadow": false
+      },
+      {
+        "label": "Small",
+        "addr": 145620992,
+        "glyph_count": 7168,
+        "bytes_per_glyph": 128,
+        "bdf": "small.bdf",
+        "ink": "9x10",
+        "pad_top": 6,
+        "advance": 10,
+        "shadow": false,
+        "shadow_bdf": "small.base.shadow.bdf",
+        "absolute": true
+      }
+    ]
   }
 }

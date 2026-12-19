@@ -1,6 +1,6 @@
 """PCS control code protection for translation (stage ``translate/``).
 
-Reads ``translate/config.json`` → ``protect`` via :func:`load_codec`.
+Reads ``game.json → translate.protect`` via :func:`load_codec`.
 Related: font/charmap encodes the restored control codes at build; do not
 strip codes here that font/patch still need (FD/FC/macros).
 """

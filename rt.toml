@@ -14,10 +14,3 @@ key_env = "DEEPSEEK_API_KEY"
 # Uncomment to use a custom OpenAI-compatible endpoint:
 # base_url = "https://api.deepseek.com/v1"
 
-[font_patch]
-armips_path = "tools/armips"
-game = "FR"
-
-[output]
-dir = "outputs"
-cache_dir = "work/cache"

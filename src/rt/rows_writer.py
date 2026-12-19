@@ -133,6 +133,56 @@ def apply_rows(
         "write_start": write_offset,
     }
 
+    # ── 边界预检：正文扩展区不得写入表区 / 高地址 pin 与资产区（0xEC0000+）──
+    # 2026-12-19：全量剧情同步后正文变长，Ruby 旧表区 0xE70000 被正文覆盖，
+    # 导致招式名/特性名/道具名表损坏（摘要页乱码、开背包卡死）。
+    def _trim_body(body: bytes, *, trim: bool) -> bytes:
+        if trim:
+            while body and body[-1] in (0xFA, 0xFF):
+                body = body[:-1]
+            return body + bytes([0xFF]) + bytes([0xFF] * 25)
+        return body
+
+    def _hex_body(row: dict) -> bytes:
+        # 畸形 body_hex 交给正式循环计 errors，预检这里按空跳过（不提前抛异常）。
+        try:
+            return bytes.fromhex(str(row.get("body_hex") or "").replace(" ", ""))
+        except ValueError:
+            return b""
+
+    from .patch_table import table_area as _table_area
+    limit = _table_area()
+    for _t in plan.get("tables") or []:
+        nb = _t.get("new_base")
+        if nb is not None:
+            v = _off(nb)
+            if v >= write_offset:
+                limit = min(limit, v)
+    for _r in plan.get("redirects") or []:
+        if _r.get("kind") in ("pin", "inplace", "cluster") and _r.get("at"):
+            at = _off(_r["at"])
+            if at >= write_offset:
+                limit = min(limit, at)
+    _probe = write_offset
+    for _row in plan.get("rows") or []:
+        _b = _hex_body(_row)
+        if not _b:
+            continue
+        _probe = (_probe + len(_trim_body(_b, trim=True)) + 3) & ~3
+    for _row in plan.get("redirects") or []:
+        _k = _row.get("kind")
+        if _k in ("pin", "inplace"):
+            continue
+        _b = _hex_body(_row)
+        if not _b:
+            continue
+        _probe = (_probe + len(_trim_body(_b, trim=(_k != "cluster"))) + 3) & ~3
+    if _probe > limit:
+        raise RuntimeError(
+            f"rows_writer: 正文扩展区溢出：写入末端 0x{_probe:X} > 上限 0x{limit:X}"
+            f"（表区/固定区起始）。请调整 game.json layout.table_area 或缩减正文。"
+        )
+
     def _place(body: bytes) -> int:
         nonlocal write_offset
         need = write_offset + len(body)

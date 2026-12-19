@@ -201,7 +201,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="导出美版汉化版 small 字库 → BDF")
     ap.add_argument("--rom", type=Path, default=DEFAULT_ROM)
     ap.add_argument("--out", type=Path,
-                    default=ROOT / "configs/POKEMON_RUBY_AXVJ00/fonts/small_us_cn.bdf")
+                    default=ROOT / "scripts/font/reference/small_us_cn.bdf")
     ap.add_argument("--count", type=int, default=0, help="只导前 N 字（0=全部）")
     ap.add_argument("--all", action="store_true",
                     help="（已默认）连 Normal 大字段一起导")

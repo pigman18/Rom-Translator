@@ -20,7 +20,7 @@ Raster path（2026-11-10 定案 — **点阵优先，矢量只兜底**）:
 底字优先级（点阵命中优先于字体顺序）:
   SimSun(宋体，内嵌点阵) → Noto Sans SC → 微软雅黑 → 黑体 → 等线
 
-尺寸仍只取 FireRed metrics（font.config.json），不导出 FR 字形。
+尺寸仍只取 FireRed metrics（game.json → fonts），不导出 FR 字形。
 
 垂直对齐（``place_ink`` / ``--valign``）:
   - 默认：句读（，。！？…）``bottom``，其余汉字 ``center``（「一」居中）
@@ -48,7 +48,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 GAME = "POKEMON_RUBY_AXVJ00"
 DEFAULT_TRANSLATED = ROOT / "configs" / GAME / "translate" / "texts_translated.json"
-DEFAULT_FONT_CFG = ROOT / "configs" / GAME / "translate" / "font.config.json"
+DEFAULT_FONT_CFG = ROOT / "configs" / GAME / "game.json"
 DEFAULT_CHARMAP = ROOT / "configs" / GAME / "charmap.txt"
 DEFAULT_OUT_DIR = ROOT / "configs" / GAME / "fonts"
 
@@ -82,6 +82,8 @@ def load_slots_from_font_config(path: Path) -> dict[str, dict]:
     if not path.is_file():
         return slots
     cfg = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(cfg.get("fonts"), dict):
+        cfg = cfg["fonts"]
     for fs in cfg.get("font_slots") or []:
         label = (fs.get("label") or "").lower()
         if label not in slots:
@@ -765,7 +767,7 @@ def main() -> int:
         default=None,
         metavar="LABEL=PATH",
         help="逐槽 base 主墨 BDF：base 命中的字**原样取官方像素、不栅格化**。"
-             "如 Normal=fonts/normal.base.bdf Small=fonts/small.base.bdf",
+             "如 Normal=scripts/font/reference/normal.base.bdf Small=scripts/font/reference/small.base.bdf",
     )
     ap.add_argument(
         "--base-shadow",

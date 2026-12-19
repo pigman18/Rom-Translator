@@ -107,6 +107,8 @@ for (us_addr, attr, size, name) in rows:
     else:
         out2.append("%08X %s %s %s ; US=0x%08X KEEP-US" % (us_addr, attr, size, name, us_addr))
 
+import os
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 open(OUT, "w", encoding="utf-8", newline="\n").write("\n".join(out + out2) + "\n")
 print("wrote", OUT, "rows:", len(out2))
 c = collections.Counter(l.split(";")[-1].strip().split()[0] for l in out2)

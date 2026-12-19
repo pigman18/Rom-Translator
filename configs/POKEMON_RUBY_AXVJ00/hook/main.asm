@@ -3,7 +3,7 @@
 ; -----------------------------------------------------------------------------
 ; 结构分层：
 ;   [地址] game_addrs.asm            所有 equ 唯一事实来源
-;   [符号] out/game_syms.asm         gcc 符号回填（build.bat / Makefile 生成）
+;   [符号] out/game_syms.asm         gcc 符号回填（build.bat 生成）
 ;   [复杂钩] src/{域}/hooks_origin.s 订址桩；逻辑在 src/{域}/entry.s + *_hook.c
 ;                                    （gcc 编入 out/game.bin）
 ;   [文本引擎] src/text/ 三件套：entry.s（EngineEntry，game.bin 起点）+

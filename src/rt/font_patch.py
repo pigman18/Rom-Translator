@@ -20,6 +20,48 @@ from .config_loader import (
 _GAME_BIN_MAX = 0x10000  # 不得超过 PhraseOffsets @ 0x08810000（StyleLeft 已移除）
 _GAME_BIN_VMA = 0x08800000
 _ROM_LOAD_ADDR = 0x08000000
+_HOOK_MASTER_GAME = "POKEMON_RUBY_AXVJ00"
+_HOOK_PORT_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "port" / "rs_hook_port.py"
+
+
+def _stage_hook_tree(src_dir: Path, build_dir: Path, game_id: str) -> None:
+    """把游戏 hook 树放入 staging 目录。
+
+    - 完整源码包（hook/ 下有 ``main.asm``）直接整树复制。
+    - 派生包（hook/ 只保留本游戏覆盖文件 + 预编 ``out/``）：先复制母版 hook
+      (``POKEMON_RUBY_AXVJ00``)，用 ``scripts/port/rs_hook_port.py`` 重映射地址，
+      再覆盖本游戏 ``hook/`` 下的文件。
+    """
+    if (src_dir / "main.asm").is_file():
+        shutil.copytree(src_dir, build_dir)
+        return
+    master = get_game_patch_dir(_HOOK_MASTER_GAME)
+    if not (master / "main.asm").is_file():
+        shutil.copytree(src_dir, build_dir)
+        return
+    shutil.copytree(master, build_dir)
+    out_dir = build_dir / "out"
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    if not _HOOK_PORT_SCRIPT.is_file():
+        raise RuntimeError(f"hook port script missing: {_HOOK_PORT_SCRIPT}")
+    res = subprocess.run(
+        [
+            sys.executable,
+            str(_HOOK_PORT_SCRIPT),
+            "--src", str(master),
+            "--dst", str(build_dir),
+        ],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if res.returncode != 0:
+        raise RuntimeError(f"hook port failed:\n{res.stderr}\n{res.stdout}")
+    if "miss=0" not in (res.stdout or ""):
+        raise RuntimeError(f"hook port has unmapped addresses:\n{res.stdout}")
+    shutil.copytree(src_dir, build_dir, dirs_exist_ok=True)
 
 
 def _verify_game_bin_embedded(rom_path: Path, game_bin: Path, vma: int = _GAME_BIN_VMA) -> None:
@@ -145,20 +187,9 @@ def _burn_patch_table_redirects(rom_path: Path, build_dir: Path) -> None:
         print(f"[patch-table] burned {patches} redirect/insn patch(es) after armips")
 
 
-# AXVJ: Sym punct bank lives after Small (0x08AE0000+0xE0000). Must match
-# ADDR_FONT_CHS_SYM in patch/src/game.h — never overlay JP Font3 @ 0x081B7AAC.
-_AXVJ_SYM_VMA = 0x08BC0000
-
-
 def _normalize_font_slots(cfg: dict[str, Any], game_id: str = "") -> list[dict[str, Any]]:
-    """Copy slots; pin Sym VMA for Ruby JP so C draw path and .incbin agree."""
-    slots = [dict(s) for s in (cfg.get("font_slots") or [])]
-    gid = (game_id or "").upper()
-    if (not gid) or ("RUBY_AXVJ" in gid) or gid.endswith("AXVJ00"):
-        for s in slots:
-            if str(s.get("label", "")).lower() == "sym":
-                s["addr"] = _AXVJ_SYM_VMA
-    return slots
+    """Copy slots (no Sym punctuation bank any more; punctuation uses JP original font)."""
+    return [dict(s) for s in (cfg.get("font_slots") or [])]
 
 
 def _glyph_slot_slice(data: bytes | bytearray, gidx: int, bpg: int) -> memoryview:
@@ -780,7 +811,7 @@ def apply_font_patch(
 
     if build_dir.exists():
         shutil.rmtree(build_dir)
-    shutil.copytree(src_dir, build_dir)
+    _stage_hook_tree(src_dir, build_dir, game_id)
 
     # Shared charmap: configs/<game>/charmap.txt (beside game.json).
     # Stage a copy next to main.asm — work/build cwd is flat (loadtable ./).

@@ -20,7 +20,7 @@ def _parse_addr(val):
 
 
 def _intro_items(game_id: str = "") -> dict:
-    from .config_loader import get_active_game_id, list_available_games, load_stage_config, STAGE_INJECT
+    from .config_loader import get_active_game_id, list_available_games, load_policy
     gid = game_id or get_active_game_id()
     if not gid:
         games = list_available_games()
@@ -28,7 +28,7 @@ def _intro_items(game_id: str = "") -> dict:
             gid = games[0]
     if not gid:
         return {}
-    return load_stage_config(gid, STAGE_INJECT, "config.json") or {}
+    return load_policy(gid) or {}
 
 
 def _allow_sites(key: str, game_id: str = "") -> frozenset[int]:

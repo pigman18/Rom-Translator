@@ -143,8 +143,6 @@ PageTableVMA                           equ 0x09500000
 ; FontFunc[1] 二级分发表 / font1/4 配对表（文档参考）
 FontSubTable                           equ 0x081BB3BC  ; C: ADDR_FONT_SUBTABLE
 FontType1Map                           equ 0x081B34A8  ; C: ADDR_FONT_TYPE1_MAP
-; Sym punct: free ROM after Small; Font3 8x16 4bpp U+L (not 16x16 2bpp)
-PokeRSFontChsSymAddress                equ 0x08BC0000  ; C: ADDR_FONT_CHS_SYM
 ; 0x09EA0000 归还为空闲。不要在 hook 里重新引入查表。
 ; EWRAM pitch slots (JP+CN share CHS pool; do not dual-path FontFunc):
 ;   ChsPitchCtrl  @ 0x0203FF80 (16B): cur, gen, pad[2], age[8]

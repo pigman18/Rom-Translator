@@ -1,3 +1,4 @@
+# DEPRECATED: 离线工具旧配置；流水线构建唯一真源为 configs/POKEMON_SAPP_AXPJ00/（见 src/util/configs/README.md）
 game_id: POKEMON_SAPP_AXPJ00
 game_code: AXPJ
 tiles:

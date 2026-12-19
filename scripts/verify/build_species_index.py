@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path.cwd()
 ORIGIN = ROOT / "roms/origin/POKEMON_RUBY_AXVJ00.gba"
-LEX = ROOT / "configs/POKEMON_RUBY_AXVJ00/translate/lexicon/图鉴.json"
+LEX = ROOT / "configs/POKEMON_RUBY_AXVJ00/lexicon/图鉴.json"
 TEXTS = ROOT / "configs/POKEMON_RUBY_AXVJ00/translate/texts.json"
 
 # 名字表：文件偏移（不是绝对地址！0x1CA354 在 8MB ROM 内有效）

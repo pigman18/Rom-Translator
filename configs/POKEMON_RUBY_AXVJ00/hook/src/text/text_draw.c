@@ -803,12 +803,6 @@ static void grid_draw_chs(TextPrinter *win, uint16_t gidx, unsigned phase,
     ops->emit(win, &t, p0, p1, ncols, delta, phase, width_px, adv);
 }
 
-static int grid_pcs_is_sym(uint8_t glyph)
-{
-    return glyph >= SYM_GLYPH_BASE
-        && (unsigned)(glyph - SYM_GLYPH_BASE) < SYM_GLYPH_COUNT;
-}
-
 static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
                           unsigned width_px, const GridModeOps *ops)
 {
@@ -821,7 +815,7 @@ static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
     uint8_t *up = 0;
     uint8_t *lo = 0;
     uint8_t fn, fg, bg, sh;
-    int shadowed, from_sym;
+    int shadowed;
     unsigned sx, sy, ncols, delta;
 
     ncols = (phase + CHS_GLYPH_ADVANCE_JP_PX + 7u) >> 3;
@@ -845,29 +839,19 @@ static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
     fg = grid_fg(win);
     bg = grid_bg(win);
     sh = grid_shadow(win);
-    from_sym = grid_pcs_is_sym(glyph);
-    if (from_sym) {
-        const uint8_t *sym = (const uint8_t *)(uintptr_t)(
-            ADDR_FONT_CHS_SYM
-            + (uint32_t)(glyph - SYM_GLYPH_BASE) * GRID_PAIR_BYTES);
-
-        shadowed = 0;
-        grid_copy32(gp, sym);
-        grid_copy32(gp + 32u, sym + 32u);
+    /* 所有 PCS 单字节（含 ！？。：等标点）都由原版 JP 字体取模，不再有 CHS Sym 标点库。 */
+    shadowed = FontIsShadowed(fn);
+    GetGlyphTilePointers_Origin(fn, glyph, &up, &lo);
+    if (!up || !lo) {
+        ops->skip(win, &t, delta, width_px);
+        return;
+    }
+    if (shadowed) {
+        grid_copy32(gp, up);
+        grid_copy32(gp + 32u, lo);
     } else {
-        shadowed = FontIsShadowed(fn);
-        GetGlyphTilePointers_Origin(fn, glyph, &up, &lo);
-        if (!up || !lo) {
-            ops->skip(win, &t, delta, width_px);
-            return;
-        }
-        if (shadowed) {
-            grid_copy32(gp, up);
-            grid_copy32(gp + 32u, lo);
-        } else {
-            CopyGlyph1bppTo4bpp_Origin(up, gp, 1u, 0u);
-            CopyGlyph1bppTo4bpp_Origin(lo, gp + 32u, 1u, 0u);
-        }
+        CopyGlyph1bppTo4bpp_Origin(up, gp, 1u, 0u);
+        CopyGlyph1bppTo4bpp_Origin(lo, gp + 32u, 1u, 0u);
     }
     {
         unsigned i;

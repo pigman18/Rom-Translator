@@ -27,25 +27,46 @@ _DEFAULT_CHS_LEADS = [[1, 5], [7, 26], [28, 30]]
 _DEFAULT_GLYPH_PREFIX = bytes([0xF7, 0x00])
 _GLYPH_HDR_LEN = 2                   # 前缀长度（F7 00），码位另占 2 字节
 _DEFAULT_IDEOSPACE = bytes([0x00])   # Gen3 的 0x00 就是空格
-# Sentence punct = JP PCS single-bytes (same hex as AXVJ original).
-# Drawn from CHS Sym @ 0x08BC0000 (glyph 0x36..).
-# Legal inject hex: 00 space, 37 。, 3A 、, 3B ，, 3C ！, 3D ？, 3E ：, B0 …, AE -, AF ·
-_FONT3_SYM_PUNCT: dict[str, int] = {
-    "。": 0x37,
-    "、": 0x3A,
-    "，": 0x3B,
-    "！": 0x3C,
-    "？": 0x3D,
-    "：": 0x3E,
+# 标点统一走日版原版字形（JP PCS 单字节 → 原版 GetGlyphTilePointers）。
+# 不再使用单独的 Sym 标点字库：这些单字节由原版 JP 字体直接绘制。
+_JP_ORIG_PUNCT: dict[str, int] = {
+    "。": 0xAD,
+    "！": 0xAB,
+    "？": 0xAC,
+    "：": 0xF0,
+    "…": 0xB0,   # JP 原版该字节字形为 ‥
+    "‥": 0xB0,
+    "ー": 0xAE,
+    "・": 0xAF,
+    "·": 0xAF,
+    "「": 0xB3,
+    "」": 0xB4,
+    "『": 0xB1,
+    "』": 0xB2,
+    "“": 0xB1,   # 日版无 “”，用原版 『』 字形
+    "”": 0xB2,
+    "‘": 0xB3,   # 日版无 ‘’‘，用原版 「」 字形
+    "’": 0xB4,
+    "～": 0xAE,
+    "/": 0xBA,
+    "／": 0xBA,
+    "!": 0xAB,
+    "?": 0xAC,
+    ":": 0xF0,
+    "~": 0xAE,
+    "－": 0xAE,
+}
+# 日版原版字体没有的标点（中文逗号/顿号/分号）→ CHS Normal F7 槽位
+# （槽位由 scripts/font/patch_font_punct.py 用 BDF 字形补上）。
+_CHS_F7_PUNCT: dict[str, tuple[int, int]] = {
+    "，": (0x1E, 0x5E),
+    ",": (0x1E, 0x5E),
+    "、": (0x1E, 0x63),
+    "；": (0x1E, 0x91),
+    ";": (0x1E, 0x91),
 }
 _DEFAULT_PUNCT_MAP: dict[str, int] = {
-    # Dash / middot / ellipsis: Font3 single-byte (narrow).
-    # Quotes 「」 use Normal via charmap 1E65–1E68 (F9) — no JP single-byte.
-    "‥": 176,
-    "…": 176,
-    "ー": 174,
-    "・": 175,
-    **_FONT3_SYM_PUNCT,
+    **_JP_ORIG_PUNCT,
 }
 
 
@@ -124,11 +145,15 @@ class Charmap:
             if existing is not None and len(existing) == 2:
                 continue
             self.char_to_bytes[ch] = bytes([b])
-        # Force Sym-band sentence punct to JP PCS single bytes (never F9 1E5x).
-        for ch, b in _FONT3_SYM_PUNCT.items():
+        # 标点：日版原版字形（单字节）覆盖 charmap 里的旧 Sym/F7 映射。
+        for ch, b in _JP_ORIG_PUNCT.items():
             self.char_to_bytes[ch] = bytes([b])
             self._punct_map[ch] = b
             self.bytes_to_char[b] = ch
+        # 日版无字形的中文标点（，、；）→ CHS Normal F7 槽位。
+        for ch, (hi, lo) in _CHS_F7_PUNCT.items():
+            self.char_to_bytes[ch] = bytes([hi, lo])
+            self.bytes_to_char[(hi << 8) | lo] = ch
         # ASCII / ideographic space → PCS 0x00 (JP space); 　 keeps ideospace opt.
         self.char_to_bytes[" "] = bytes([0x00])
         self.bytes_to_char[0x00] = " "
@@ -199,7 +224,7 @@ class Charmap:
     def encode_char(self, ch: str) -> bytes | None:
         """Encode a single character to Font Patch bytes.
 
-        Sym-band punct (，。！？、：) stay JP PCS single-bytes.
+        日版原版字形标点（。！？：ー・…「」等）走单字节；日版无字形的 ，、； 走 F7。
         Normal F7 (2-byte charmap) wins over ``punct_map`` Font3 — e.g. ・/／.
         """
         if ch == " ":
@@ -260,7 +285,7 @@ class Charmap:
     # Do NOT collapse 《》“”‘’—– — they already have F7 slots in charmap
     # (1E74–1E8F); sanitizing them to ASCII '"'/"'"/"-" made encode drop them.
     _CHAR_REPLACEMENTS = {
-        # Keep 、 as Sym 0x3A — do not collapse to ASCII ',' (0xB8).
+        # Keep 、 on its own punctuation slot — do not collapse to ASCII ','.
         "\uFF5E": "ー",   # ～ → chōon (PCS AE), not ASCII ~
         "\u00B7": "・",   # middle dot → Normal F7 1E90 (・)
         "$": "",          # dollar sign (not in charmap, strip)

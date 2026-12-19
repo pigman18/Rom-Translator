@@ -3,22 +3,30 @@
 ::
 
     configs/<game_id>/
-      game.json
-      charmap.txt              # shared PCS map (encode + armips loadtable)
-      extract/config.json
+      game.json                # 唯一配置：身份 + layout + extraction + translate + charmap + fonts
+      charmap.txt              # PCS 编码表（encode + armips loadtable）
+      fonts/*.bdf              # 字库 BDF
       translate/
-        config.json            # protect / skip / allows / rejects
-        texts.json             # entries + modules（含 write/read/word_count）
+        texts.json             # 语料 entries + modules（含 write/read/word_count）
         texts_translated.json  # 翻译缓存（status 200/404 数组）
-        lexicon/
-        font.config.json       # font slots / BDF
-      hook/                    # ARMIPS + game.bin
-      inject/config.json       # pointer deny / brand_compact_skip
+        lexicon/               # 词表（构建时覆盖缓存）
+      tiles/                   # tiles 资产 + meta（+ prerendered.json）
+      hook/                    # ARMIPS + game.bin（或派生覆盖包）
+      symbols/                 # 符号表（可选）
+
+``game.json`` 分区：
+- ``layout``：ROM 布局（expands_rom / expansion_start / font_boundary / table_area*）
+- ``extraction``：文本提取/注入地址带与编码
+- ``translate``：翻译与注入策略（placeholders / rejects / reject / allow）
+- ``charmap``：PCS 字符表参数（escape / ideospace_bytes / chinese_leads）
+- ``fonts``：字库槽位（embed_primary / font_slots）
 
 模块定义与语料均在 ``translate/texts.json``；inject 的 ``read``/``write``/
 ``word_count`` 写在 texts.json 的 modules 上（一行最多汉字数，缺省 14）。
 旧字段 ``line_width`` 读取时会映射为 ``word_count``，配置侧请改用 ``word_count``。
 语料由 util yaml export 后**晋升**到本路径（不由流水线每次扫 ROM 生成）。
+旧布局文件（``translate/config.json``、``translate/font.config.json``、
+``hook/config.json``）仍作 legacy fallback 读取；新配置统一写在 ``game.json``。
 """
 
 from __future__ import annotations
@@ -43,11 +51,11 @@ _active_game_id: str | None = None
 STAGE_EXTRACT = "extract"
 STAGE_TABLES = "tables"  # legacy folder name only
 STAGE_TRANSLATE = "translate"
-STAGE_FONT = "translate"  # font config lives under translate/font.config.json
+STAGE_FONT = "translate"  # legacy: translate/font.config.json（现并入 game.json → fonts）
 FONT_CONFIG_FILE = "font.config.json"
 STAGE_PATCH = "hook"
 STAGE_HOOK = "hook"
-STAGE_INJECT = "translate"  # inject policy merged into translate/config.json
+STAGE_INJECT = "translate"  # legacy: translate/config.json（现并入 game.json → policy）
 STAGE_MODULES = "modules"
 
 # Max 汉字 per line (texts.json module ``word_count``).
@@ -597,6 +605,9 @@ def load_game_config(game_id: str) -> dict[str, Any]:
 
     font_cfg = load_font_config(game_id)
     patch_cfg = load_stage_config(game_id, STAGE_PATCH)
+    layout_cfg = identity.get("layout")
+    if isinstance(layout_cfg, dict) and layout_cfg:
+        patch_cfg = {**patch_cfg, **layout_cfg}
     legacy_fp = dict(identity.get("font_patch") or {})
     fp: dict[str, Any] = {}
     if legacy_fp:
@@ -662,35 +673,55 @@ def load_modules(game_id: str) -> dict[str, dict[str, Any]]:
 def get_game_patch_dir(game_id: str) -> Path:
     root = game_config_dir(game_id)
     patch = root / STAGE_PATCH
-    if (patch / "main.asm").is_file() or (patch / "config.json").is_file():
+    if (
+        (patch / "main.asm").is_file()
+        or (patch / "out" / "game.bin").is_file()
+        or (patch / "config.json").is_file()
+    ):
         return patch
     return root
 
 
-def get_charmap_path(game_id: str) -> Path:
-    """Shared charmap: prefer ``configs/<game>/charmap.txt`` (beside game.json).
+def resolve_font_file(game_id: str, name: str) -> Path | None:
+    """解析字库文件：``configs/<game>/fonts/<name>``。"""
+    p = Path(name)
+    if p.is_absolute():
+        return p if p.is_file() else None
+    cand = game_config_dir(game_id) / "fonts" / p
+    return cand if cand.is_file() else None
 
-    Falls back to legacy ``translate/charmap.txt`` if the root file is missing.
-    """
+
+def font_search_dirs(game_id: str) -> list[Path]:
+    """字体目录：``configs/<game>/fonts``（存在时）。"""
+    d = game_config_dir(game_id) / "fonts"
+    return [d] if d.is_dir() else []
+
+
+def get_charmap_path(game_id: str) -> Path:
+    """charmap：``configs/<game>/charmap.txt``（legacy fallback ``translate/charmap.txt``）。"""
     root = game_config_dir(game_id)
-    shared = root / "charmap.txt"
-    if shared.is_file():
-        return shared
+    own = root / "charmap.txt"
+    if own.is_file():
+        return own
     legacy = root / STAGE_FONT / "charmap.txt"
     if legacy.is_file():
         return legacy
-    return shared
+    return own
 
 
 def load_font_config(game_id: str = "") -> dict[str, Any]:
+    """字库配置：``game.json → fonts``（legacy fallback ``translate/font.config.json``）。"""
     gid = game_id or _active_game_id
     if not gid:
         return {}
+    fonts = load_game_identity(gid).get("fonts")
+    if isinstance(fonts, dict) and fonts:
+        return dict(fonts)
     return _read_json(stage_dir(gid, STAGE_TRANSLATE) / FONT_CONFIG_FILE)
 
 
 def load_policy(game_id: str = "") -> dict[str, Any]:
-    """Merged write/translate gates from stage packs (+ legacy ``policy.json``)."""
+    """翻译/注入策略：``game.json → translate``（+ legacy ``policy.json`` / ``translate/config.json``）。"""
     gid = game_id or _active_game_id
     if not gid:
         return {}
@@ -710,7 +741,14 @@ def load_policy(game_id: str = "") -> dict[str, Any]:
             if key not in ("modules", "protect", "skip", "word_count", "line_width", "_meta"):
                 merged[key] = val
 
-    tr = load_stage_config(gid, STAGE_TRANSLATE, "codec.json", "skip.json")
+    policy = load_game_identity(gid).get("translate")
+    if isinstance(policy, dict) and policy:
+        tr = dict(policy)
+    else:
+        tr = load_stage_config(gid, STAGE_TRANSLATE, "codec.json", "skip.json")
+    for key, val in tr.items():
+        if key not in ("modules", "protect", "skip", "word_count", "line_width", "_meta"):
+            merged[key] = val
     skip = tr.get("skip") if isinstance(tr.get("skip"), dict) else None
     if not skip and (tr.get("originals") or tr.get("prefixes") or tr.get("skip_zh_inject")):
         skip = tr
@@ -730,7 +768,7 @@ def load_policy(game_id: str = "") -> dict[str, Any]:
 
 
 def load_codec(game_id: str = "") -> dict[str, Any]:
-    """Translate protect + font charmap knobs."""
+    """Translate protect + charmap knobs（``game.json → charmap``）。"""
     gid = game_id or _active_game_id
     if not gid:
         return {}
@@ -748,6 +786,8 @@ def load_codec(game_id: str = "") -> dict[str, Any]:
     if tr.get("protect"):
         out["protect"] = tr["protect"]
 
+    identity = load_game_identity(gid)
+    cm_src = identity.get("charmap") if isinstance(identity.get("charmap"), dict) else {}
     font_cfg = load_font_config(gid)
     charmap_keys = (
         "escape",
@@ -756,7 +796,10 @@ def load_codec(game_id: str = "") -> dict[str, Any]:
         "chinese_leads",
         "punct_map",
     )
-    cm = {k: font_cfg[k] for k in charmap_keys if k in font_cfg}
+    cm = {k: cm_src[k] for k in charmap_keys if k in cm_src}
+    for k in charmap_keys:
+        if k not in cm and k in font_cfg:
+            cm[k] = font_cfg[k]
     if cm:
         out["charmap"] = {**(out.get("charmap") or {}), **cm}
     elif "charmap" in tr:
@@ -767,6 +810,7 @@ def load_codec(game_id: str = "") -> dict[str, Any]:
 
 
 def load_custom_translations(game_id: str) -> dict[str, str]:
+    """加载精确词表：``configs/<game>/translate/lexicon/*.json``（构建时覆盖缓存）。"""
     root = game_config_dir(game_id)
     candidates = [
         root / STAGE_TRANSLATE / "lexicon",
@@ -785,8 +829,7 @@ def load_custom_translations(game_id: str) -> dict[str, str]:
             if isinstance(data, dict):
                 before = len(merged)
                 merged.update(data)
-                added = len(merged) - before
-                print(f"[配置]   {f.name}: {added} 条")
+                print(f"[配置]   {f.name}: {len(merged) - before} 条")
         except (json.JSONDecodeError, OSError) as e:
             print(f"[配置]   {f.name}: 读取失败 - {e}")
     print(f"[配置] 自定义翻译总计: {len(merged)} 条")

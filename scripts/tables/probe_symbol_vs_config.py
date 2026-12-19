@@ -37,6 +37,8 @@ CODE_END = 0x100000  # 0x08000000..0x08100000 基本是代码
 
 
 def parse_syms() -> dict[str, tuple[int, int]]:
+    if not SYM.is_file():
+        sys.exit("pokeruby_jp.sym 已移除；需要符号表时先运行 python scripts/verify/gen_pokeruby_jp.py 重新生成")
     out: dict[str, tuple[int, int]] = {}
     pat = re.compile(r"^([0-9A-Fa-f]{8})\s+\S\s+([0-9A-Fa-f]{8})\s+(\S+)")
     for line in SYM.read_text(encoding="utf-8", errors="replace").splitlines():

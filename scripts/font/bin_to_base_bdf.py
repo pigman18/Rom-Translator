@@ -28,7 +28,7 @@ BDF 标准只有 1bpp（0/1），一张 BDF 装不下两级。
 
 ⚠ 曾误按「列优先」读（TL, BL, TR, BR），解出的「巨」是错切碎片。
   正确顺序解出的「巨」结构完整：顶横 / 左右竖 / 中间三横收口，
-  且 y 范围 2..13 恰好等于 font.config.json 的 pad_top=2 / ink_h=12。
+  且 y 范围 2..13 恰好等于 game.json → fonts 的 pad_top=2 / ink_h=12。
   这是交叉验证，不是巧合。
 
 nibble 顺序 = **lo-first**：每个字节的低 4 位是左边那个像素。
@@ -74,8 +74,9 @@ ROOT = Path(__file__).resolve().parents[2]
 GAME = "POKEMON_RUBY_AXVJ00"
 
 CHARMAP = ROOT / "configs" / GAME / "charmap.txt"
-FONT_CFG = ROOT / "configs" / GAME / "translate" / "font.config.json"
+FONT_CFG = ROOT / "configs" / GAME / "game.json"
 FONTS_DIR = ROOT / "configs" / GAME / "fonts"
+BASE_BDF_DIR = ROOT / "scripts" / "font" / "reference"
 REF_DIR = ROOT / "work" / "_us_cn_ref"
 
 BYTES_PER_GLYPH = 128
@@ -344,7 +345,7 @@ def build_one(label: str, charmap: dict[int, str], *, verify_only: bool) -> dict
     if verify_only:
         return {"label": label, "bad": bad, "glyphs": len(fg_masks)}
 
-    base_path = FONTS_DIR / spec["base_bdf"]
+    base_path = BASE_BDF_DIR / spec["base_bdf"]
     shadow_path = FONTS_DIR / spec["shadow_bdf"]
     nb = write_bdf(
         base_path,

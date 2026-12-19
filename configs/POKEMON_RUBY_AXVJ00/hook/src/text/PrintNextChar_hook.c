@@ -8,7 +8,7 @@
  *
  * 协议（与流水线一致）：
  *   F7 00 hi lo   4B / 12px  → CHS Normal 字库，gidx = lead_adjust(hi)*256+lo
- *   PCS 单字节    1B / 8px   → 0x36..0x3E 走 CHS Sym；其余走原版 GetGlyphTilePointers
+ *   PCS 单字节    1B / 8px   → 走原版 GetGlyphTilePointers（标点用日版原字形）
  *   FA..FF 控制码             → 原版状态机
  *
  * 分发（对齐 pokeruby sPrintGlyphFuncs[]，落址实现在 text_draw.c）：

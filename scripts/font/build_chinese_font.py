@@ -486,83 +486,14 @@ def build_font_bin(
     return buf
 
 
-SYM_BYTES_PER_GLYPH = 64  # 8x8 上 + 8x8 下，4bpp
-
-
-def pack_8x16_4bpp(px: bytearray) -> bytes:
-    """8x16 像素（0..15）→ 64B：上半 8x8 4bpp + 下半 8x8 4bpp，左像素占低半字节。"""
-    out = bytearray(64)
-    for ty in range(16):
-        for tx4 in range(4):
-            left = px[ty * 8 + tx4 * 2]
-            right = px[ty * 8 + tx4 * 2 + 1]
-            out[ty * 4 + tx4] = (left & 0x0F) | ((right & 0x0F) << 4)
-    return bytes(out)
-
-
-def build_sym_bank(
-    bdf_glyphs: dict,
-    font_ascent: int,
-    chars: list[str],
-    *,
-    ink_w: int = 8,
-    ink_h: int = 12,
-    pad_top: int = 2,
-    valign_overrides: dict | None = None,
-) -> bytearray:
-    """句读标点小库：8x16 4bpp，64B/字。
-
-    hook 侧对 ``0x36..0x3E`` 按 **64B/字** 取址、只画 8px 宽。
-    句读默认 ``valign=bottom``（贴墨迹框底）；可用 overrides 改单字。
-    """
-    _scripts = Path(__file__).resolve().parent
-    if str(_scripts) not in sys.path:
-        sys.path.insert(0, str(_scripts))
-    try:
-        from font.glyph_valign import resolve_valign
-    except ModuleNotFoundError:
-        # 2026-11-23: 本脚本已从 scripts/ 移入 scripts/font/，包根随之上移一级；
-        # 此时 ``font`` 包不可见，直接按同目录模块导入。
-        from glyph_valign import resolve_valign
-
-    buf = bytearray(SYM_BYTES_PER_GLYPH * len(chars))
-    for i, ch in enumerate(chars):
-        enc = ord(ch)
-        if enc not in bdf_glyphs:
-            print(f"  [sym] 缺字 {ch!r}，留空槽")
-            continue
-        bitmap_rows, bbx_w, bbx_h, bbx_x, bbx_y = bdf_glyphs[enc]
-        valign = resolve_valign(ch, valign_overrides, default="bottom")
-        ink = bdf_to_ink(
-            bitmap_rows, bbx_w, bbx_h, bbx_x, bbx_y, font_ascent,
-            ink_w=ink_w, ink_h=ink_h, pad_top=pad_top, center_x=True,
-            valign=valign,
-        )
-        # 墨迹缓冲已按 valign 排好；槽内从 pad_top 起铺（勿再整体居中）
-        top = pad_top
-        if top + ink_h > 16:
-            top = max(0, 16 - ink_h)
-        px = bytearray(ink_w * 16)
-        for y in range(ink_h):
-            for x in range(ink_w):
-                if ink[y * ink_w + x]:
-                    px[(y + top) * ink_w + x] = 15
-        buf[i * SYM_BYTES_PER_GLYPH:(i + 1) * SYM_BYTES_PER_GLYPH] = pack_8x16_4bpp(px)
-        print(f"  [sym] {ch!r} valign={valign}")
-    return buf
-
-
 def main() -> None:
     ap = argparse.ArgumentParser(
         description="Build Gen3 Chinese font bins (128B / 16x16 slot, 12px ink)"
     )
-    ap.add_argument("--slot-chars", nargs="*", default=None, metavar="LABEL=c1,c2,...",
-                    help="该 slot 按显式字符列表生成 8x16 小库（64B/字），"
-                         "用于 Sym 句读标点槽")
     ap.add_argument("--bdf", required=True, type=Path,
                     help="默认 BDF（各 slot 未单独指定时用它）")
     ap.add_argument("--bdf-map", nargs="*", default=None, metavar="LABEL=PATH",
-                    help="逐 slot 指定 BDF，如 Normal=fonts/normal.bdf Sym=fonts/sym.bdf")
+                    help="逐 slot 指定 BDF，如 Normal=fonts/normal.bdf Small=fonts/small.bdf")
     ap.add_argument("--ink-map", nargs="*", default=None, metavar="LABEL=WxH",
                     help="逐 slot 指定墨迹尺寸，如 Normal=11x11 Small=9x9")
     ap.add_argument("--pad-map", nargs="*", default=None, metavar="LABEL=N",
@@ -639,12 +570,6 @@ def main() -> None:
     shadow_map = _kv_map(args.shadow_map)
     shadow_bdf_map = _kv_map(args.shadow_bdf_map)
     absolute_bdf_map = _kv_map(args.absolute_bdf_map)
-    slot_chars: dict[str, list[str]] = {}
-    for item in args.slot_chars or []:
-        if "=" not in item:
-            raise SystemExit(f"error: --slot-chars 需要 LABEL=c1,c2 形式，收到 {item!r}")
-        lbl, raw = item.split("=", 1)
-        slot_chars[lbl.strip()] = [c for c in raw.split(",") if c]
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     print(f"Parsing BDF (default): {args.bdf}")
@@ -708,21 +633,6 @@ def main() -> None:
 
     for i, (label, bp, glyphs, ascent, iw, ih, pad, sh) in enumerate(plan):
         print(f"Building {label} font...")
-        if label in slot_chars:
-            buf = build_sym_bank(glyphs, ascent, slot_chars[label])
-            size = (
-                args.slot_sizes[i]
-                if args.slot_sizes and i < len(args.slot_sizes)
-                else len(buf)
-            )
-            fn = f"{args.prefix}{label}(0x{size:X}).bin"
-            out_path = args.output_dir / fn
-            out_path.write_bytes(buf)
-            print(
-                f"  Written {len(buf)} bytes -> {out_path}  "
-                f"(8x16 sym bank, chars={' '.join(slot_chars[label])})"
-            )
-            continue
         buf = build_font_bin(
             glyphs,
             charmap,

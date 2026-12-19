@@ -38,8 +38,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 
-SRC_BDF = ROOT / "configs/POKEMON_RUBY_AXVJ00/fonts/small_us_cn.bdf"
-OUT_BDF = ROOT / "configs/POKEMON_RUBY_AXVJ00/fonts/small_us_cn_uni.bdf"
+SRC_BDF = ROOT / "scripts/font/reference/small_us_cn.bdf"
+OUT_BDF = ROOT / "scripts/font/reference/small_us_cn_uni.bdf"
 
 TBL_URL = (
     "https://raw.githubusercontent.com/Wokann/Pokemon_GBA_Font_Patch/main/"

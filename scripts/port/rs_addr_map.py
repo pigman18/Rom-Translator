@@ -29,17 +29,58 @@ class RsAddrMap:
         self._build()
 
     def _build(self) -> None:
-        idx: dict[bytes, list[int]] = {}
-        s = self.s
+        """Build unique 16-byte anchor list (Ruby offset -> local delta).
+
+        旧实现把 Sapphire ROM 每个字节位置都放进 Python dict
+        （16M 条目 + 每项一个 list，内存峰值数 GB，曾实测 MemoryError）；
+        改为 numpy 64-bit 滑窗哈希 + 排序查找，内存约数百 MB，
+        命中的窗口再逐字节复核，等价于「16 字节序列在 s 中唯一出现」。
+        """
+        import numpy as np
+
+        r = np.frombuffer(self.r, dtype=np.uint8)
+        s = np.frombuffer(self.s, dtype=np.uint8)
         n = len(s) - 16
-        for i in range(n):
-            idx.setdefault(s[i : i + 16], []).append(i)
-        anchors: list[tuple[int, int]] = []
-        r = self.r
-        for i in range(0, len(r) - 16, 4):
-            hits = idx.get(r[i : i + 16])
-            if hits and len(hits) == 1:
-                anchors.append((i, hits[0] - i))
+        if n <= 0:
+            self.anchors = []
+            self.keys = []
+            return
+        base = 0x100000001B3
+        mask = (1 << 64) - 1
+
+        def _window_hash(arr: np.ndarray, starts: np.ndarray, count: int) -> np.ndarray:
+            h = np.zeros(count, dtype=np.uint64)
+            p = 1
+            for k in range(16):
+                h += arr[starts + k].astype(np.uint64) * np.uint64(p)
+                p = (p * base) & mask
+            return h
+
+        s_starts = np.arange(n, dtype=np.int64)
+        hs = _window_hash(s, s_starts, n)
+        order = np.argsort(hs, kind="stable")
+        hs_sorted = hs[order]
+
+        r_starts = np.arange(0, len(r) - 16, 4, dtype=np.int64)
+        hr = _window_hash(r, r_starts, len(r_starts))
+        lo = np.searchsorted(hs_sorted, hr, side="left")
+        hi = np.searchsorted(hs_sorted, hr, side="right")
+        cand = np.nonzero(hi - lo == 1)[0]
+        if len(cand) == 0:
+            self.anchors = []
+            self.keys = []
+            return
+        s_pos = order[lo[cand]]
+        r_pos = r_starts[cand]
+        # 逐字节复核：排除哈希碰撞；hi-lo==1 已保证 s 中唯一。
+        ok = np.ones(len(cand), dtype=bool)
+        for k in range(16):
+            ok &= s[s_pos + k] == r[r_pos + k]
+        r_pos = r_pos[ok]
+        delta = s_pos[ok] - r_pos
+        anchors: list[tuple[int, int]] = list(
+            zip(r_pos.tolist(), delta.tolist())
+        )
         self.anchors = anchors
         self.keys = [a[0] for a in anchors]
 

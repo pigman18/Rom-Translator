@@ -563,7 +563,7 @@ def run_romscan(
 
     print(
         "\n处置：把误扫 anim/指针表的 entry id 写入 "
-        "configs/<game>/translate/config.json → rejects，再打包。"
+        "configs/<game>/game.json → translate.rejects，再打包。"
     )
     return 0
 

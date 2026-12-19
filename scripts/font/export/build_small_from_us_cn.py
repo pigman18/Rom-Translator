@@ -53,7 +53,7 @@ from map_us_cn_to_unicode import load_tbl           # noqa: E402
 
 US_CN_ROM = ROOT / "work/_us_cn.gba"
 CHARMAP = ROOT / "configs/POKEMON_RUBY_AXVJ00/charmap.txt"
-OUT_BDF = ROOT / "configs/POKEMON_RUBY_AXVJ00/fonts/small_us_cn_slot.bdf"
+OUT_BDF = ROOT / "scripts/font/reference/small_us_cn_slot.bdf"
 
 # ★ 正确基址（2026-11-25 用官方 bin 定死）：
 #   下载 Wokann 补丁的 graphic/fonts/PokeRSFontChsSmall(0xE0000).bin

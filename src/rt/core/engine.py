@@ -17,6 +17,8 @@ from ..config_loader import (
     get_game_patch_dir,
     get_charmap_path,
     game_config_dir,
+    resolve_font_file,
+    font_search_dirs,
     load_modules,
     module_translate_rules,
     module_wrap_kwargs,
@@ -1782,34 +1784,34 @@ class TranslationEngine:
         """解析 CJK BDF：CLI ``--bdf`` > ``configs/{game}/fonts/normal.bdf``。
 
         2026-11-02：**不再回退仓根 ``fonts/``**（该目录已废弃并删除）。
-        逐 slot 的 BDF 由 ``font.config.json`` 的 ``font_slots[].bdf`` 指定，
+        逐 slot 的 BDF 由 ``game.json → fonts.font_slots[].bdf`` 指定，
         见 ``_resolve_slot_bdf``；本函数只提供「默认 BDF」。
         """
         if explicit is not None:
             p = Path(explicit)
             if p.is_file():
                 return p
-        game_fonts = game_config_dir(self.config.game) / "fonts"
-        for name in ("normal.bdf", "middle.bdf", "small.bdf"):
-            p = game_fonts / name
-            if p.is_file():
-                return p
-        if game_fonts.is_dir():
-            found = sorted(game_fonts.glob("*.bdf"))
+        for fonts_dir in font_search_dirs(self.config.game):
+            for name in ("normal.bdf", "middle.bdf", "small.bdf"):
+                p = fonts_dir / name
+                if p.is_file():
+                    return p
+            found = sorted(fonts_dir.glob("*.bdf"))
             if found:
                 return found[0]
         return None
 
     def _resolve_slot_bdf(self, slot: dict, default: Path | None) -> Path | None:
-        """解析某个 slot 的 BDF：``font_slots[].bdf``（相对 configs/{game}/fonts）。"""
+        """解析某个 slot 的 BDF：``configs/<game>/fonts``。"""
         name = slot.get("bdf")
         if name:
-            p = Path(name)
-            if not p.is_absolute():
-                p = game_config_dir(self.config.game) / "fonts" / p
-            if p.is_file():
+            p = resolve_font_file(self.config.game, str(name))
+            if p is not None:
                 return p
-            self._log("warning", f"slot {slot.get('label')} 的 BDF 不存在: {p}")
+            shown = Path(name)
+            if not shown.is_absolute():
+                shown = game_config_dir(self.config.game) / "fonts" / shown
+            self._log("warning", f"slot {slot.get('label')} 的 BDF 不存在: {shown}")
         return default
 
     def _build_font_from_bdf(self, work_dir: Path | None = None):
@@ -1845,7 +1847,7 @@ class TranslationEngine:
             sizes = [s.get("slot_size", s.get("glyph_count", 7168) * s.get("bytes_per_glyph", 128)) for s in slots]
             bpg = int(slots[0].get("bytes_per_glyph", 128)) if slots else 128
 
-            # 逐 slot 的 BDF / ink 尺寸（2026-11-02）：font.config.json 的
+            # 逐 slot 的 BDF / ink 尺寸（2026-11-02）：game.json → fonts 的
             # font_slots[].bdf 与 [].ink 决定每个槽用哪份字库、墨迹多大。
             bdf_map_args: list[str] = []
             ink_map_args: list[str] = []
@@ -1853,7 +1855,6 @@ class TranslationEngine:
             shadow_map_args: list[str] = []
             shadow_bdf_map_args: list[str] = []
             absolute_bdf_map_args: list[str] = []
-            slot_chars_args: list[str] = []
             for s in slots:
                 lbl = s.get("label", "Unknown")
                 pb = self._resolve_slot_bdf(s, bdf_path)
@@ -1863,12 +1864,9 @@ class TranslationEngine:
                 # 给了它 → build_chinese_font 按逐像素照搬官方 nibble 14，
                 # 不再程序化「主墨右下 1px」（实测与官方 0/6763 槽一致，必须照搬）。
                 if s.get("shadow_bdf"):
-                    sb = Path(str(s["shadow_bdf"]))
-                    if not sb.is_absolute():
-                        try:
-                            sb = Path(get_fonts_dir(self.config.game)) / sb
-                        except Exception:
-                            sb = bdf_path.parent / sb
+                    sb = resolve_font_file(self.config.game, str(s["shadow_bdf"]))
+                    if sb is None:
+                        sb = bdf_path.parent / Path(str(s["shadow_bdf"]))
                     if sb.is_file():
                         shadow_bdf_map_args.append(f"{lbl}={sb}")
                         # base BDF 是「槽内绝对坐标」，要一并告诉 build_chinese_font
@@ -1889,12 +1887,6 @@ class TranslationEngine:
                 # 阴影 1px = 9px > 步进 8px），实测队伍名字糊成一片。
                 if "shadow" in s:
                     shadow_map_args.append(f"{lbl}={1 if s['shadow'] else 0}")
-                # 显式字符槽（Sym 句读标点）：按 64B/字 8x16 单独生成，
-                # 不能沿用「整张 charmap 从第 0 字起」的 16x16 缓冲。
-                if s.get("slot_chars"):
-                    slot_chars_args.append(
-                        f"{lbl}=" + ",".join(str(c) for c in s["slot_chars"])
-                    )
 
             # 2026-11-23: scripts 重组后字库脚本在 scripts/font/ 下（旧路径已不存在）
             _scripts_dir = Path(__file__).resolve().parents[3] / "scripts" / "font"
@@ -1917,8 +1909,6 @@ class TranslationEngine:
             ]
             if bdf_map_args:
                 args += ["--bdf-map", *bdf_map_args]
-            if slot_chars_args:
-                args += ["--slot-chars", *slot_chars_args]
             if ink_map_args:
                 args += ["--ink-map", *ink_map_args]
             if pad_map_args:
@@ -1962,11 +1952,13 @@ class TranslationEngine:
                     # 标点回退源：优先 configs/{game}/fonts/normal.bdf。
                     # 2026-11-02 起不再引用仓根 fonts/firefly-bdf-bitmap（已废弃删除）。
                     _bdf_punct = None
-                    _game_fonts = game_config_dir(self.config.game) / "fonts"
-                    for _cand in ("normal.bdf", "middle.bdf", "small.bdf"):
-                        _p = _game_fonts / _cand
-                        if _p.is_file():
-                            _bdf_punct = _p
+                    for _fonts_dir in font_search_dirs(self.config.game):
+                        for _cand in ("normal.bdf", "middle.bdf", "small.bdf"):
+                            _p = _fonts_dir / _cand
+                            if _p.is_file():
+                                _bdf_punct = _p
+                                break
+                        if _bdf_punct is not None:
                             break
                     _any_no_shadow = False
                     for _bin in sorted(fonts_dir.glob("*.bin")):
@@ -2147,14 +2139,15 @@ class TranslationEngine:
         """
         root = Path(__file__).resolve().parents[3]
         primary_bdf = self._resolve_bdf_font_path(self.config.bdf_font_path)
-        game_fonts = game_config_dir(self.config.game) / "fonts"
         supplement = None
-        if game_fonts.is_dir():
+        for fonts_dir in font_search_dirs(self.config.game):
             for name in ("normal.bdf", "middle.bdf", "small.bdf"):
-                p = game_fonts / name
+                p = fonts_dir / name
                 if p.is_file() and (primary_bdf is None or p.resolve() != primary_bdf.resolve()):
                     supplement = p
                     break
+            if supplement is not None:
+                break
         if supplement is None or not supplement.is_file():
             return
         if primary_bdf and primary_bdf.resolve() == supplement.resolve():

@@ -4,7 +4,7 @@
 用法::
 
     python scripts/tiles/translate_prerendered.py \
-        --config configs/POKEMON_RUBY_AXVJ00/translate/prerendered.json
+        --config configs/POKEMON_RUBY_AXVJ00/tiles/prerendered.json
 
     # 只处理一条
     python scripts/tiles/translate_prerendered.py --only strip_3b9434_136_54_128x16_d259
@@ -296,7 +296,7 @@ def build_contact_sheet(results: list[dict], out_dir: Path) -> Path:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=str(ROOT / "configs/POKEMON_RUBY_AXVJ00/translate/prerendered.json"))
+    ap.add_argument("--config", default=str(ROOT / "configs/POKEMON_RUBY_AXVJ00/tiles/prerendered.json"))
     ap.add_argument("--only", action="append", default=None)
     ap.add_argument("--out-dir", default=None)
     args = ap.parse_args()

@@ -30,6 +30,8 @@ md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_THUMB)
 
 
 def load_syms() -> list[tuple[int, int, str, str]]:
+    if not SYM.is_file():
+        sys.exit("pokeruby_jp.sym 已移除；需要符号表时先运行 python scripts/verify/gen_pokeruby_jp.py 重新生成")
     out = []
     for line in SYM.read_text(encoding="utf-8", errors="replace").splitlines():
         parts = line.split()

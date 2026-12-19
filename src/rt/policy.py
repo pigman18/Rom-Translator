@@ -10,9 +10,9 @@ AUTHORITATIVE PROCESS (do not violate; see docs/FUNNEL.md and
 Config mapping:
 - extract/config.json → S0 geography belts (SCRIPT_BANK_MIN, GFX deny ranges, …);
   ``enrich.<name>.addr_bands`` = optional Build/extract bypass scan belts
-- translate/config.json skip → S3/S4 skip_zh_inject (keep JP text)
+- game.json → translate.skip → S3/S4 skip_zh_inject (keep JP text)
 - inject/config.json → S5 site deny (title gfx ptrs, brand literals)
-- translate/config.json modules → GUI addr-band scope (not this funnel file)
+- game.json → translate modules → GUI addr-band scope (not this funnel file)
 
 Domains (story / ui / pokemon / move / place / item / ime / …) MUST use
 separate policies. Prefer dynamic class rules over per-address or
@@ -43,7 +43,7 @@ _DEFAULT_TITLE_GFX_PTR_DENY: frozenset[int] = frozenset()
 _DEFAULT_BRAND_COMPACT_SKIP: frozenset[str] = frozenset()
 _DEFAULT_SKIP_ZH_ORIGINALS = frozenset()
 _DEFAULT_SKIP_ZH_PREFIXES: tuple[str, ...] = ()
-# Per-game skip lives in translate/config.json (see translate/README.md).
+# Per-game skip lives in game.json → translate (see docs/通用/17-游戏配置结构说明-20261219.md).
 # Empty defaults: do not re-hardcode toxic strings here.
 
 
@@ -118,7 +118,7 @@ def rejects_ids(game_id: str = "") -> frozenset[str]:
 
 
 def runtime_placeholders(game_id: str = "") -> tuple[str, ...]:
-    """translate/config.json ``placeholders``：运行时会被游戏覆写的占位串。
+    """game.json → translate.placeholders：运行时会被游戏覆写的占位串。
 
     例：图鉴分类 ``？？？？？ポケモン`` 的 ``？？？？？`` 在 ROM 中为 ``AC``×N，
     注入时须原样保留这些字节，只编码后缀译文（见 translate_plan）。

@@ -1,5 +1,0 @@
-{
-  "expands_rom": true,
-  "expansion_start": "0x00CB0000",
-  "font_boundary": "0x00E70000"
-}
