@@ -4065,3 +4065,89 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
 - 边界/未验证：只修了 Ruby 产物，Sapphire 未重编（其补丁已是 `0x08EC8xxx`，静态核对）；
   14 项技能中仅验证了 all 存档队伍实际拥有的 `挖洞/闪光` 两项，其余 12 项未逐项触发；
   未实机验证。
+
+---
+
+## 七十三、旧表指针同类全面排查与两处遗漏修复（2026-12-20，未提交）
+
+- 排查方式：四路并行只读审计（Ruby 运行时、Sapphire 运行时、全仓库脚本配置、两份产物 ROM 二进制指针）+ 本地静态复扫。
+- 确认并修复的问题：
+  1. **图鉴搜索属性筛选表 `sDexSearchTypeOptions` 17 个名称指针仍指向旧属性名表**（两游戏）：
+     - 产物 `0x08388450` 起（Ruby）/ `0x08388434` 起（Sapphire）每 8B 一项 `{prefix,text}`，17 个属性名指针为旧
+       `0x081CBB0C + idx*5`（Ruby）/ `0x081CBA9C + idx*5`（Sapphire），会显示日文属性名；首项「なし」已被管线更新。
+     - 新增 `configs/POKEMON_RUBY_AXVJ00/hook/patches/dex_search_types.asm`（17 个 `.word` 改为
+       `0x08EC8000 + type_idx*17`，跳过 `???` idx9），`hook/main.asm` include；Sapphire 由 `rs_hook_port.py`
+       自动端口映射 `.org` 到 `0x08388438..0x083884B8`，值保持 `0x08EC8xxx`。
+     - 验收：两产物指针逐项核对为 `0x8EC8000/8011/.../8121`；bot 临时探针（已删）Ruby
+       `_probe_dex_search/20261220T054044_229694`、Sapphire `.../20261220T054120_978640` 帧 009–022 属性列表
+       显示中文 `无/一般/格斗/飞行/毒/地面/岩石/虫/幽灵/钢/火/水/草/电/超能力/冰/龙`。
+  2. **秘密基地装饰说明指针在克隆表中未更新**（两游戏，121 条/游戏）：
+     - 根因：`plan_struct_stride_reflow` 按原版字节克隆 `秘密基地装饰名` 表并重排字段（old+20 description →
+       new+36）；旧表字段作为文本行 pointer_sources 被 rows_writer 改为中文新地址，但克隆表里仍是旧日文
+       `0x083C1DAC`/`0x083C1D90` 等；装饰店/PC 说明走 `gDecorations[i].description` 会显示日文。
+     - 修复：`src/rt/struct_reflow.py` 表计划新增 `ptr_fields`（所有 4B 字段）；`src/rt/write_plan.py` 收尾
+       `_relink_reflow_ptr_fields()` 将克隆表字段槽登记到对应文本行 pointer_sources，由 rows_writer 一并改到新译文地址。
+     - 验收：两游戏 `rows_writer ptr_writes` 各 +121（Ruby 8519→8640，Sapphire 8916→9037）；产物
+       `0xED3A9C..0xED511C`（步长48、偏移+36）121 个 description 指针与旧表同步后的中文地址逐条一致，
+       旧日文区间 `0x083C0000..0x083C3000` 残留 0。未做画面验收：现有 `decor_fortree` 场景未进入装饰店菜单，
+       run `20261220T053817_129495` 实际停在队伍动作菜单，装饰说明画面未覆盖。
+- 未发现其它同类失效指针（实测）：
+  - 两产物旧 32MB 地址扫描 0 命中（`0x09EB0AF4`、`0x09FF1000/1800/1900/2000/4000/4400/4600` 等）；
+  - 修复后残留指向旧 `rows[].address` 的 4B 值：table_area 0；扩展区 Ruby 507 / Sapphire 517，全部位于
+    rows_writer 写入行的首个 `FF` 之后（`_expand_ptr_array_ff_chain` 原样带入的伴随数据/尾部填充），
+    不在活动字符串内；原版区 Ruby 2 / Sapphire 2 为数据巧合；
+  - 旧迁表区间残留：宝可梦名旧表 71 处（配置显式 `patch_ptr=false`，反查/回退用）；道具名 15、招式说明 9、
+    图鉴分类名 7、装饰表 5/4、训练家个人名 3/4、训练家名 1 均为结构字段/数据区或已同步的旧字段地址，非文本指针；
+  - write.plan 全部 rows/redirects 登记站点均被改写（unchanged=0），表区 blob 与 plan 一致，两游戏产物
+    重建 exit 0、`errors=0`：Ruby `7de667d9a6c4b7292b44c04ebaffe0d575b0d67602ca9cc9022284acb2a8b6c7`、
+    Sapphire `2015ef330dec5496926a8dfdee2c044de3d53fef93930afa20fbb9f5cc0b6170`；
+    bot `dex` 默认场景回归 Ruby `20261220T054542_521550`(181)、Sapphire `20261220T054610_391484`(181) exit 0。
+- 当前正确但写死的潜在风险（未改，供后续迁移注意）：
+  - `宝可梦名` 新表 `0x089CA354` 在 Ruby 10 处 / Sapphire 9 处代码/补丁写死（C hook、battle entry.s、
+    box_panel/initialpoke/summary_name asm），与 `game.json` 表基址重复；
+  - `预设名` pin `0x08EC0000` 在 `TrainerName.c` 与 texts.json 重复写死；`party_fieldmove_names.asm` 14×2 项写死；
+  - 旧实验脚本/默认值仍含 32MB 旧区：`scripts/tables/emit_table_data.py` 0x01EB0000、
+    `emit_ability_test.py` 0x09EB0000、`emit_item_test.py` 0x09EC0000、`a2_pokedex_exec.py` 0x09F10000、
+    `scripts/font/gen_font_origin.py` 0x09F00700、`dynamic_font_patch.py`/`rom_config.py` free_space 0x09FD0000、
+    `patch_table.py` 默认表区 0x00E70000/0x00EC0000、`rom_writer.py`/`layout.py` 默认扩展/字库旧区；
+    当前 `rt full` 走 game.json layout，不触发这些回退；若手跑旧脚本会生成旧布局产物；
+  - `src/rt/font_patch.py` 休眠 phrase_data `.org 0x08810000/0x08820000` 与
+    `hook/patches/trainer_card_back_title.asm` 占用 0x08810000 冲突，当前无 phrase_data 生成，恢复前必须避让。
+
+---
+
+## 七十四、图鉴搜索界面 BG 静态标签与搜索文本汉化（2026-12-20，未提交）
+
+- 现象：图鉴搜索界面（`SELECT` 进入）红/绿胶囊与菜单标签仍为日文假名；名字选项为
+  `做不做 / 阿伊乌埃奥 / 卡基库凯科 …`（`してい しない` 等误译）；顺序/模式等动态文本
+  与美版不一致。
+- 分层判定：`render_layers.py` 帧 `search_type_sel` 显示 `DISPCNT=0x1C40` 仅开 BG2 动态文字 +
+  BG3 静态菜单，OAM 0 个 ⇒ 标签属 **BG tile（BG3 tileset+map）**，不是 sprite。
+- 根因与修复：
+  1. BG3 tileset：JP `0x0808E664` 字面量 → `0x08387B14`（lz77_swap，解压 `0x1000`，
+     128 tiles）；CN 参考 ROM `宝可梦红宝石美版汉化.gba` file `0x6B4840` 的 lz77_swap 流
+     解压后 tile 编号布局一致（tilemap 忽略高亮 palette 位逐字节一致；BG palette bank0..5 相同）。
+     新脚本 `scripts/tiles/dex_search_bg_from_cn.py` 生成 `hook/assets/dex_search_tiles.lz77`
+     （1573B，改 93/128 tiles）；原槽 1417B 放不下 → 写 `0x08EC7000..0x08EC8000` 空闲间隙，
+     `hook/patches/dex_search_bg.asm` 改 `0x0808E664` 字面量；Sapphire 代码同偏移
+     `0x0808E664`（原指 `0x08387AF8` 同流）经 port 共用补丁并实拍验证。
+  2. 搜索动态文本：按 `tools/pokeruby/src/strings.c` 的 `DexText_*` 美版原文修正两游戏
+     `texts_translated.json`：`DON'T SPECIFY.`→`不指定`；`ABC..YZ`→`A到C`…`Y到Z`
+     （纯 ASCII 会被缓存过滤）；颜色→`红色…粉色`；`NUMERICAL/A TO Z/HEAVIEST/LIGHTEST/
+     TALLEST/SMALLEST MODE`→`编号模式/字母模式/最重模式/最轻模式/最高模式/最矮模式`；
+     `HOENN/NATIONAL DEX`→`丰缘图鉴/全国图鉴`；8 条帮助提示与 6 条顺序说明按美版重译。
+     Sapphire 抽取缺失的 `あいうえお` 条目补入 `texts.json`（`0x083E97FE`，pointer
+     `0x08388380`）与缓存。
+  3. 新增正式场景 `bot/scenes/POKEMON_RUBY_AXVJ00/dex_search.lua`（默认存档 `all_nav_te.sav`，
+     已登记 scene_saves），覆盖搜索主界面、顶栏 3 项提示、名字/颜色/属性/顺序/模式列表及底部项、
+     执行搜索与结果页。
+- 验收：
+  - 重建两游戏 exit 0、`errors=0`：Ruby `44f7730850b7321554741eee949e26328c7f33941445e686ca452b555ca9b4b4`
+    （当前工作树含其它并行改动）、Sapphire `ce34271df3e23874a10abfc0544bd990b2aef4f56003c2c499c281323de3eb19`；
+  - Ruby `dex_search/20261220T072311_253190` 65 对帧、两侧 `[PROVE] OK`，关键帧（004/005/006/007/
+    008/009/018/021/031/034/051/053/060/063/064）逐张查看：BG 标签中文、名字/颜色/属性/顺序/模式
+    选项与美版译文、搜索结束/结果页正常；
+  - Sapphire 临时探针 `_probe_dex_search/20261220T072049_891188` 验证搜索主界面/名字列表中文正常；
+  - 说明图 `images/POKEMON_RUBY_AXVJ00/dex_search_20261220.png`；场景文档
+    `docs/POKEMON_RUBY_AXVJ00/115-图鉴搜索场景与BG汉化-20261220.md`。
+- 边界：未逐帧人工看全部 65 帧；未在 Sapphire 新增正式场景/跑完整选项扫查；未实机验证。

@@ -1880,6 +1880,52 @@ def build_write_plan(
     if pool_moved:
         table_notes.append(("池搬迁", f"{pool_moved} 个文本池整块重编码（等距布局）"))
 
+    # 结构体重排表里复制出来的 4B 字段可能是文本指针（如装饰 description）：
+    # 表块是按原版字节克隆的，字段里仍是旧日文串地址；rows_writer 会改写
+    # 旧表字段的 pointer_sources，但不会碰克隆表。这里把克隆表里的字段槽
+    # 补登记到对应文本行的 pointer_sources，让 rows_writer 一起改到新译文地址。
+    def _relink_reflow_ptr_fields() -> int:
+        row_by_addr: dict[int, dict] = {}
+        for _r in rows:
+            try:
+                row_by_addr[int(str(_r.get("address")), 16)] = _r
+            except (TypeError, ValueError):
+                continue
+        _patched = 0
+        for _t in tables:
+            if _t.get("mode") != "struct_stride_reflow":
+                continue
+            _pf = _t.get("ptr_fields") or []
+            if not _pf:
+                continue
+            try:
+                _ob = int(str(_t["old_base"]), 16)
+                _nb = int(str(_t["new_base"]), 16)
+                _os = int(_t["old_stride"])
+                _ns = int(_t["new_stride"])
+                _cnt = int(_t["count"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            for _i in range(_cnt):
+                for _oo, _no in _pf:
+                    _pos = _ob + _i * _os + int(_oo)
+                    if _pos + 4 > len(rom):
+                        continue
+                    _val = struct.unpack_from("<I", rom, _pos)[0]
+                    _row = row_by_addr.get(_val)
+                    if _row is None:
+                        continue
+                    _site = f"0x{_nb + _i * _ns + int(_no):X}"
+                    _ps = _row.setdefault("pointer_sources", [])
+                    if _site not in _ps:
+                        _ps.append(_site)
+                        _patched += 1
+        return _patched
+
+    _n_relink = _relink_reflow_ptr_fields()
+    if _n_relink:
+        table_notes.append(("字段指针回链", f"{_n_relink} 个结构体字段槽并入文本行 pointer_sources"))
+
     plan = {
         "game_id": game_id,
         "tables": tables,

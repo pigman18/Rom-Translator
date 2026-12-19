@@ -177,6 +177,9 @@ def plan_struct_stride_reflow(
         "insns": insns,
         "literals": lits,
         "field_map": {o: n for o, n, _w in fields},
+        # 4 字节字段里可能是指向文本的指针（如装饰 description）；
+        # write_plan 收尾会把这些新槽登记为对应文本行的 pointer_sources。
+        "ptr_fields": [[o, n] for o, n, w in fields if w == 4],
         "note": (
             f"扩 stride + 字段重排 {old_stride}→{new_stride}"
             f"（名字 {name_off}..{name_off + name_cap} = {name_cap}B）；"

@@ -1521,7 +1521,7 @@
   {
     "status": 200,
     "original": "\\01は パソコンの\nスイッチを いれた！",
-    "translated": "\\01按下了电脑的\\n开关!"
+    "translated": "\\01开启了电脑。"
   },
   {
     "status": 200,
@@ -1676,22 +1676,22 @@
   {
     "status": 200,
     "original": "\\02 を\n\\03コ あずけました",
-    "translated": "已将\\02\\n寄放了\\03只"
+    "translated": "存放了\\03个\n\\02。"
   },
   {
     "status": 200,
     "original": "\\02 を\n\\03コ すてても\nよろしいですか？",
-    "translated": "确定要将\\02\\n丢弃\\03只吗?"
+    "translated": "确定丢掉\\03个\n\\02吗？"
   },
   {
     "status": 200,
     "original": "\\02 を\n\\03コ すてました",
-    "translated": "已将\\02\\n丢弃了\\03只"
+    "translated": "丢掉了\\03个\n\\02。"
   },
   {
     "status": 200,
     "original": "\\02 を\n\\03コ ひきだしました",
-    "translated": "取出了\\n个\\02"
+    "translated": "取走了\\03个\n\\02。"
   },
   {
     "status": 200,
@@ -5686,6 +5686,11 @@
   },
   {
     "status": 200,
+    "original": "あいうえお",
+    "translated": "A到C"
+  },
+  {
+    "status": 200,
     "original": "あいかわらず おつよいのね\nおねえさん かんしん しちゃったわ",
     "translated": "你还是做得非常棒。\\n我必须说，我很佩服！"
   },
@@ -5996,7 +6001,7 @@
   {
     "status": 200,
     "original": "あお",
-    "translated": "蓝"
+    "translated": "蓝色"
   },
   {
     "status": 200,
@@ -6096,7 +6101,7 @@
   {
     "status": 200,
     "original": "あか",
-    "translated": "红"
+    "translated": "红色"
   },
   {
     "status": 200,
@@ -8514,17 +8519,17 @@
   {
     "status": 200,
     "original": "いくつ あずけますか？",
-    "translated": "要寄存多少个?"
+    "translated": "你想存放\n多少个？"
   },
   {
     "status": 200,
     "original": "いくつ すてますか？",
-    "translated": "要丢弃多少个?"
+    "translated": "要丢掉多少个呢？"
   },
   {
     "status": 200,
     "original": "いくつ ひきだしますか？",
-    "translated": "要取出几只?"
+    "translated": "你想取走\n多少个呢？"
   },
   {
     "status": 200,
@@ -9382,7 +9387,7 @@
   {
     "status": 200,
     "original": "いらなくなった グッズを すてます！",
-    "translated": "不需要的道具就丢掉!"
+    "translated": "丢弃不需要的装饰物品。"
   },
   {
     "status": 200,
@@ -11115,12 +11120,12 @@
   {
     "status": 200,
     "original": "えらんだ グッズを へやに おきます！",
-    "translated": "把选好的物品摆放到房间里!"
+    "translated": "布置选中的装饰物品。"
   },
   {
     "status": 200,
     "original": "えらんだ グッズを パソコンに もどします！",
-    "translated": "把选中的道具放回电脑里!"
+    "translated": "将选定的装饰物品存入电脑。"
   },
   {
     "status": 200,
@@ -13159,7 +13164,7 @@
   {
     "status": 200,
     "original": "おもい じゅん",
-    "translated": "重量顺序"
+    "translated": "最重模式"
   },
   {
     "status": 200,
@@ -14069,7 +14074,7 @@
   {
     "status": 200,
     "original": "かきくけこ",
-    "translated": "卡基库凯科"
+    "translated": "D到F"
   },
   {
     "status": 200,
@@ -14989,7 +14994,7 @@
   {
     "status": 200,
     "original": "からだの いろを してい します\n ／みつけたポケモンのみ",
-    "translated": "身体呈现出颜色\\n /仅限已发现的宝可梦"
+    "translated": "按身体颜色排列。\\n/仅限已发现的宝可梦。"
   },
   {
     "status": 200,
@@ -15134,7 +15139,7 @@
   {
     "status": 200,
     "original": "かるい じゅん",
-    "translated": "从轻到重"
+    "translated": "最轻模式"
   },
   {
     "status": 200,
@@ -15772,7 +15777,7 @@
   {
     "status": 200,
     "original": "きいろ",
-    "translated": "黄"
+    "translated": "黄色"
   },
   {
     "status": 200,
@@ -17548,7 +17553,7 @@
   {
     "status": 200,
     "original": "くろ",
-    "translated": "黑"
+    "translated": "黑色"
   },
   {
     "status": 200,
@@ -17925,7 +17930,7 @@
   {
     "status": 200,
     "original": "けんさく／きりかえを じっこうします",
-    "translated": "执行搜索/切换"
+    "translated": "执行搜索/切换。"
   },
   {
     "status": 200,
@@ -20503,7 +20508,7 @@
   {
     "status": 200,
     "original": "ごじゅうおん じゅん",
-    "translated": "五十音顺序"
+    "translated": "字母模式"
   },
   {
     "status": 200,
@@ -20839,7 +20844,7 @@
   {
     "status": 200,
     "original": "さしすせそ",
-    "translated": "萨希斯塞索"
+    "translated": "G到I"
   },
   {
     "status": 200,
@@ -21684,7 +21689,7 @@
   {
     "status": 200,
     "original": "してい しない",
-    "translated": "做不做"
+    "translated": "不指定"
   },
   {
     "status": 200,
@@ -22099,7 +22104,7 @@
   {
     "status": 200,
     "original": "しろ",
-    "translated": "白"
+    "translated": "白色"
   },
   {
     "status": 200,
@@ -22946,7 +22951,7 @@
   {
     "status": 200,
     "original": "じょうけんを していして\nポケモンの けんさくを します",
-    "translated": "指定条件\\n来搜索宝可梦"
+    "translated": "根据所选条件\\n搜索宝可梦。"
   },
   {
     "status": 200,
@@ -23885,12 +23890,12 @@
   {
     "status": 200,
     "original": "ずかんに もどります",
-    "translated": "返回图鉴"
+    "translated": "返回图鉴。"
   },
   {
     "status": 200,
     "original": "ずかんの ならびを してい します",
-    "translated": "正在整理图鉴的排列。"
+    "translated": "选择图鉴列表的排序方式。"
   },
   {
     "status": 200,
@@ -23900,12 +23905,12 @@
   {
     "status": 200,
     "original": "ずかんモードを してい します",
-    "translated": "指定图鉴模式"
+    "translated": "选择图鉴模式。"
   },
   {
     "status": 200,
     "original": "ずかんリストの ならびを きりかえます",
-    "translated": "切换图鉴列表的排列顺序"
+    "translated": "切换图鉴列表的排序方式。"
   },
   {
     "status": 200,
@@ -24207,7 +24212,7 @@
   {
     "status": 200,
     "original": "せつぞくを きる",
-    "translated": "断开连接"
+    "translated": "关闭"
   },
   {
     "status": 200,
@@ -24420,7 +24425,7 @@
   {
     "status": 200,
     "original": "ぜんこく ばん ポケモンずかん",
-    "translated": "全国版宝可梦图鉴"
+    "translated": "全国版的宝可梦图鉴"
   },
   {
     "status": 200,
@@ -25920,7 +25925,7 @@
   {
     "status": 200,
     "original": "たかい じゅん",
-    "translated": "从高到低"
+    "translated": "最高模式"
   },
   {
     "status": 200,
@@ -26290,7 +26295,7 @@
   {
     "status": 200,
     "original": "たちつてと",
-    "translated": "塔奇茨特托"
+    "translated": "J到L"
   },
   {
     "status": 200,
@@ -27217,7 +27222,7 @@
   {
     "status": 200,
     "original": "ちゃいろ",
-    "translated": "茶色"
+    "translated": "棕色"
   },
   {
     "status": 200,
@@ -27617,22 +27622,22 @@
   {
     "status": 200,
     "original": "つかまえたポケモンを\nおもい じゅんばんで ひょうじ します",
-    "translated": "将捕获的宝可梦\\n按重量顺序显示。"
+    "translated": "已捕获的宝可梦\\n按从重到轻排列。"
   },
   {
     "status": 200,
     "original": "つかまえたポケモンを\nかるい じゅんばんで ひょうじ します",
-    "translated": "将捕捉到的宝可梦按\\n从轻到重的顺序显示"
+    "translated": "已捕获的宝可梦\\n按从轻到重排列。"
   },
   {
     "status": 200,
     "original": "つかまえたポケモンを\nしんちょうのたかい じゅんばんで ひょうじ します",
-    "translated": "将捉到的宝可梦\\n按身高从高到低的顺序显示"
+    "translated": "已捕获的宝可梦\\n按从高到矮排列。"
   },
   {
     "status": 200,
     "original": "つかまえたポケモンを\nしんちょうのひくい じゅんばんで ひょうじ します",
-    "translated": "将捉到的宝可梦按\\n身高从低到高的顺序显示"
+    "translated": "已捕获的宝可梦\\n按从矮到高排列。"
   },
   {
     "status": 200,
@@ -30162,7 +30167,7 @@
   {
     "status": 200,
     "original": "どうぐ あずかり",
-    "translated": "道具寄存"
+    "translated": "道具存储"
   },
   {
     "status": 200,
@@ -30187,7 +30192,7 @@
   {
     "status": 200,
     "original": "どうぐを あずける",
-    "translated": "寄存道具"
+    "translated": "存储道具"
   },
   {
     "status": 200,
@@ -30207,7 +30212,7 @@
   {
     "status": 200,
     "original": "どうぐを ひきだす",
-    "translated": "取回道具"
+    "translated": "取走道具"
   },
   {
     "status": 200,
@@ -31321,7 +31326,7 @@
   {
     "status": 200,
     "original": "なにぬねの",
-    "translated": "纳尼努内诺"
+    "translated": "M到O"
   },
   {
     "status": 200,
@@ -31401,7 +31406,7 @@
   {
     "status": 200,
     "original": "なまえの さいしょの もじを してい します\n ／みつけたポケモンのみ",
-    "translated": "按名称首字排序\\n/仅限已发现的宝可梦"
+    "translated": "按名字首字母排列。\\n/仅限已发现的宝可梦。"
   },
   {
     "status": 200,
@@ -33261,7 +33266,7 @@
   {
     "status": 200,
     "original": "はひふへほ",
-    "translated": "哈希夫赫霍"
+    "translated": "P到R"
   },
   {
     "status": 200,
@@ -33506,7 +33511,7 @@
   {
     "status": 200,
     "original": "ばんごう じゅん",
-    "translated": "编号顺序"
+    "translated": "编号模式"
   },
   {
     "status": 200,
@@ -33676,7 +33681,7 @@
   {
     "status": 200,
     "original": "ひくい じゅん",
-    "translated": "从低到高"
+    "translated": "最矮模式"
   },
   {
     "status": 200,
@@ -36373,7 +36378,7 @@
   {
     "status": 200,
     "original": "まえに もどります！",
-    "translated": "返回!"
+    "translated": "返回至上一级\n菜单。"
   },
   {
     "status": 200,
@@ -37063,7 +37068,7 @@
   {
     "status": 200,
     "original": "まみむめも",
-    "translated": "马米姆梅莫"
+    "translated": "S到U"
   },
   {
     "status": 200,
@@ -37754,7 +37759,7 @@
   {
     "status": 200,
     "original": "みつけたポケモンの なまえを\nごじゅうおんじゅんで ひょうじ します",
-    "translated": "将找到的宝可梦的名字\\n按五十音顺序显示"
+    "translated": "已发现和已捕获的宝可梦\\n按字母顺序排列。"
   },
   {
     "status": 200,
@@ -37814,7 +37819,7 @@
   {
     "status": 200,
     "original": "みどり",
-    "translated": "绿"
+    "translated": "绿色"
   },
   {
     "status": 200,
@@ -39465,7 +39470,7 @@
   {
     "status": 200,
     "original": "もようがえ",
-    "translated": "更换样式"
+    "translated": "装饰物品"
   },
   {
     "status": 200,
@@ -40009,7 +40014,7 @@
   {
     "status": 200,
     "original": "やゆよわをん",
-    "translated": "呀由哟哇喔嗯"
+    "translated": "Y到Z"
   },
   {
     "status": 200,
@@ -40719,7 +40724,7 @@
   {
     "status": 200,
     "original": "らりるれろ",
-    "translated": "拉里鲁雷罗"
+    "translated": "V到X"
   },
   {
     "status": 200,
@@ -48098,7 +48103,7 @@
   {
     "status": 200,
     "original": "グッズを おく",
-    "translated": "放置物品"
+    "translated": "装饰物"
   },
   {
     "status": 200,
@@ -48108,7 +48113,7 @@
   {
     "status": 200,
     "original": "グッズを すてる",
-    "translated": "丢弃道具"
+    "translated": "丢弃"
   },
   {
     "status": 200,
@@ -48123,7 +48128,7 @@
   {
     "status": 200,
     "original": "グッズを もどす",
-    "translated": "把商品放回原处"
+    "translated": "收走"
   },
   {
     "status": 200,
@@ -52541,7 +52546,7 @@
   {
     "status": 200,
     "original": "タイプを してい します\n ／つかまえたポケモンのみ",
-    "translated": "按类型指定\\n/仅限已捕获的宝可梦"
+    "translated": "按属性排列。\\n/仅限已捕获的宝可梦。"
   },
   {
     "status": 200,
@@ -58424,17 +58429,17 @@
   {
     "status": 200,
     "original": "パソコン から\nどうぐを ひきだします",
-    "translated": "从电脑取出\n道具"
+    "translated": "从电脑中取走道具。"
   },
   {
     "status": 200,
     "original": "パソコン に\nどうぐを あずけます",
-    "translated": "把道具存放到电脑\n"
+    "translated": "将道具存放在电脑中。"
   },
   {
     "status": 200,
     "original": "パソコン に あずけている\nどうぐを すてます",
-    "translated": "丢弃存放在电脑里的\n道具"
+    "translated": "丢弃存放在电脑中的道具。"
   },
   {
     "status": 200,
@@ -59558,7 +59563,7 @@
   {
     "status": 200,
     "original": "ピンク",
-    "translated": "粉"
+    "translated": "粉色"
   },
   {
     "status": 200,
@@ -61258,7 +61263,7 @@
   {
     "status": 200,
     "original": "ホウエンちほう ばん ポケモンずかん",
-    "translated": "丰缘地区版宝可梦图鉴"
+    "translated": "丰缘地区的宝可梦图鉴"
   },
   {
     "status": 200,
@@ -62746,7 +62751,7 @@
   {
     "status": 200,
     "original": "ポケモンを\nばんごうじゅんで ひょうじ します",
-    "translated": "按宝可梦\\n编号顺序显示"
+    "translated": "按图鉴编号\\n列出宝可梦。"
   },
   {
     "status": 200,

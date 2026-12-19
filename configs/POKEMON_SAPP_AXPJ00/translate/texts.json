@@ -159882,6 +159882,22 @@
       ]
     },
     {
+      "id": "axpj_26f5ae8dd431",
+      "module": "剧情",
+      "address": "0x083E97FE",
+      "byte_length": 6,
+      "original": "あいうえお",
+      "original_hex": "01 02 03 04 05 ff",
+      "translated": "",
+      "is_pointer_based": true,
+      "pointer_sources": [
+        "0x08388380"
+      ],
+      "pointer_addresses": [
+        "0x08388380"
+      ]
+    },
+    {
       "id": "axpj_5000b419d91d",
       "module": "剧情",
       "address": "0x083E9804",

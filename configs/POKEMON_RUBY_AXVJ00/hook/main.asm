@@ -63,6 +63,8 @@
 .include "./patches/party_back_button.asm"
 .include "./patches/dex_tabs_tiles.asm"
 .include "./patches/dex_info_labels.asm"
+.include "./patches/dex_search_types.asm"
+.include "./patches/dex_search_bg.asm"
 .include "./patches/trainer_card_front_cn.asm"
 .include "./patches/trainer_card_back_title.asm"
 .include "./patches/summary_pages_cn.asm"
