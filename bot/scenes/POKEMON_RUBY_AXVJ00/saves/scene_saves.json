@@ -40,7 +40,8 @@
     "starter_choose.sav": "2026-12-17 复制自主存档 roms/outputs/POKEMON_RUBY_AXVJ00_translated.sav（SHA 51ffac5c…，Route101 8:14，停在初始宠选择前）。用于初始宝可梦选择界面 label（分类+宝可梦/物种名）与左右切换验收。",
     "all_nav_te.sav": "2026-12-17 用户 all 存档（roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav，SHA 4b236c71…）原样复制；用于领航员·训练家之眼全列表逐项下拉/逐个点开验收。",
     "_probe_te_all": "2026-12-17 新增：训练家之眼列表纯滚动探测（不点开详情），复用 all_nav_te.sav；用于验证滚动全程左栏注册人数/对战次数/数字字模不被列表覆盖。",
-    "nav_trainer_eye_all": "2026-12-17 新增：训练家之眼全列表逐项下拉并逐个点开（41 项，覆盖至冠军大吾），含翻页边界 burst；复用 all_nav_te.sav。"
+    "nav_trainer_eye_all": "2026-12-17 新增：训练家之眼全列表逐项下拉并逐个点开（41 项，覆盖至冠军大吾），含翻页边界 burst；复用 all_nav_te.sav。",
+    "intro_story_to_truck": "2026-12-20 新增场景：空存档（128KB 全 FF）新游戏开场剧情逐页采集到进入搬家卡车，供原始日版/我方/美版汉化/第三方汉化四版本译文效果对比。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -382,7 +383,8 @@
     "starter_choose": "starter_choose.sav",
     "nav_trainer_eye_all": "all_nav_te.sav",
     "story_sync_school": "pc_warp.sav",
-    "_probe_te_all": "all_nav_te.sav"
+    "_probe_te_all": "all_nav_te.sav",
+    "intro_story_to_truck": "intro_story_to_truck.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"

@@ -3765,3 +3765,125 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   宝可梦兼容性。详见
   `97-学习秘传技梦歌仙人掌末字缺块修复与队伍调整场景-20261216.md`。
 
+---
+
+## 六十七、Ruby 表区被正文扩展区覆盖导致摘要/战斗/训练家之眼乱码与背包停摆（2026-12-19，已修，`00ce76a`）
+
+> 原独立记录 110 号文档已并入本节并删除。
+
+- 现象（用户反馈 + bot 采集，Ruby 标点改动首版 `c0adc755…`）：
+  宝可梦详情「对战技能」「华丽大赛技能」招式名乱码（`二连踢`/`火焰踢` 错字）、特性名错误（`猛火`）、
+  训练家说明（遭遇信息）黑色格子乱码、领航员「训练家之眼」列表与详情整栏乱码
+  （`navigator/20261219T223215_570362`）、开背包输入回调停摆
+  `[ERR] 输入回调停摆 fr=9327 last_tick=6326 idx=36/226`（`bag/20261219T223736_004021`，无 manifest）。
+  主分支基线 `187c18df…` 已存在同类异常：`pokemon_menu/20261219T062057_551295` 帧 060 特性名乱码、
+  `navigator/20261219T062024_125821` 帧 063 训练家之眼乱码、
+  `battle_trainer_names/20261219T060230_273847` translated 侧 step 87/196 后停摆无 manifest。
+- 根因：16MB 布局正文扩展区从 `0x00CB0000` 起（`game.json → layout.expansion_start`），
+  `rows_writer.apply_rows` 按 `write.plan.json` 写入 6,981 条 rows、729 条 cluster、1 条 redirect
+  （另有 2 pin、8 inplace 不占正文区）。Ruby `game.json → layout` 未配 `table_area`/`table_area_end`，
+  `patch_table.table_area()` 走默认 `0x00E70000..0x00EC0000`；全量剧情同步（文档 108）后正文末端只读复算：
+  rows `0x00E5A164` → +cluster `0x00E7E52C` → +redirect `0x00E7E554`，超过默认表区起点 `0x00E70000`
+  共 `0xE554`（58,708 B）。`write_plan` 表 blob 也从 `0x00E70000` 起排（属性名 `0xE70000`、特性名
+  `0xE70134`、招式名 `0xE70AF4` 等 14 张表），被后写入正文覆盖 ⇒ 表数据/指针表损坏（招式名/特性名/
+  性格名/道具名等）⇒ 摘要、战斗、训练家之眼乱码；道具名指针表坏 ⇒ 背包停摆。
+  Sapphire 早已配置 `table_area=0x00EC8000`、`table_area_end=0x00F00000`（正文末端 `0x00E95B8C`），无此问题。
+- 修复手段（提交 `00ce76a`）：
+  1. `configs/POKEMON_RUBY_AXVJ00/game.json → layout` 增加 `"table_area": "0x00EC8000"`、
+     `"table_area_end": "0x00F00000"`（固定区 pin `0xEC0000`、华丽大赛结果页 `0xEC1000..`、
+     树果标签 `0xEC4000..`、PC 盒子 `0xEC5000/0xEC6000` 均在前）。
+  2. `src/rt/rows_writer.py` `apply_rows()` 写入前只读边界预检：上限 `limit` = `table_area()` 与
+     plan 中 `tables[].new_base`、`redirects` 中 `pin/inplace/cluster` 的 `at`（`>= write_offset`）
+     最小值；按实际写入顺序（rows → redirects；rows 与普通 redirect 去尾 `FA/FF` 后补 `FF`+25×`FF`，
+     cluster 不修剪；每项 4 字节对齐）复算 `_probe`；`_probe > limit` 抛
+     `rows_writer: 正文扩展区溢出：写入末端 0x… > 上限 0x…（表区/固定区起始）…`。
+     预检初版 `bytes.fromhex` 未包 try/except（畸形 plan 会抛 ValueError），后续改为按空 body 跳过，
+     由正式循环计入 `errors`（Ruby/Sapphire 重建产物 SHA 不变）。
+- 验收（当时产物 Ruby `8d51ce9a4457f2deabd2c14c868078b16debf9a0ab42e00fbb007c959e67cb2a`、
+  Sapphire `da523870…`；后续 112/113 修复后当前为 Ruby `4af13fa7…` / Sapphire `631258d2…`）：
+  - 静态：表 blob 位于 `0x08EC8000..0x08EE4F2D`（属性名 `0x08EC8000`、特性名 `0x08EC8134`、
+    招式名 `0x08EC8AF4`、道具名 `0x08ED5128`、招式说明 `0x08ED6F60`、属性わざ名 `0x08EE4CFC`；
+    之后至 `0x08F00000` 全 `FF`）；`0x08EC7000..0x08EC8000` 全 `FF`；pin `0x08EC0000` 前两条
+    `f7 00 1e 91 f7 00 0c 3c ff`（祐树）/ `f7 00 0e 2c f7 00 0e ea ff`（小遥）完好；
+    旧表区起点 `0x08E70000` 为正文内容；Sapphire 正文末端至 `0x08EC0000` 全 `FF`。
+  - bot（Ruby，两侧 `[PROVE] OK`，全部 exit 0）：`start_menu` `20261219T230427_809281`(56)、
+    `dex` `230453_276396`(181)、`options` `230555_130386`(91)、`save` `230614_564992`(33)、
+    `trainer_card` `230628_075523`(39)、`story_sync_school` `230644_589854`(111)、
+    `newgame_name_male` `230711_749549`(30) 与 `c0adc755` 逐帧 0 差；
+    `navigator` `230531_580098`(200) 帧 063–198 共 136 帧有差（修复前训练家之眼乱码 → 修复后右栏 11 个
+    状态正常）；`pokemon_menu` `225719_415460`(95) 帧 050–093 共 44 帧有差（摘要四页：特性 `猛火`/
+    `危机时提高火属性伤害`、技能 `啄/二连踢/火焰踢`、训练家说明 `性格温顺 在Lv5时 在101号道路遇到` 正常）；
+    `bag` `225739_535072`(263) 完整 exit 0，关键帧 14/75/84/160/171/182/190/225/262 正常；
+    `battle_trainer_names` `230257_606487`(63) translated 帧 017–063 招式列表
+    `电光一闪/燕返/挖洞/闪光`、`PP 24/48`、`属性/ 一般` 正常。
+  - Sapphire 9 个代表场景采集仍有效；`pokemon_menu/20261219T223507_832756` 摘要四页正常
+    （`激流`/`危机时提高水属性伤害`、`攀瀑/地震/潜水/浊流`）。
+- 边界/未验证：野生遇敌场景 `battle_dialog`、`battle_full`、`battle_menu_audit` 当时 origin 侧 hunt
+  遇敌超时未产出对照（与修复无关）；未跑全量 340 场景；关键帧/联系表查看，未逐帧人工看全部；
+  未实机验证。
+
+---
+
+## 六十八、训练家笔记文案与 CHS 标点字形修复（2026-12-19～2026-12-20，已修，`17c3316`）
+
+> 原独立记录 111/112/113 号文档已并入本节并删除。
+
+- 现象（用户截图，Ruby）：
+  1. 摘要「训练家笔记」两行句号显示为日文假名「が」：`性格乐天がLv5时` / `在 101号道路 遇到が`；
+  2. 文案/排版与参考版不一致：用户要求 `{性格}的性格，Lv{等级}时` / `在{相遇地点}相遇`；
+  3. 逗号显示成小方块、位置悬空；行 2 地点前后有空格（用户要求去掉）。
+- 现有补丁确认必要：`hook/src/summary/SummaryScreen_PrintTrainerMemo_hook.c` 整函数接管
+  `SummaryScreen_PrintTrainerMemo`（origin `0x0809D03C`），是该页中文文案/高亮/排版的唯一来源，保留。
+- 根因：
+  1. `#define CHAR_PERIOD 0x37u` 是已删除的旧 Sym 标点库专用字节；Sym 移除后 `0x37` 走原版
+     `GetGlyphTilePointers_Origin`，在日版原版字体中是假名（实测画面「が」）。扫描两套 hook 源码
+     `0x36..0x3E` 字面量，文本标点用途仅此一处。
+  2. 日版原版 PCS（`src/rt/jp_pcs.py` `BYTE_TO_CHAR`）没有 `，` `、` `；` 字形（日版原文 0 处使用），
+     只能由 CHS Normal F7 槽提供；`scripts/font/patch_font_punct.py` `render_bdf_glyph` 旧实现
+     `dst_top = baseline_ink - ink_h + 1` 越界裁剪（12×12 ink 有效行 0..11），逗号 4 行
+     （`##/##/.#/#.`）只剩 3 行变方块、全高标点下移 1 行、`—` 整字裁空；窄标点还做水平居中
+     （逗号落在列 5..6，参考版列 2..3）。
+  3. `charmap.py` `_CHS_F7_PUNCT` 把 `；`/`;` 映到 `(0x1E,0x91)`，但 `charmap.txt` 中 `1E91=祐`，
+     `；` 实际槽位是 `1E9B=；`（glyph `0x1B9B`）；`patch_font_punct.py` 硬编码 `0x1B91: ；` 被
+     charmap 校验剔除 → `；` 若使用会出「祐」。
+  4. 行 2 分段 `Menu_PrintText` 起点按 8px 图块向上取整（`在` 12→16px、`101号道路` 60→64px），
+     产生 4px 留白；按参考版加 8px 空格又叠加汉字/标点边距，视觉更大。
+- 修复手段（提交 `17c3316`）：
+  - hook：`CHAR_PERIOD 0x37u → 0xADu`（日版原版句号字节）；行 1/行 2 各自整串一次
+    `Menu_PrintText`、串内 `FC 01` 切色（实测无邻列染色）：行 1 `{性格}的性格，Lv{等级}时`
+    （性格名、等级数字红；新增 F7 `的`=030B、`，`=1E5E、`相`=0E0D），行 2 `在{地点}相遇。`
+    （地点红，无空格，自然 12px/8px 流式排版）；删除不用的 `str_tiles_n`/`print_colored`/
+    `print_met_level_inline`；非普通相遇分支行 1 `{性格}的性格`、行 2 保留原 `k_trade_met`/`k_fateful`
+    （未实测该分支）。重编两游戏 `hook/out/game.bin`（27,848 B；Ruby 直接 build.bat，Sapphire
+    `rs_hook_port.py --copy` 派生树 + 覆盖 `patches/party_fieldmove_names.asm`/
+    `src/bag/hooks_origin.s` 后 build.bat）。
+  - `patch_font_punct.py`：`render_bdf_glyph` 改按 BDF 字身框基线映射
+    `em_top = font_ascent - (bbx_y + bbx_h)`；`dst_top = em_top - PAD_TOP + min_y`（clamp
+    `0..INK_H-ink_h`），新增 `pad_x`；`，`(U+FF0C)/`、`(U+3001)/`；`(U+FF1B) 传 `pad_x=2` 贴左，
+    其余标点维持居中；`PATCH_SLOTS` `0x1B91→0x1B9B`。
+  - `src/rt/charmap.py`：`_CHS_F7_PUNCT` `；`/`;` → `(0x1E,0x9B)`（`encode('；')` 实测
+    `f7 00 1e 9b`）。
+- 途中迭代/回退（实测）：
+  - 首次只改 `CHAR_PERIOD`（产物 `3bb17478…` / `213a7bf2…`）：句号正常，但排版仍是旧文案
+    `性格{nature}。LvN时` / `在{地点}遇到。` 与 4px 取整留白。
+  - 尝试「PCS 空格复刻参考版」（行 1 句号后一格、行 2 地点前后各一格，产物 `02470cd8…` /
+    `eeac6dd5…`）：8px 空格叠加中文/标点边距，用户实测否决“空格更大了”，回退到 `3bb17478…`。
+  - 随后改为参考版文案并“完全去留白”/单串排版，用户指出逗号异常，定位到 `render_bdf_glyph`
+    裁剪/居中与分号槽位错配，一并修复得定稿 `4af13fa7…` / `631258d2…`。
+- 验收（定稿产物 Ruby `4af13fa7a449d1ee6cb2c5ffb2da25fef164d6768b49c05ea40a751ac92a2c12`、
+  Sapphire `631258d2abdf86cebb5a0dc8932916911420262fe2a19c75c50e5eb2a94d2bbd`，标准命令 exit 0，
+  16,777,216 B）：
+  - Ruby `pokemon_menu/20261220T005827_750049`（95 帧，exit 0，`[PROVE] OK`）帧 060：
+    `温顺的性格，Lv5时` / `在101号道路相遇。`；像素列：性格名 88..110、`的性格` 112..146、
+    逗号 150..151、`Lv` 161..173、红 `5` 177..181、`时` 184..194；行 2 `在` 88..98、
+    `101号道路` 103..158、`相遇` 160..182、`。` 184..187（无空格）。
+  - Sapphire `pokemon_menu/20261220T005850_012350`（96 帧，exit 0，`[PROVE] OK`）帧 060：
+    `马虎的性格，Lv5时` / `在101号道路相遇。`，像素列同 Ruby。
+  - 与上一版 `pokemon_menu/20261220T003133_748686` / `20261220T003155_497805` 逐帧比对：
+    仅 11 帧（摘要第 1 页）有差，包围盒 `(103,122)-(205,142)`。
+  - 字库 bin 静态核对（Normal bin 槽坐标）：`0x1B5E` 逗号 slot 行 10..13 列 2..3（4 行完整，
+    与参考版一致）、`0x1B63` 顿号行 10..13 列 2..4、`0x1B9B` 分号行 7..13 列 2..3、
+    `0x1B74` `—` 行 7 列 0..8、`0x1B77/0x1B78` `《》` 行 3..11 列 2..7。
+- 边界/未验证：未重跑其他场景（本次只改该 hook 与 CHS 标点字形；摘要同场景其余帧 0 差）；
+  `；` 现有译文 0 处使用（仅静态核对）；`—`/`《》` 未出现在本次 bot 场景（仅核对点阵）；
+  非普通相遇分支未实测；未实机验证。
