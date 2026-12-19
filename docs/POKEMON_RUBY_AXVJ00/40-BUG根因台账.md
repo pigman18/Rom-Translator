@@ -4033,3 +4033,35 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   （如 `吼叫使对手逃跑，` / `对手逃跑后战斗结` / `束`），全量统计到 11 条最大空隙 12px、1 条 16px、4 条 8px，
   2 条单字末行，待后续按需收敛译文；只重跑了上述 4+3 个场景，未逐帧看全场景；
   未实机验证。
+
+---
+
+## 七十二、all 存档队伍动作菜单大地图技能名乱码（2026-12-20，未提交）
+
+- 现象（用户 mGBA 截图，all 存档 `POKEMON_RUBY_AXVJ00_translated_all.sav` 对应
+  `all_champion.sav`，队伍界面 → 选中宝可梦 →「要做什么？」动作菜单）：前两项大地图技能
+  `あなをほる`/`フラッシュ` 显示为乱码长串（`せま创造` / `道会发生什么?`），第三项
+  `查看能力` 也被叠字；用 `pokemon_menu` 场景 `--save all_champion.sav` 复现
+  （run `20261220T043647_359418` 帧 049）。
+- 根因：BUG-35 的 Ruby 补丁 `configs/POKEMON_RUBY_AXVJ00/hook/patches/party_fieldmove_names.asm`
+  把 14 项野外技能名称指针硬编码到旧 32MB 布局招式名表 `0x08E70AF4 + move*32`
+  （Cut `0x08E70CD4` … Sweet Scent `0x08E727B4`）；configs 简化后 16MB 布局的
+  `招式名` 表已迁到 `0x08EC8AF4 + move*32`（Sapphire 补丁已同步为 `0x08EC8xxx`，Ruby 漏改）。
+  旧地址落进当前 ROM 的其他数据区，菜单把随机字节当文本打印 → 乱码长串覆盖后续选项。
+- 修复手段：`party_fieldmove_names.asm` 14 个 `.word` 全部改为 `0x08EC8AF4 + move*32`
+  （Cut `0x08EC8CD4`、Fly `0x08EC9D74`、Rock Smash `0x08ECAA14`、Strength `0x08EC93B4`、
+  Surf `0x08EC9214`、Flash `0x08EC8D54`、Dive `0x08ECAF54`、Waterfall `0x08EC9AD4`、
+  Teleport `0x08EC9774`、Dig `0x08EC9654`、Secret Power `0x08ECAF34`、
+  Milk Drink `0x08ECA4F4`、Soft-Boiled `0x08EC9BD4`、Sweet Scent `0x08ECA7B4`）；
+  注释同步新表基址。其余 Ruby 补丁中 `0x08E7…` 仅是注释（contest_moves_stride32/
+  party_back_button 的 CN 参考地址），无实际指针写入，未改。
+- 验收（标准命令重建 Ruby，16,777,216 B，exit 0，`rows_writer errors=0`）：
+  - 产物 SHA256：`daf238c97f7ef0c85e8be8787070af766eb77e0d8fdd0a1a22e60d562366c824`；
+  - 静态核对产物 `0x0837B374..0x0837B3DC` 14 项指针均指向 `0x08EC8CD4..0x08ECA7B4`
+    （与 `招式名` 表 `0x08EC8AF4` 对齐）；
+  - bot `pokemon_menu --save all_champion.sav`（`20261220T044803_471637`，95 帧，exit 0）
+    帧 049：动作菜单为 `挖洞 / 闪光 / 查看能力 / 排序 / 携带物品 / 取消`，无乱码；
+  - bot 默认存档 `pokemon_menu`（`20261220T045032_823125`，95 帧，exit 0）正常。
+- 边界/未验证：只修了 Ruby 产物，Sapphire 未重编（其补丁已是 `0x08EC8xxx`，静态核对）；
+  14 项技能中仅验证了 all 存档队伍实际拥有的 `挖洞/闪光` 两项，其余 12 项未逐项触发；
+  未实机验证。

@@ -12,34 +12,34 @@
 ;   旧表仍保留日文（如 0x081CB42C=あまいかおり、0x081CB4C4=いわくだき）。
 ;
 ; 修法：只改 14 个名称指针，指向已汉化的 stride-32 招式名表：
-;   新表 = 0x08E70AF4 + move*32（与全 ROM 43 处 gMoveNames 引用同一张表）。
+;   新表 = 0x08EC8AF4 + move*32（与全 ROM 43 处 gMoveNames 引用同一张表）。
 ;   函数指针/表结构/原版流程一律不动。
 ; =============================================================================
 .org 0x0837B374
-    .word 0x08E70CD4    ; move 15  Cut
+    .word 0x08EC8CD4    ; move 15  Cut
 .org 0x0837B37C
-    .word 0x08E71D74    ; move 148 Fly
+    .word 0x08EC9D74    ; move 148 Fly
 .org 0x0837B384
-    .word 0x08E72A14    ; move 249 Rock Smash
+    .word 0x08ECAA14    ; move 249 Rock Smash
 .org 0x0837B38C
-    .word 0x08E713B4    ; move 70  Strength
+    .word 0x08EC93B4    ; move 70  Strength
 .org 0x0837B394
-    .word 0x08E71214    ; move 57  Surf
+    .word 0x08EC9214    ; move 57  Surf
 .org 0x0837B39C
-    .word 0x08E70D54    ; move 19  Flash
+    .word 0x08EC8D54    ; move 19  Flash
 .org 0x0837B3A4
-    .word 0x08E72F54    ; move 291 Dive
+    .word 0x08ECAF54    ; move 291 Dive
 .org 0x0837B3AC
-    .word 0x08E71AD4    ; move 127 Waterfall
+    .word 0x08EC9AD4    ; move 127 Waterfall
 .org 0x0837B3B4
-    .word 0x08E71774    ; move 100 Teleport
+    .word 0x08EC9774    ; move 100 Teleport
 .org 0x0837B3BC
-    .word 0x08E71654    ; move 91  Dig
+    .word 0x08EC9654    ; move 91  Dig
 .org 0x0837B3C4
-    .word 0x08E72F34    ; move 290 Secret Power
+    .word 0x08ECAF34    ; move 290 Secret Power
 .org 0x0837B3CC
-    .word 0x08E724F4    ; move 208 Milk Drink
+    .word 0x08ECA4F4    ; move 208 Milk Drink
 .org 0x0837B3D4
-    .word 0x08E71BD4    ; move 135 Soft-Boiled
+    .word 0x08EC9BD4    ; move 135 Soft-Boiled
 .org 0x0837B3DC
-    .word 0x08E727B4    ; move 230 Sweet Scent
+    .word 0x08ECA7B4    ; move 230 Sweet Scent
