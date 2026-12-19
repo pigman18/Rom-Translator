@@ -484,7 +484,8 @@ def tables_from_modules_inject(game_id: str = "") -> dict[str, Any]:
 def module_word_count(game_id: str, module_id: str | None) -> int:
     """Per-module wrap Hanzi count from texts.json ``word_count``; default 14.
 
-    CHS 12px/16px spill is applied inside ``text_wrap.wrap_text``, not here.
+    ``word_count`` 即每行最大全角单位数；各说明模块按实测文本框宽度配置
+    （道具说明 8、招式说明 12、特性说明 12、图鉴说明 16），不再二次缩字。
     """
     if not module_id:
         return DEFAULT_WORD_COUNT

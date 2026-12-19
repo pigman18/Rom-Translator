@@ -254,7 +254,7 @@
       "start": "0x3984c0",
       "end": "0x39a62b",
       "type": "scan",
-      "word_count": 9,
+      "word_count": 8,
       "wrap_pages": false,
       "max_lines": 3
     },
@@ -269,7 +269,7 @@
       "read": {
         "stride": 56
       },
-      "word_count": 13,
+      "word_count": 12,
       "wrap_pages": false,
       "max_lines": 2
     },
@@ -285,7 +285,7 @@
         "stride": 4,
         "eos_window": 48
       },
-      "word_count": 13,
+      "word_count": 12,
       "wrap_pages": false,
       "max_lines": 2
     },

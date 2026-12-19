@@ -73,7 +73,7 @@ def _is_punct_only_original(text: str) -> bool:
 
 
 def _prepare_text(text: str, *, game_id: str = "", module: str = "") -> str:
-    """折行：按模块 ``word_count`` / ``wrap_pages`` 重排（道具说明=9 字只插 ``\\n``）。"""
+    """折行：按模块 ``word_count`` / ``wrap_pages`` 重排（道具说明=8 字只插 ``\\n``）。"""
     if not text:
         return text
     # ★ 2026-11-28：纯空白译文（" " / "　"）原样返回。

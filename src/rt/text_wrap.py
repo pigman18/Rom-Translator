@@ -3,6 +3,8 @@
 配置只写 ``word_count``（一行最多汉字个数，缺省 14）。中文 12px 步进下
 直接以 ``word_count`` 作为每行最大全角单位数（对白窗实测 14 字可放下；
 旧的 ``14→13`` 换算会拆坏 14 字行，已移除），无需 ``wrap_width_px``。
+各说明模块的 ``word_count`` 按实测文本框像素宽配置：道具说明 8（白框
+101px）、招式说明/华丽大赛 12（148px）、特性说明 12（148px）、图鉴说明 16（208px）。
 
 Shop / item-desc boxes only honor ``FE`` (``\\n``); ``FB`` (``\\p``) does not
 page-clear — set ``wrap_pages=False`` + ``max_lines`` for those modules.
