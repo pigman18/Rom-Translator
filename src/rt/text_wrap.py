@@ -1,8 +1,8 @@
 """Auto line-wrapping for translated GBA Pokemon text.
 
-配置只写 ``word_count``（一行最多汉字个数）。中文折行时代码按 CHS
-12px 步进 + 16px 字模自动留行末余量（``word_count`` 按 12px 格理解窗宽，
-再换算实折字数），无需 ``wrap_width_px``。
+配置只写 ``word_count``（一行最多汉字个数，缺省 14）。中文 12px 步进下
+直接以 ``word_count`` 作为每行最大全角单位数（对白窗实测 14 字可放下；
+旧的 ``14→13`` 换算会拆坏 14 字行，已移除），无需 ``wrap_width_px``。
 
 Shop / item-desc boxes only honor ``FE`` (``\\n``); ``FB`` (``\\p``) does not
 page-clear — set ``wrap_pages=False`` + ``max_lines`` for those modules.
@@ -49,10 +49,10 @@ _COLOR_NAMES = {
 }
 
 # CJK punctuation that must not start a line
-_NO_BREAK_BEFORE = set("。，！？、）」』】〉》：；…～")
+_NO_BREAK_BEFORE = set("。，！？、）」』】〉》：；…～”’")
 
 # CJK punctuation that must not end a line (next char must stay with it)
-_NO_BREAK_AFTER = set("（「『【〈《")
+_NO_BREAK_AFTER = set("（「『【〈《“‘")
 
 # Common compound words that should not be split across lines
 # (still count as len(chars) toward word_count — never as 1).
@@ -91,10 +91,15 @@ def wrap_text(
 ) -> str:
     """Wrap translated text to fit GBA text boxes.
 
-    ``word_count``：texts.json 里配置的一行汉字上限。中文时代码自动按
-    「窗宽 ≈ word_count×12px」再用 16px 字模反算实折字数（例：填 16 → 折 15，
-    避免行末 ``。`` 被裁半）。要视觉满 16 字可填 ``17``。
+    ``word_count``：每行最大汉字数（缺省 14）；中文直接按全角单位计。
     ``wrap_pages`` / ``max_lines``：对话翻页与说明窗截断。
+
+    ★ 2026-12-20：保留译文已有的显式布局：
+      - ``\\n`` / 换行 = 同页换行；``\\l`` 归一为页界并用「重复上一行」
+        模拟原版卷行版式（当前引擎把 \\l 编成 0xFB 清窗翻页）；
+      - 只对超宽行自动折行；两个可见行满 ``lines_per_box`` 才补 ``\\p``；
+      - 旧实现把 ``\\l`` 当 0 宽、按 13 字预算重排整段，会把
+        「可靠」「世界」「等待」等词拆跨行/跨页（开场 f12–f14/f34/f36）。
     """
     if not text:
         return text
@@ -103,12 +108,12 @@ def wrap_text(
         word_count = DEFAULT_WORD_COUNT
     word_count = max(1, int(word_count))
 
-    # 配置只认 word_count；CHS 度量在代码里从 word_count 自动换算
-    if str(target_lang).startswith("zh"):
-        width_px = word_count * CHS_ADVANCE_PX
-        word_count = chs_word_count_for_width_px(width_px)
-
     text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+    # 当前中文文本引擎把 \\l 编码为 0xFB（等待+清窗；原版 0xFA 卷行在自研
+    # 渲染下错位/右缘残字，实测不可用）。\\l 由 _wrap_paragraph 作为段内页界
+    # 处理，并用「重复上一行」模拟卷行，不再作为 0 宽 token 混进自动折行
+    # （开场「可靠/这个/世界/等待」被拆的根因之一）。
 
     # ZH: do not keep a blank line before paragraph-wait (\\n then \\p → FE+FB).
     # That parks the wait arrow on an empty line; put \\p on the same line as
@@ -123,6 +128,7 @@ def wrap_text(
     _PARA = "\x00PARA\x00"
     text = text.replace("\\.", _PARA)
     text = text.replace("\\p", _PARA)
+    text = text.replace("\\n\\n", _PARA)
     text = text.replace("\n\n", _PARA)
 
     paragraphs = text.split(_PARA)
@@ -137,14 +143,71 @@ def wrap_text(
     for para in paragraphs:
         if not para.strip() and "\\l" not in para:
             continue
-        all_lines = _segment_and_wrap(para, word_count)
-        if all_lines:
-            wrapped_paras.append(_distribute_lines(all_lines, lines_per_box, wrap_pages=True))
+        wrapped = _wrap_paragraph(para, word_count, lines_per_box)
+        if wrapped:
+            wrapped_paras.append(wrapped)
 
     out = "\\p".join(wrapped_paras)
     if trailing_wait:
         out = f"{out}\\p" if out else "\\p"
     return out
+
+
+def _wrap_paragraph(para: str, word_count: int, lines_per_box: int) -> str:
+    """Wrap one paragraph, preserving explicit ``\\n`` and ``\\l`` line layout.
+
+    The paragraph is split into content pieces + separators (``\\\\l`` or
+    ``\\\\n``/real newline). Each piece is auto-wrapped only if wider than
+    ``word_count``. Rebuild:
+      - ``\\l`` stays at end of its line; next line follows directly (the game
+        scrolls one line on 0xFA), and resets the visible line counter;
+      - another line after ``lines_per_box`` visible lines becomes ``\\p``.
+    """
+    parts = re.split(r"(\\l|\\n|\n)", para)
+    lines: list[str] = []
+    seps: list[str] = []
+    for i in range(0, len(parts), 2):
+        content = parts[i]
+        sep = parts[i + 1] if i + 1 < len(parts) else ""
+        sep_out = "\\n" if sep and sep != "\\l" else sep
+        if content.strip():
+            wrapped_lines = _wrap_to_lines(content, word_count)
+        elif content:
+            wrapped_lines = [content]
+        else:
+            wrapped_lines = []
+        if not wrapped_lines:
+            continue
+        for j, ln in enumerate(wrapped_lines):
+            lines.append(ln)
+            seps.append("\\n" if j < len(wrapped_lines) - 1 else sep_out)
+
+    # 当前引擎把 \\l 编成 0xFB（清窗翻页），无法做原版 0xFA 卷行；这里用
+    # **重复上一行** 模拟卷行版式：页1 [L1,L2] \\l L3 → 页2 [L2,L3]，
+    # 与原版/美版/第三方画面一致（开场「有时是亲密的玩伴，\n有时是可靠的搭档。」
+    # 「我一直投身于研究之中。\n这就是我身为博士的使命。」等）。
+    pages: list[list[str]] = []
+    cur: list[str] = []
+    carry_pending = False
+    for k, ln in enumerate(lines):
+        if carry_pending:
+            carry_pending = False
+        elif len(cur) >= lines_per_box:
+            pages.append(cur)
+            cur = []
+        cur.append(ln)
+        if seps[k] == "\\l":
+            pages.append(cur)
+            cur = [ln]          # 卷行后上一行保留为新页第 1 行
+            carry_pending = True
+    if cur and not carry_pending:
+        pages.append(cur)
+    out: list[str] = []
+    for pi, pg in enumerate(pages):
+        if pi > 0:
+            out.append("\\p")
+        out.append("\\n".join(pg))
+    return "".join(out)
 
 
 def _wrap_lines_only(text: str, word_count: int, max_lines: int) -> str:

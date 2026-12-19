@@ -369,8 +369,11 @@ class Charmap:
             # Try backslash codes (longest first)
             matched = False
             if text[i] == "\\":
-                # Escape: \\p / \\l / \\pn → 0xFB (wait + Text_ClearWindow).
-                # Vanilla multi-box speech uses FF FB FF; 0xFA ends the printer.
+                # Escape: \\p / \\l / \\pn → 0xFB (wait + Text_ClearWindow)。
+                # 2026-12-20 实测：把 \\l 编成原版 0xFA(WaitScroll) 时，自研中文
+                # 渲染下滚动后下一行起点错位、超出右框并在右缘留下残字
+                # （开场帧 13–18 实测），故保持 0xFB 翻页；text_wrap 同步把 \\l
+                # 当页界处理，避免它作为 0 宽 token 被拆词。
                 if self._escape:
                     for token, nbytes in (("\\pn", 3), ("\\p", 2), ("\\l", 2)):
                         if text[i:].startswith(token):
