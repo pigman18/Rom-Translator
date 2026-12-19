@@ -5,6 +5,9 @@
 旧的 ``14→13`` 换算会拆坏 14 字行，已移除），无需 ``wrap_width_px``。
 各说明模块的 ``word_count`` 按实测文本框像素宽配置：道具说明 8（白框
 101px）、招式说明/华丽大赛 12（148px）、特性说明 12（148px）、图鉴说明 16（208px）。
+说明模块（``wrap_pages=False``）按真实字形像素宽度字符级折行：汉字/F7 的 ``，``
+12px，ASCII 数字/字母与日版单字节标点 ``。`` 等 8px，预算 ``word_count×12``；
+对话模块仍按 ``word_count`` 全角单位折行。
 
 Shop / item-desc boxes only honor ``FE`` (``\\n``); ``FB`` (``\\p``) does not
 page-clear — set ``wrap_pages=False`` + ``max_lines`` for those modules.
@@ -212,15 +215,112 @@ def _wrap_paragraph(para: str, word_count: int, lines_per_box: int) -> str:
     return "".join(out)
 
 
+# 日版单字节字形（PCS 原版 8px 推进；不是 CHS F7 的 12px 槽）。
+# ，、； 走 F7 12px，不在本集合内。
+_JP_8PX_PUNCT = set("。！？：…‥～ー・「」『』“”‘’／")
+
+
+def _char_width_px(ch: str) -> int:
+    """Display advance of one char: ASCII / 日版单字节标点 8px，其余全角 12px。"""
+    if ord(ch) < 128 or ch in _JP_8PX_PUNCT:
+        return 8
+    return CHS_ADVANCE_PX
+
+
+def _token_width_px(tok: str) -> int:
+    if tok.startswith("\\"):
+        return 0
+    if tok.startswith("[") and tok.endswith("]"):
+        name = tok[1:-1].lower()
+        if name in _COLOR_NAMES:
+            return 0
+        return _VAR_UNITS.get(name, _DEFAULT_VAR_UNITS) * CHS_ADVANCE_PX
+    return sum(_char_width_px(ch) for ch in tok)
+
+
+def _desc_tokens(text: str) -> list[str]:
+    """说明模块按字符级切分：拆开 _COMPOUNDS，ASCII 连串（数字/HP）保持整 token。"""
+    out: list[str] = []
+    compound_set = set(_COMPOUNDS)
+    for tok in _TOKEN_RE.findall(text):
+        if tok in compound_set:
+            out.extend(list(tok))
+        else:
+            out.append(tok)
+    return out
+
+
+def _line_width_px(line: str) -> int:
+    return sum(_token_width_px(t) for t in _desc_tokens(line))
+
+
+def _wrap_to_lines_px(text: str, budget_px: int) -> list[str]:
+    """说明框折行：按真实字形像素宽度 + 字符级折行（不保护复合词）。"""
+    tokens = _desc_tokens(text)
+    if not tokens:
+        return [text] if text else []
+
+    lines: list[list[str]] = []
+    cur: list[str] = []
+    cur_w = 0
+    for i, tok in enumerate(tokens):
+        w = _token_width_px(tok)
+        if w > 0 and cur_w > 0 and cur_w + w > budget_px:
+            if _can_break_before(tokens, i):
+                lines.append(cur)
+                cur = [tok]
+                cur_w = w
+            elif cur:
+                # 避头点：把上一字连同标点移到下一行
+                prev = cur.pop()
+                if cur:
+                    lines.append(cur)
+                cur = [prev, tok]
+                cur_w = _token_width_px(prev) + w
+            else:
+                cur.append(tok)
+                cur_w += w
+        else:
+            cur.append(tok)
+            cur_w += w
+    if cur:
+        lines.append(cur)
+    return ["".join(line) for line in lines if line]
+
+
+def _desc_layout_score(lines: list[str], budget_px: int) -> tuple:
+    """说明框版式评分：行数少 > 行尾空隙小 > 末行至少 2 字 > 末行更满。"""
+    if not lines:
+        return (0, 0, 0, 1, 0)
+    widths = [_line_width_px(ln) for ln in lines]
+    gaps = [budget_px - w for w in widths[:-1]]
+    max_gap = max(gaps) if gaps else 0
+    last_len = len([c for c in lines[-1] if ord(c) >= 128 or c.isalnum()])
+    return (len(lines), max_gap >= 12, max_gap, 0 if last_len >= 2 else 1, -widths[-1])
+
+
 def _wrap_lines_only(text: str, word_count: int, max_lines: int) -> str:
-    """Shop/desc: strip seed ``\\n``/``\\p``, reflow by word_count, no ``\\p``."""
+    """Shop/desc: strip seed ``\\n``/``\\p``, 按真实像素宽度字符级重排，无 ``\\p``。
+
+    预算 = ``word_count × 12px``（道具说明 8→96px、招式说明 12→144px、
+    图鉴说明 16→192px）；ASCII 数字/字母与日版单字节标点 ``。`` 等为 8px，
+    汉字与 F7 的 ``，`` 为 12px。句末 ``。`` 若导致额外行/行尾空隙，
+    尝试去掉后比较版式（原版日文说明本就不带句号）。
+    """
     flat = (
         text.replace("\\.", "")
         .replace("\\p", "")
         .replace("\\n", "")
         .replace("\n", "")
     )
-    all_lines = _wrap_to_lines(flat, word_count)
+    if not flat:
+        return ""
+    budget_px = max(1, int(word_count)) * CHS_ADVANCE_PX
+    all_lines = _wrap_to_lines_px(flat, budget_px)
+    if flat.endswith("。") and flat[:-1].strip():
+        alt = _wrap_to_lines_px(flat[:-1], budget_px)
+        if _desc_layout_score(alt, budget_px) < _desc_layout_score(all_lines, budget_px):
+            all_lines = alt
     if max_lines is not None and max_lines > 0:
         all_lines = all_lines[: max(1, int(max_lines))]
     return _distribute_lines(all_lines, lines_per_box=10**9, wrap_pages=False)
