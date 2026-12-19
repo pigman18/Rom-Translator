@@ -62,8 +62,8 @@ _CHS_F7_PUNCT: dict[str, tuple[int, int]] = {
     "，": (0x1E, 0x5E),
     ",": (0x1E, 0x5E),
     "、": (0x1E, 0x63),
-    "；": (0x1E, 0x91),
-    ";": (0x1E, 0x91),
+    "；": (0x1E, 0x9B),
+    ";": (0x1E, 0x9B),
 }
 _DEFAULT_PUNCT_MAP: dict[str, int] = {
     **_JP_ORIG_PUNCT,

@@ -19,6 +19,7 @@ def render_bdf_glyph(
     bitmap_rows: list[bytearray],
     bbx_w: int, bbx_h: int, bbx_x: int, bbx_y: int,
     font_ascent: int,
+    pad_x: int | None = None,
 ) -> bytearray:
     """Render BDF glyph into 12×12 ink, aligning bottom of visual ink to baseline.
 
@@ -53,8 +54,15 @@ def render_bdf_glyph(
 
     ink_w = max_x - min_x + 1
     ink_h = max_y - min_y + 1
-    baseline_ink = font_ascent - PAD_TOP
-    dst_top = baseline_ink - ink_h + 1
+    # BDF 位图行 → 12×12 ink 行：ink 第 0 行对应槽内 PAD_TOP 行。
+    #   em_top  = font_ascent - (bbx_y + bbx_h)   （bbox 顶在字身框的行号）
+    #   ink_row = em_top + bdf_row - PAD_TOP
+    # 旧实现按「墨迹底部贴 baseline_ink(=ascent-PAD_TOP)」摆放且 +1 越界：
+    #   逗号尾行被裁掉变 2×3 方块；「—」整字被裁成空；《》整体压低 2 行。
+    em_top = font_ascent - (bbx_y + bbx_h)
+    dst_top = em_top - PAD_TOP + min_y
+    if dst_top > INK_H - ink_h:
+        dst_top = INK_H - ink_h
     if dst_top < 0:
         dst_top = 0
 
@@ -62,8 +70,9 @@ def render_bdf_glyph(
     # so the drawGlyph12 pass-2 (slot cols 8→next-tile spill) adds no visible ink.
     # Without this, a narrow character like ？ extends into col 8 → that right-edge
     # pixel wraps to tile X+1 col 0 → looks like a second character.
-    center_pad = (INK_W - ink_w) // 2
-    pad_x = min(center_pad, max(0, 8 - ink_w))
+    if pad_x is None:
+        center_pad = (INK_W - ink_w) // 2
+        pad_x = min(center_pad, max(0, 8 - ink_w))
     ink = bytearray(INK_W * INK_H)
     for y in range(ink_h):
         for x in range(ink_w):
@@ -161,8 +170,8 @@ def patch_font(font_path: Path, charmap_path: Path, bdf_path: Path, *,
         0x1B8F: "\u201D",   # "
         # katakana middle dot (U+30FB not in SimSun, use U+00B7 glyph)
         0x1B90: "\u30FB",   # ・
-        # semicolon (日版原版无 ；，走 CHS Normal F7 槽 1E91)
-        0x1B91: "\uFF1B",   # ；
+        # semicolon (日版原版无 ；，走 CHS Normal F7 槽 1E9B，charmap.txt: 1E9B=；)
+        0x1B9B: "\uFF1B",   # ；
     }
 
     # U+30FB is not in some BDFs; fall back to U+00B7 glyph
@@ -225,7 +234,11 @@ def patch_font(font_path: Path, charmap_path: Path, bdf_path: Path, *,
             glyph_data = bdf_fallback_glyphs[bdf_enc]
         if glyph_data:
             bitmap_rows, bbx_w, bbx_h, bbx_x, bbx_y = glyph_data
-            ink = render_bdf_glyph(bitmap_rows, bbx_w, bbx_h, bbx_x, bbx_y, used_ascent)
+            # 逗号/顿号/分号：中文标点贴左（ink 列 2 起），对齐参考版排版；
+            # 其余标点维持居中。
+            punct_pad_x = {0xFF0C: 2, 0x3001: 2, 0xFF1B: 2}.get(encoding)
+            ink = render_bdf_glyph(bitmap_rows, bbx_w, bbx_h, bbx_x, bbx_y, used_ascent,
+                                   pad_x=punct_pad_x)
             if bdf_enc != encoding:
                 print(f"  Using fallback U+{bdf_enc:04X} for U+{encoding:04X}")
         else:
