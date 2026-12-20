@@ -4428,3 +4428,31 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
     文档 `docs/POKEMON_RUBY_AXVJ00/120-训练家之眼人名右对齐修复-20261221.md`。
 - 边界/未验证：未实机；空字形 token 依赖槽 0x1BAB 保持全零未映射；未重跑
   其他历史场景；Sapphire 未跑全 41 项逐项详情。
+
+
+---
+
+## 八十一、训练家之眼 all 存档全解锁（69/69）与场景扩展（2026-12-21，未提交）
+
+- 现状：训练家之眼可注册总数为 69（56 普通训练家 `gTrainerEyeTrainers`
+  的 `opponentIDs[0]` + 13 道馆馆主/四天王/冠军）；原 all 存档及其副本只有
+  41/69（普通 28 + 领袖 13），缺 28 个普通训练家。
+- 机制：`HasTrainerAlreadyBeenFought(id)=FlagGet(0x500+id)`；flags[288] 在
+  SaveBlock1+0x1220，位于分块 2（逻辑扇区 2 0x2000+(off-0xF80)）。JP ROM
+  `0x08376D48` 的 56 项 ID 表与 US pokeruby 逐项一致（0 差异）。
+- 修改：新增 `scripts/saves/unlock_trainer_eye_all.py`，仅置位 69 个 trainer
+  flag 并重算扇区 2 checksum；应用到 `roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav`
+  （SHA `8bde6a2f…`）、`bot/scenes/POKEMON_RUBY_AXVJ00/saves/all_nav_te.sav`
+  （SHA `d17b1920…`）及其余 all 派生副本（均 69/69，checksum 14/14 一致）。
+- 场景：`nav_trainer_eye_all.lua` COUNT 41→69，覆盖 0..55 普通训练家 /
+  56..68 道馆馆主+四天王+冠军；`build_trainer_eye_sheet.py` SHOTS 更新为
+  69 项关键帧。
+- 验收：Ruby `nav_trainer_eye_all/20261221T014528_057437` 321 对帧、两侧
+  PROVE OK、exit 0；`te_detail_00..68` 全部存在，`te_list_00` 显示
+  `注册人数 69`，`te_list_56` 道馆馆主页、`te_list_68` 末页（四天王+冠军）
+  已查看；说明图 `images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261221.png`
+  SHA256 `520cf93d…`；文档
+  `docs/POKEMON_RUBY_AXVJ00/121-训练家之眼all存档全解锁与场景扩展到69项-20261221.md`。
+- 边界/未验证：未实机；未逐个手看 69 项详情（bot 自动采集 321 对帧，关键帧
+  查看）；未改 trainerRematches（不强制全部可再战）；Sapphire 未跑训练家之眼
+  全列表场景。
