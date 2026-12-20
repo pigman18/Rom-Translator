@@ -1,0 +1,36 @@
+{
+  "name": "naming_btn_ok",
+  "rom_address": "0x083A27FC",
+  "format": "4bpp",
+  "compression": "none",
+  "raw_size": 480,
+  "sprite_size_px": [
+    40,
+    24
+  ],
+  "sprite_count": 1,
+  "tile_size_px": [
+    8,
+    8
+  ],
+  "tiles_per_sprite": 15,
+  "tile_order": "row_major",
+  "palette": {
+    "rom_address": "0x083A36AC",
+    "format": "gbapal555",
+    "bank_count": 1,
+    "palette_size": 32,
+    "colors_per_bank": 16
+  },
+  "palette_bank_per_sprite": null,
+  "use_per_sprite_bank": false,
+  "pointer_sources": [],
+  "sprites": [
+    {
+      "index": 0,
+      "file": "naming_btn_ok.0.png"
+    }
+  ],
+  "indexed_png": true,
+  "frame_naming": "dot"
+}

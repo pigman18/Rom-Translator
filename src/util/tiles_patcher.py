@@ -282,6 +282,154 @@ def _decode_tile_1bpp(img, tile_data, tx, ty):
                 img.putpixel((tx + col, ty + row), (255, 255, 255, 255))
 
 
+def decode_tiles_indexed(data: bytes, bpp: int, width_tiles: int,
+                         height_tiles: int, count: int = 1,
+                         palette_banks=None, palette_flat=None,
+                         bank_list=None) -> list[Image.Image]:
+    """把 raw tile 解码为 mode P 索引色 PNG（像素值 = 原始调色板索引）。
+
+    与 decode_tiles 的 RGBA 输出不同：PLTE 中允许重复 RGB（例如同色不同义的
+    idx12/idx14），像素仍保留各自索引；导入时可无损还原。
+    """
+    if bpp not in (4, 8):
+        raise ValueError(f"--indexed 只支持 4bpp/8bpp，当前 {bpp}bpp")
+    tile_size = {4: 32, 8: 64}[bpp]
+    sprite_w = width_tiles * 8
+    sprite_h = height_tiles * 8
+    tiles_per_sprite = width_tiles * height_tiles
+    bytes_per_sprite = tiles_per_sprite * tile_size
+    color_count = 16 if bpp == 4 else 256
+
+    def _pick_palette(bank: int) -> list[tuple[int, int, int]]:
+        if (bpp == 4 and palette_banks and 0 <= bank < len(palette_banks)
+                and palette_banks[bank]):
+            pal = list(palette_banks[bank])
+        elif palette_flat:
+            pal = list(palette_flat[:color_count])
+        else:
+            pal = [(i * 17, i * 17, i * 17) for i in range(color_count)]
+        pal = [(r, g, b) for r, g, b in pal[:color_count]]
+        if len(pal) < color_count:
+            pal += [(0, 0, 0)] * (color_count - len(pal))
+        return pal
+
+    images: list[Image.Image] = []
+    for i in range(count):
+        offset = i * bytes_per_sprite
+        if offset + bytes_per_sprite > len(data):
+            break
+        bank = int(bank_list[i]) if (bank_list and i < len(bank_list)) else 0
+        pal = _pick_palette(bank)
+        img = Image.new("P", (sprite_w, sprite_h), 0)
+        px = img.load()
+        tile_idx = 0
+        for ty in range(0, sprite_h, 8):
+            for tx in range(0, sprite_w, 8):
+                td = data[offset + tile_idx * tile_size:
+                          offset + (tile_idx + 1) * tile_size]
+                if bpp == 4:
+                    for row in range(8):
+                        for col in range(0, 8, 2):
+                            b = td[row * 4 + col // 2]
+                            px[tx + col, ty + row] = b & 0xF
+                            px[tx + col + 1, ty + row] = (b >> 4) & 0xF
+                else:
+                    for row in range(8):
+                        for col in range(8):
+                            px[tx + col, ty + row] = td[row * 8 + col]
+                tile_idx += 1
+        img.putpalette([c for rgb in pal for c in rgb])
+        images.append(img)
+    return images
+
+
+def encode_tiles_4bpp_indexed(images: list[Image.Image], width_tiles: int,
+                              height_tiles: int) -> bytes:
+    """mode P 索引色 PNG → 4bpp raw tile（直接使用 PNG 调色板索引，不做 RGB 匹配）。"""
+    result = bytearray()
+    expected = (width_tiles * 8, height_tiles * 8)
+    for img in images:
+        if img.mode != "P":
+            raise ValueError(
+                "该 sprite 的 meta 标记 indexed_png=true，PNG 必须保持索引色 (mode P)；"
+                f"当前为 {img.mode}，请勿保存为 RGB/RGBA（会合并同色不同索引）"
+            )
+        if img.size != expected:
+            raise ValueError(f"图片尺寸 {img.size} ≠ 期望 {expected[0]}×{expected[1]}")
+        px = img.load()
+        w, h = expected
+        for ty in range(0, h, 8):
+            for tx in range(0, w, 8):
+                for row in range(8):
+                    for col in range(0, 8, 2):
+                        i0 = int(px[tx + col, ty + row])
+                        i1 = int(px[tx + col + 1, ty + row])
+                        if not (0 <= i0 < 16 and 0 <= i1 < 16):
+                            raise ValueError(f"4bpp 索引越界: {i0}, {i1}")
+                        result.append((i1 << 4) | i0)
+    return bytes(result)
+
+
+def encode_tiles_8bpp_indexed(images: list[Image.Image], width_tiles: int,
+                              height_tiles: int) -> bytes:
+    """mode P 索引色 PNG → 8bpp raw tile（直接使用 PNG 索引）。"""
+    result = bytearray()
+    expected = (width_tiles * 8, height_tiles * 8)
+    for img in images:
+        if img.mode != "P":
+            raise ValueError(
+                "该 sprite 的 meta 标记 indexed_png=true，PNG 必须保持索引色 (mode P)；"
+                f"当前为 {img.mode}"
+            )
+        if img.size != expected:
+            raise ValueError(f"图片尺寸 {img.size} ≠ 期望 {expected[0]}×{expected[1]}")
+        px = img.load()
+        w, h = expected
+        for ty in range(0, h, 8):
+            for tx in range(0, w, 8):
+                for row in range(8):
+                    for col in range(8):
+                        idx = int(px[tx + col, ty + row])
+                        if not (0 <= idx < 256):
+                            raise ValueError(f"8bpp 索引越界: {idx}")
+                        result.append(idx)
+    return bytes(result)
+
+
+def _sprite_frame_path(meta: dict, tiles_dir: Path, prefix: str,
+                       index: int) -> Path:
+    """按 meta.sprites 读取帧文件名（支持 XXX.0.png 等命名），旧 meta 回退旧命名。"""
+    sprites = meta.get("sprites") or []
+    if 0 <= index < len(sprites):
+        file_name = sprites[index].get("file")
+        if file_name:
+            return tiles_dir / file_name
+    return tiles_dir / f"{prefix}_{index:02d}.png"
+
+
+def _open_import_image(png_file: Path, indexed_png: bool):
+    img = Image.open(png_file)
+    return img if indexed_png else img.convert("RGBA")
+
+
+def _encode_import_part(part: Image.Image, bpp: int, tw: int, th: int,
+                        pal_slice: list, indexed_png: bool,
+                        png_name: str = "") -> bytes:
+    try:
+        if indexed_png:
+            if bpp == 8:
+                return encode_tiles_8bpp_indexed([part], tw, th)
+            if bpp == 4:
+                return encode_tiles_4bpp_indexed([part], tw, th)
+            raise ValueError(f"--indexed 只支持 4bpp/8bpp，当前 {bpp}bpp")
+        if bpp == 8:
+            return encode_tiles_8bpp_from_raw([part], tw, th, pal_slice)
+        return encode_tiles_4bpp_from_raw([part], tw, th, pal_slice)
+    except ValueError as e:
+        print(f"错误: {png_name or 'sprite PNG'}: {e}")
+        sys.exit(1)
+
+
 def encode_tiles_4bpp(images: list[Image.Image], width_tiles: int,
                       height_tiles: int) -> bytes:
     """将 PNG 列表编码为 4bpp raw tile 数据。"""
@@ -1414,6 +1562,15 @@ def _cmd_export_one(args):
         # 同地址多个 preset 时加 id 后缀，避免输出文件互相覆盖
         prefix = f"{prefix}_{pid_tail}"
 
+    frame_naming = getattr(args, "frame_naming", "legacy") or "legacy"
+    indexed_png = bool(getattr(args, "indexed", False))
+    file_prefix = (args.name or prefix) if frame_naming == "dot" else prefix
+
+    def _frame_filename(i: int) -> str:
+        if frame_naming == "dot":
+            return f"{file_prefix}.{i}.png"
+        return f"{prefix}_{i:02d}.png"
+
     # ── 检测/设置压缩 ──
     compression = args.compression
     if compression == "auto":
@@ -1458,7 +1615,8 @@ def _cmd_export_one(args):
             chunk = rom[pal_offset:pal_offset + 512]
             # compose.palette_banks 已显式列了每个 bank 的来源 → 不再自动扩张
             pb_map = (getattr(args, "compose", None) or {}).get("palette_banks")
-            pal_sz = (int(args.palette_size) if pb_map
+            pal_sz = (int(args.palette_size)
+                      if (pb_map or getattr(args, "exact_palette", False))
                       else _auto_palette_size(chunk))
             if pal_sz != args.palette_size:
                 print(f"调色板大小自动检测: {pal_sz} bytes (原指定 {args.palette_size})")
@@ -1482,6 +1640,9 @@ def _cmd_export_one(args):
     compose_info = getattr(args, "compose", None)
     bank_list = None
     if compose_info and palette_flat:
+        if indexed_png:
+            print("错误: --indexed 仅支持标准 sprite / 多帧导出（compose 拼合图不支持索引色直出）")
+            sys.exit(1)
         comp_type = compose_info["type"]
         palette_flat, palette_banks, _pb_count = load_compose_palette_banks(
             rom, compose_info, palette_flat, palette_banks)
@@ -1642,6 +1803,9 @@ def _cmd_export_one(args):
         # ── 标准 sprite 切分 ──
         layout = getattr(args, "sprite_layout", None)
         if layout:
+            if indexed_png:
+                print("错误: --indexed 暂不支持 sprite_layout 混排导出")
+                sys.exit(1)
             # ── 混排尺寸：按段解码 ──
             #   merge_group: N  同一段里每 N 个 sprite 横向拼成一张图（同尺寸重复）
             #   merge: true     本段与下一段横向拼成一张图（不同尺寸相邻）
@@ -1700,7 +1864,7 @@ def _cmd_export_one(args):
                     parts = [_decode_at(o, tw, th, pal) for o in grp]
                     images.append(parts[0] if len(parts) == 1 else _hstack(parts))
             for i, img in enumerate(images):
-                img.save(output_dir / f"{prefix}_{i:02d}.png")
+                img.save(output_dir / _frame_filename(i))
             count = len(images)
             print(f"导出 {count} 张图（{len(layout)} 段 / {len(units)} 组混排）→ {output_dir}")
             sprite_w, sprite_h = images[0].width, images[0].height
@@ -1722,7 +1886,28 @@ def _cmd_export_one(args):
                     bank_list = (bank_list + [0] * count)[:count]
 
             # ── 切分 sprite 并保存 ──
-            if bank_list and palette_banks:
+            if indexed_png:
+                if bpp not in (4, 8):
+                    print(f"错误: --indexed 只支持 4bpp/8bpp，当前 {bpp}bpp")
+                    sys.exit(1)
+                if bank_list and palette_banks:
+                    images = []
+                    tile_size = {4: 32, 8: 64}[bpp]
+                    bytes_per_sprite = tiles_per_sprite * tile_size
+                    for i in range(count):
+                        bank = bank_list[i]
+                        if bank >= len(palette_banks):
+                            print(f"警告: sprite {i} 指定 bank {bank} 超出可用 bank ({len(palette_banks)})，回退 bank0")
+                            bank = 0
+                        slice_data = raw_data[i * bytes_per_sprite:(i + 1) * bytes_per_sprite]
+                        images.extend(decode_tiles_indexed(
+                            slice_data, bpp, tile_w, tile_h, count=1,
+                            palette_banks=palette_banks, bank_list=[bank]))
+                else:
+                    images = decode_tiles_indexed(
+                        raw_data, bpp, tile_w, tile_h, count=count,
+                        palette_banks=palette_banks, palette_flat=palette_flat)
+            elif bank_list and palette_banks:
                 images = []
                 tile_size = {1: 8, 4: 32, 8: 64}[bpp]
                 bytes_per_sprite = tiles_per_sprite * tile_size
@@ -1739,8 +1924,11 @@ def _cmd_export_one(args):
                 images = decode_tiles(raw_data, bpp, tile_w, tile_h,
                                       count=count, palette=palette_flat)
             for i, img in enumerate(images):
-                png_path = output_dir / f"{prefix}_{i:02d}.png"
-                img.save(png_path)
+                png_path = output_dir / _frame_filename(i)
+                if indexed_png:
+                    img.save(png_path, transparency=0)
+                else:
+                    img.save(png_path)
 
             print(f"导出 {count} 个 sprite → {output_dir}")
 
@@ -1775,7 +1963,7 @@ def _cmd_export_one(args):
         {"index": i, "file": f"{prefix}_compose.png"}
         for i in range(count)
     ] if compose_info else [
-        {"index": i, "file": f"{prefix}_{i:02d}.png"}
+        {"index": i, "file": _frame_filename(i)}
         for i in range(count)
     ]
     meta = {
@@ -1807,6 +1995,10 @@ def _cmd_export_one(args):
         meta["compose"] = compose_info
     if getattr(args, "sprite_layout", None):
         meta["sprite_layout"] = getattr(args, "sprite_layout")
+    if indexed_png:
+        meta["indexed_png"] = True
+    if frame_naming == "dot":
+        meta["frame_naming"] = "dot"
 
     meta_path = meta_dir / f"{prefix}_meta.json"
     meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False))
@@ -1935,6 +2127,8 @@ def cmd_import(args):
         # 按原 palette 地址分组收集 PNG 色
         by_pal: dict[int, dict] = {}
         for _mp, meta, _addr in loaded:
+            if meta.get("indexed_png"):
+                continue
             pal_info = meta.get("palette") or {}
             if not pal_info.get("rom_address"):
                 continue
@@ -2352,6 +2546,7 @@ def cmd_import(args):
                 all_raw = bytearray()
                 idx = 0
                 units = _layout_units(layout)
+                indexed_png = bool(meta.get("indexed_png"))
 
                 def _pal_slice(bank):
                     return (palette_flat[bank * 16:(bank + 1) * 16]
@@ -2366,11 +2561,11 @@ def cmd_import(args):
                         mg = max(1, int(seg.get("merge_group", 1) or 1))
                         pal_slice = _pal_slice(int(seg.get("bank", 0)))
                         for g0 in range(0, n, mg):
-                            png_file = tiles_dir / f"{prefix}_{idx:02d}.png"
+                            png_file = _sprite_frame_path(meta, tiles_dir, prefix, idx)
                             if not png_file.exists():
                                 print(f"错误: 找不到 {png_file}")
                                 sys.exit(1)
-                            img = Image.open(png_file).convert("RGBA")
+                            img = _open_import_image(png_file, indexed_png)
                             grp = list(range(g0, min(g0 + mg, n)))
                             if len(grp) == 1:
                                 parts = [img]
@@ -2383,19 +2578,16 @@ def cmd_import(args):
                                                    (k + 1) * tw * 8, th * 8))
                                          for k in range(len(grp))]
                             for part in parts:
-                                if bpp == 8:
-                                    all_raw.extend(encode_tiles_8bpp_from_raw(
-                                        [part], tw, th, pal_slice))
-                                else:
-                                    all_raw.extend(encode_tiles_4bpp_from_raw(
-                                        [part], tw, th, pal_slice))
+                                all_raw.extend(_encode_import_part(
+                                    part, bpp, tw, th, pal_slice, indexed_png,
+                                    png_file.name))
                             idx += 1
                     else:
-                        png_file = tiles_dir / f"{prefix}_{idx:02d}.png"
+                        png_file = _sprite_frame_path(meta, tiles_dir, prefix, idx)
                         if not png_file.exists():
                             print(f"错误: 找不到 {png_file}")
                             sys.exit(1)
-                        img = Image.open(png_file).convert("RGBA")
+                        img = _open_import_image(png_file, indexed_png)
                         x = 0
                         for seg in unit:
                             tw = int(seg["tile_w"]); th = int(seg["tile_h"])
@@ -2406,27 +2598,25 @@ def cmd_import(args):
                                 sys.exit(1)
                             part = img.crop((x, 0, x + w_px, h_px))
                             pal_slice = _pal_slice(int(seg.get("bank", 0)))
-                            if bpp == 8:
-                                all_raw.extend(encode_tiles_8bpp_from_raw(
-                                    [part], tw, th, pal_slice))
-                            else:
-                                all_raw.extend(encode_tiles_4bpp_from_raw(
-                                    [part], tw, th, pal_slice))
+                            all_raw.extend(_encode_import_part(
+                                part, bpp, tw, th, pal_slice, indexed_png,
+                                png_file.name))
                             x += w_px
                         idx += 1
                 print(f"混排导入 {idx} 张图（{len(layout)} 段 / {len(units)} 组）")
             for i in ([] if layout else range(count)):
                 # 优先读 .raw，没有则读 .png
                 raw_file = tiles_dir / f"{prefix}_{i:02d}.raw"
-                png_file = tiles_dir / f"{prefix}_{i:02d}.png"
+                png_file = _sprite_frame_path(meta, tiles_dir, prefix, i)
 
                 if raw_file.exists():
                     sprite_data = raw_file.read_bytes()
                     all_raw.extend(sprite_data)
                 elif png_file.exists():
-                    img = Image.open(png_file).convert("RGBA")
+                    indexed_png = bool(meta.get("indexed_png"))
+                    img = _open_import_image(png_file, indexed_png)
                     if bpp == 8:
-                        if args.snap_palette and palette_flat:
+                        if not indexed_png and args.snap_palette and palette_flat:
                             img, snap_stats = normalize_images_to_palette(
                                 [img], palette_flat, args.palette_threshold)
                             img = img[0]
@@ -2434,8 +2624,9 @@ def cmd_import(args):
                                 print(f"  {png_file.name}: 颜色吸附 {snap_stats['changed']} px:")
                                 for (fr, to), c in snap_stats["remaps"]:
                                     print(f"      {fr} -> {to}  x{c}")
-                        sprite_data = encode_tiles_8bpp_from_raw(
-                            [img], tile_w, tile_h, palette_flat or [])
+                        sprite_data = _encode_import_part(
+                            img, bpp, tile_w, tile_h, palette_flat or [],
+                            indexed_png, png_file.name)
                     elif bpp == 4:
                         use_bank = bool(meta.get("use_per_sprite_bank"))
                         sbanks = meta.get("palette_bank_per_sprite") or []
@@ -2444,7 +2635,7 @@ def cmd_import(args):
                             pal_slice = palette_flat[bank * 16:(bank + 1) * 16]
                         else:
                             pal_slice = palette_flat or []
-                        if args.snap_palette and pal_slice:
+                        if not indexed_png and args.snap_palette and pal_slice:
                             img, snap_stats = normalize_images_to_palette(
                                 [img], pal_slice, args.palette_threshold)
                             img = img[0]
@@ -2452,13 +2643,14 @@ def cmd_import(args):
                                 print(f"  {png_file.name}: 颜色吸附 {snap_stats['changed']} px:")
                                 for (fr, to), c in snap_stats["remaps"]:
                                     print(f"      {fr} -> {to}  x{c}")
-                        sprite_data = encode_tiles_4bpp_from_raw(
-                            [img], tile_w, tile_h, pal_slice)
+                        sprite_data = _encode_import_part(
+                            img, bpp, tile_w, tile_h, pal_slice,
+                            indexed_png, png_file.name)
                     else:
                         sprite_data = encode_tiles_4bpp([img], tile_w, tile_h)
                     all_raw.extend(sprite_data)
                 else:
-                    print(f"警告: 找不到 {prefix}_{i:02d}.raw 或 .png，跳过")
+                    print(f"警告: 找不到 {png_file} 或 {prefix}_{i:02d}.raw，跳过")
                     continue
         # 标准导入：如果没有读到任何一个 sprite，中止
         if not compose_meta and len(all_raw) < meta.get("raw_size", 1):
@@ -2880,6 +3072,18 @@ def main():
     p_export.add_argument("--name", help="数据名称 (默认用地址)")
     p_export.add_argument("--palette-size", type=int, default=96,
                           help="调色板大小 (bytes, 默认 96)")
+    p_export.add_argument(
+        "--exact-palette", action="store_true",
+        help="严格按 --palette-size 读取调色板，不做自动扩张检测",
+    )
+    p_export.add_argument(
+        "--indexed", action="store_true",
+        help="导出索引色 PNG (mode P)，保留同色不同索引；导入时按像素索引无损回写",
+    )
+    p_export.add_argument(
+        "--frame-naming", choices=["legacy", "dot"], default="legacy",
+        help="多帧/多 sprite 文件命名：legacy=0xADDR_00.png；dot=NAME.0.png（需 --name）",
+    )
     p_export.add_argument(
         "--preset",
         help="预设 id，读取 configs/<gameId>.yaml 的 tiles.presets",

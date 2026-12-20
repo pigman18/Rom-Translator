@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""页签 raw 4bpp（火红风格）：かな→平假 / カナ→片假，用游戏 small.bdf，16x8 不扩几何；ABC 不动。
+"""页签索引色 PNG（火红风格）：かな→平假 / カナ→片假，用游戏 small.bdf，16x8 不扩几何；ABC 不动。
 
 - 取日版 tag4/tag5(16x8=2 tile) 索引网格；
 - 假名字形(idx2/3/4)清回强调色填充(tag4=idx15 紫, tag5=idx7 绿)；
 - small.bdf 字形(墨约 9x8)缩到每字 8x8，画 idx2；
-- 输出每张 64B。
+- 输出 mode P 索引色 PNG（naming_lab{4,5}.0.png，保留 idx15/7 与 idx2 索引）。
 """
 from pathlib import Path
 from PIL import Image
@@ -12,7 +12,36 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 JP = (ROOT / "roms/origin/POKEMON_RUBY_AXVJ00.gba").read_bytes()
 BDF = ROOT / "configs/POKEMON_RUBY_AXVJ00/fonts/small.bdf"
-OUT = Path(__file__).resolve().parent
+PAL_ADDR = 0x083A36C8
+TILE_DIRS = [
+    ROOT / "configs/POKEMON_RUBY_AXVJ00/tiles",
+    ROOT / "configs/POKEMON_SAPP_AXPJ00/tiles",
+]
+
+
+def palette_rgb():
+    o = PAL_ADDR - 0x08000000
+    out = []
+    for i in range(16):
+        v = JP[o + i * 2] | (JP[o + i * 2 + 1] << 8)
+        out.append(((v & 31) << 3, ((v >> 5) & 31) << 3, ((v >> 10) & 31) << 3))
+    return out
+
+
+def save_indexed_png(data, w, h, out_path):
+    img = Image.new("P", (w, h), 0)
+    px = img.load()
+    tw = w // 8
+    for ti in range((w // 8) * (h // 8)):
+        ox, oy = (ti % tw) * 8, (ti // tw) * 8
+        for y in range(8):
+            for x in range(0, 8, 2):
+                b = data[ti * 32 + y * 4 + x // 2]
+                px[ox + x, oy + y] = b & 0xF
+                px[ox + x + 1, oy + y] = (b >> 4) & 0xF
+    img.putpalette([c for rgb in palette_rgb() for c in rgb])
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out_path, transparency=0)
 
 
 def parse_bdf(p):
@@ -82,11 +111,9 @@ def main():
     G = parse_bdf(BDF)
     b4 = build(G, 0x083A2D98, "平假", 15)
     b5 = build(G, 0x083A2DD8, "片假", 7)
-    (OUT / "lab4.bin").write_bytes(b4)
-    (OUT / "lab5.bin").write_bytes(b5)
-    A = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/assets"
-    (A / "naming_lab4.bin").write_bytes(b4)
-    (A / "naming_lab5.bin").write_bytes(b5)
+    for td in TILE_DIRS:
+        save_indexed_png(b4, 16, 8, td / "naming_lab4.0.png")
+        save_indexed_png(b5, 16, 8, td / "naming_lab5.0.png")
     print("lab4", len(b4), "lab5", len(b5))
 
 

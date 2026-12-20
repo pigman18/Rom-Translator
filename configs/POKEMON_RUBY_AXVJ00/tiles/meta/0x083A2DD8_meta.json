@@ -1,0 +1,36 @@
+{
+  "name": "naming_lab5",
+  "rom_address": "0x083A2DD8",
+  "format": "4bpp",
+  "compression": "none",
+  "raw_size": 64,
+  "sprite_size_px": [
+    16,
+    8
+  ],
+  "sprite_count": 1,
+  "tile_size_px": [
+    8,
+    8
+  ],
+  "tiles_per_sprite": 2,
+  "tile_order": "row_major",
+  "palette": {
+    "rom_address": "0x083A36C8",
+    "format": "gbapal555",
+    "bank_count": 1,
+    "palette_size": 32,
+    "colors_per_bank": 16
+  },
+  "palette_bank_per_sprite": null,
+  "use_per_sprite_bank": false,
+  "pointer_sources": [],
+  "sprites": [
+    {
+      "index": 0,
+      "file": "naming_lab5.0.png"
+    }
+  ],
+  "indexed_png": true,
+  "frame_naming": "dot"
+}

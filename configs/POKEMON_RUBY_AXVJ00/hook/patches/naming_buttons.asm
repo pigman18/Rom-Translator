@@ -1,11 +1,7 @@
 ; =============================================================================
 ; [命名键盘按钮] 0x083A2618(もどる→回退) / 0x083A2818(おわる→確定) 40x24 raw tile
-; 做法：保留日版整圈描边/B BUTTON/START 行（含 ok 的 idx14 E 环 =「おわる」脉冲高亮色），
-;       只把内圈字形换成 CN 的 回退/確定。按索引原样写入，不走 PNG（避免 idx12/idx14 同色被合并）。
-; 生成脚本：work/_nm_fixbtn/gen_bin.py
-; 选中脉冲：どもる=tag6+0x10C(idx14 邻域) おわる=tag6+0x10E; 保留 idx14 才能独立高亮。
+; 迁移（2026-12-21）：改走常规 tiles 管线，PNG/meta 在
+;   configs/<game>/tiles/naming_btn_{back,ok}.0.png + tiles/meta/0x083A2618|0x083A2818_meta.json
+;   （indexed_png=true 保留 idx12/idx14 同色不同索引，rt full 的 tiles 阶段原地导入）。
+; 本文件不再 .incbin 图形数据；选中脉冲仍由原 palette 动画（idx14）负责。
 ; =============================================================================
-.org 0x083A2618
-    .incbin "./assets/naming_btn_back.bin"
-.org 0x083A2818
-    .incbin "./assets/naming_btn_ok.bin"
