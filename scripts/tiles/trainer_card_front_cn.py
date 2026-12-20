@@ -18,7 +18,14 @@ CN 参考图：0x08E8B4E0（0x1480B）、front 0x08E8CAC0、front2 0x08E8D4C0，
      装饰条引用，不能覆盖；map 里对应格子直接写 0x01。
   2. front/front2 30 列 map 的 row5..13 用 CN 同 row 的 col0..29 覆盖，
      并把 0x59/0x69 改成 0x01。
-  3. 生成 assets/*.bin 与 patches/trainer_card_front_cn.asm。
+  3. 货币单位「元」与图鉴计数单位「只」在日版卡面是静态地图 tile
+     （JP row8/9 col15 = 円；row10/11 col15..16 = ひき）；CN 参考 map 删掉了
+     这两个静态单位，因此在此用我方 Normal 12px 字形补回：
+       元：tile 0x5D,0x5E,0x5F,0x6A，map row8/9 col15..16
+       只：tile 0x6B,0x6C,0x6D,0x6E，map row10/11 col15..16
+     这些槽在旧 tileset 中为全 0、且 front/front2/back 三张卡 map 及
+     徽章 sprite 源（0x9C..0xA3）均未使用（实测）。
+  4. 生成 assets/*.bin 与 patches/trainer_card_front_cn.asm。
 
 --preview 只做静态渲染（30→32 展开），不写任何 ROM。
 """
@@ -63,10 +70,93 @@ ASSET_FRONT = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/assets/trainer_card_front
 ASSET_FRONT2 = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/assets/trainer_card_front2_cn_map.bin"
 PATCH_ASM = ROOT / "configs/POKEMON_RUBY_AXVJ00/hook/patches/trainer_card_front_cn.asm"
 
+# Normal 12px 字库槽 0x0DB6/0x0E8C（元/只）的 16x16 4bpp 像素值；
+# F=前景(15)，E=阴影(14)，0=透明（露出背景 tile 0x01 的条纹）。
+UNIT_GLYPHS = {
+    "元": [
+        "0000000000000000",
+        "0000000000000000",
+        "00000000FE000000",
+        "0FFFFFFFFFE00000",
+        "0EEEEEEEEEE00000",
+        "0000000000000000",
+        "FFFFFFFFFFFE0000",
+        "EEEFEEFEEEEE0000",
+        "000FE0FE00000000",
+        "000FE0FE00000000",
+        "000FE0FE00FE0000",
+        "00FEE0FE00FE0000",
+        "FFEE00FFFFFE0000",
+        "EEE000EEEEEE0000",
+        "0000000000000000",
+        "0000000000000000",
+    ],
+    "只": [
+        "0000000000000000",
+        "0000000000000000",
+        "00FFFFFFFE000000",
+        "00FEEEEEFE000000",
+        "00FE0000FE000000",
+        "00FE0000FE000000",
+        "00FE0000FE000000",
+        "00FFFFFFFE000000",
+        "00EEEEEEEE000000",
+        "000FE00FE0000000",
+        "00FEE00EFE000000",
+        "0FEE0000EFE00000",
+        "FEE000000EFE0000",
+        "EE00000000EE0000",
+        "0000000000000000",
+        "0000000000000000",
+    ],
+}
+UNIT_SPECS = [
+    # (glyph, 2x2 tile slots [TL, TR, BL, BR], map_row_top, col_left)
+    ("元", [0x5D, 0x5E, 0x5F, 0x6A], 8, 15),
+    ("只", [0x6B, 0x6C, 0x6D, 0x6E], 10, 15),
+]
+
 
 def rd(rom: bytes, addr: int, size: int) -> bytes:
     off = addr - 0x08000000
     return rom[off:off + size]
+
+
+def _tile_nibble(tile: bytes, x: int, y: int) -> int:
+    b = tile[y * 4 + (x >> 1)]
+    return (b >> 4) if (x & 1) else (b & 0xF)
+
+
+def _put_tile_nibble(tile: bytearray, x: int, y: int, v: int) -> None:
+    off = y * 4 + (x >> 1)
+    b = tile[off]
+    if x & 1:
+        tile[off] = (b & 0x0F) | ((v & 0xF) << 4)
+    else:
+        tile[off] = (b & 0xF0) | (v & 0xF)
+
+
+def put_unit_tiles(tiles: bytearray, slots: list[int], glyph: str) -> None:
+    """在 2x2 tile 块中写入 12px 字形，底色沿用背景 tile 0x01 条纹。"""
+    bg = tiles[32:64]
+    rows = UNIT_GLYPHS[glyph]
+    assert len(rows) == 16 and all(len(r) == 16 for r in rows)
+    for qi, slot in enumerate(slots):
+        qx, qy = (qi & 1) * 8, (qi >> 1) * 8
+        t = bytearray(32)
+        for y in range(8):
+            for x in range(8):
+                _put_tile_nibble(t, x, y, _tile_nibble(bg, x, y))
+        for y in range(8):
+            for x in range(8):
+                v = int(rows[qy + y][qx + x], 16)
+                if v:
+                    _put_tile_nibble(t, x, y, v)
+        tiles[slot * 32:(slot + 1) * 32] = t
+
+
+def put_map_tile(m: bytearray, row: int, col: int, tile: int) -> None:
+    struct.pack_into("<H", m, row * SRC_STRIDE + col * 2, tile)
 
 
 def build() -> tuple[bytes, bytes, bytes]:
@@ -75,6 +165,9 @@ def build() -> tuple[bytes, bytes, bytes]:
     for t in LABEL_TILES:
         dst = REMAP.get(t, t)
         tiles[dst * 32:(dst + 1) * 32] = cn_tiles[t * 32:(t + 1) * 32]
+
+    for glyph, slots, _row, _col in UNIT_SPECS:
+        put_unit_tiles(tiles, slots, glyph)
 
     cn_front = rd(CN, CN_FRONT, MAP_SIZE)
     cn_front2 = rd(CN, CN_FRONT2, MAP_SIZE)
@@ -88,6 +181,11 @@ def build() -> tuple[bytes, bytes, bytes]:
                 if tile in REMAP:
                     val = (val & ~0x3FF) | REMAP[tile]
                 struct.pack_into("<H", m, row * SRC_STRIDE + col * 2, val)
+        for _glyph, slots, row, col in UNIT_SPECS:
+            put_map_tile(m, row, col, slots[0])
+            put_map_tile(m, row, col + 1, slots[1])
+            put_map_tile(m, row + 1, col, slots[2])
+            put_map_tile(m, row + 1, col + 1, slots[3])
         maps.append(bytes(m))
     return bytes(tiles), maps[0], maps[1]
 

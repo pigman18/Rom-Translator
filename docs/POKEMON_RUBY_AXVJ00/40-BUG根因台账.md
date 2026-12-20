@@ -4278,3 +4278,42 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
 - 边界/未验证：bot 场景只走带数量的普通道具路径；钥匙/招式学习器两支共用同一包装
   但未单独采集帧；`FC 14` 自定义步进仅 tm3 生效（tm0/tm1/tm2 保持原 8px）；未实机；
   未逐帧人工看完全部帧（关键帧 + 全量像素 diff）；未重跑 `battle_dialog` 等历史场景。
+
+---
+
+## 七十七、训练家卡正面货币/图鉴计数单位缺失修复（2026-12-20，未提交）
+
+- 现象：`trainer_card` 场景帧 16（当前产物）origin 显示 `151533円`、`55ひき`，
+  translated 只显示 `151533`、`55`；单位「元 / 只」均缺失。
+- 根因：训练家卡正面的单位是日版静态卡面 map 的 tile（`front @0x0838A0C0`、
+  `front2 @0x0838AA20`；`row8/9 col15` = 円 tile `0x23/0x33`，
+  `row10/11 col15..16` = ひき tiles `0x45/0x46`、`0x55/0x56`）。
+  动态数字函数 `0x080909C0`（金钱，left=(14-len),top=8）与 `0x080909F8`
+  （图鉴计数，left=(14-len),top=10）只打印数字，不追加单位。
+  之前 `scripts/tiles/trainer_card_front_cn.py` 整段复制 CN 参考 map 的
+  `row5..13`，而 CN 参考 map 已删除这两处静态单位格，导致单位消失。
+- 修复：扩展生成脚本，使用我方 Normal 12px 字库 `元`（槽 `0x0DB6`）/
+  `只`（槽 `0x0E8C`）像素值（15/14）叠加在背景 tile `0x01` 条纹上，生成
+  2×2 tile 写入未占用槽：
+  - `元`：tile `0x5D,0x5E,0x5F,0x6A`，map `row8/9 col15..16`；
+  - `只`：tile `0x6B,0x6C,0x6D,0x6E`，map `row10/11 col15..16`；
+  同步写入 `front`/`front2` 两张 map；不修改动态打印函数或文本引擎。
+  （失败记录：首版误用 `0x9C..0xA3`，与徽章 sprite 源冲突导致徽章图案损坏，
+  已换为全零且未被 front/front2/back map 与徽章 sprite 使用的 `0x5D..0x6E`。）
+- 验收：
+  - Ruby 标准构建 exit 0、`errors=0`，SHA256
+    `e9b1425e611d8c51ebe842d50dfec2385a9ab6f0ed8e4eaa33802afaa50865f1`；
+    Ruby `trainer_card/20261220T221434_950711` 39 对帧、两侧 PROVE OK、
+    exit 0；帧 3/16 显示 `151533元`、`55只`；与修复前
+    `20261220T205449_554375` 逐帧对比：14 帧变化（003–016），每帧 156 像素，
+    bbox 全为 `(120,70)-(132,98)`（仅元/只单位格），帧 017–039 0 差，
+    徽章图标保持原样。对照图
+    `images/POKEMON_RUBY_AXVJ00/trainer_card_units_20261220.png`；文档
+    `docs/POKEMON_RUBY_AXVJ00/117-训练家卡正面单位元只修复-20261220.md`。
+  - Sapphire 标准构建 exit 0、`errors=0`，SHA256
+    `9acc2cc924180782f506d399bcb38525e226d1cf94854f7aab984b1a20156530`；
+    port 映射地址（tiles `0x08388510`、front `0x0838A0A4`、front2 `0x0838AA04`）
+    与生成资产逐字节一致。
+- 边界：Sapphire 无 `trainer_card` bot 场景，未做该画面逐帧采集；仅以当前
+  6 位金钱/2 位图鉴计数存档验收，未另构造 1/3 位计数存档；旧 `start_menu.asm`
+  的动态「只」补丁属于其他计数路径，未改动。
