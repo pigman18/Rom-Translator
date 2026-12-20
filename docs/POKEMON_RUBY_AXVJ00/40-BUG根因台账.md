@@ -4310,10 +4310,57 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
     徽章图标保持原样。对照图
     `images/POKEMON_RUBY_AXVJ00/trainer_card_units_20261220.png`；文档
     `docs/POKEMON_RUBY_AXVJ00/117-训练家卡正面单位元只修复-20261220.md`。
-  - Sapphire 标准构建 exit 0、`errors=0`，SHA256
-    `9acc2cc924180782f506d399bcb38525e226d1cf94854f7aab984b1a20156530`；
-    port 映射地址（tiles `0x08388510`、front `0x0838A0A4`、front2 `0x0838AA04`）
-    与生成资产逐字节一致。
-- 边界：Sapphire 无 `trainer_card` bot 场景，未做该画面逐帧采集；仅以当前
-  6 位金钱/2 位图鉴计数存档验收，未另构造 1/3 位计数存档；旧 `start_menu.asm`
-  的动态「只」补丁属于其他计数路径，未改动。
+
+---
+
+## 七十八、训练家卡背面标签美版风格与固定缓冲截断修复（2026-12-21，未提交）
+
+- 现象：背面六条标签改为美版风格长译文后显示乱码/只显示前 3 字/整行空白，
+  且两处长标签被插入 `FE` 换行。GDB `MenuPrint` 采集
+  `20261220T233158_554455` 显示传入 `Menu_PrintText` 的栈缓冲只有前 3 个
+  F7 token，后面是栈残留字节。
+- 根因：
+  1. 六个标签函数先 `memcpy(sp, ptr, 固定长度)` 到栈缓冲：
+     `0x08090B58` 13B/栈0x10、`0x08090C14` 20B/栈0x14、`0x08090CA0`
+     20B/栈0x14、`0x08090D2C` 17B/栈0x14、`0x08090D94` 23B/栈0x18、
+     `0x08090DF4` 11B/栈0x0C；原长度只够日文 1B 编码，中文 F7 4B 被截断。
+  2. `UI-训练卡` 模块未设 `word_count`，`wrap_text` 默认 14 且把空格计 1 单位，
+     导致两条带空格长标签插入 `\n`（编码 `FE`）。
+  3. 日版 PCS font3 的 `0x2D` 是假名 `を`（US charmap `2D=&` 不适用 JP 字体），
+     译文 ASCII `&` 会显示成假名；改用中文字库 F7 全角 `＆`（槽 `1E98`）。
+- 修复：
+  - 新增 `configs/POKEMON_RUBY_AXVJ00/hook/patches/trainer_card_back_labels.asm`
+    （`main.asm` 引入）：六函数栈/拷贝改 0x60；宝可方块值列 `0x08090DE2`
+    left 0x13→0x17（右对齐 x=224）；日版「回/人」后缀绘制和其它值列保持
+    原样。Ruby/Sapphire 该段地址映射 delta=0。
+  - 两版 `texts.json`/`texts_translated.json` 六条译文改为
+    `初次登入名人堂耗时` / `连接对战战绩胜      负/` / `宝可梦交换` /
+    `(与朋友)制作的宝可方块数` / `(连接)华丽大赛 胜场` /
+    `对战塔  胜/     ＆连胜`，`UI-训练卡` 加 `word_count=32`。
+- 验收：
+  - Ruby 标准构建 exit 0、`rows_writer errors=0`，SHA256
+    `0a3dfc14b7920a78db8ddb9535b69e112b20b096b97575136d4d14ab745107e6`；
+    Sapphire 标准构建 exit 0、`rows_writer errors=0`，SHA256
+    `df83ec015b5e98d380277d9ef9f5925aab5390878de76b753d65a3d20a71867b`。
+  - Ruby `trainer_card/20261221T000644_611521`、Sapphire
+    `trainer_card/20261221T000914_471424`（均 `all_trainer_card.sav`）：
+    各 39 对帧、两侧 PROVE OK、exit 0；两版 39/39 帧 0 像素差；帧 27 显示
+    `初次登入名人堂耗时`、`连接对战战绩胜 12回 负/ 3回`、`宝可梦交换 8回`、
+    `（与朋友）制作的宝可方块数 15`、`（连接）华丽大赛 胜场 3回`、
+    `对战塔 胜/ 35回 ＆连胜 7人`，无截断/无与数字重叠。
+  - Ruby 默认 `trainer_card.sav` 采集 `20261221T001453_731172`：39 对帧、
+    exit 0；帧 27 仅「宝可梦交换 5回」显示，其余零统计行隐藏。
+  - 与旧基线 `trainer_card/20261220T223843_307910` 全 39 帧 diff：仅背面
+    017–027 变化，每帧 4695 像素，bbox `(24,46)-(222,137)`；其余帧 0 差。
+  - 说明图 `images/POKEMON_RUBY_AXVJ00/trainer_card_back_labels_20261221.png`、
+    `images/POKEMON_SAPP_AXPJ00/trainer_card_back_labels_20261221.png`（两图
+    逐字节一致，SHA256 `4bb10f34…`）；制图脚本
+    `scripts/scene/build_trainer_card_back_sheet.py`；Sapphire 新增场景
+    `bot/scenes/POKEMON_SAPP_AXPJ00/trainer_card.lua` 与
+    `saves/trainer_card.sav`。
+  - 文档：`docs/POKEMON_RUBY_AXVJ00/118-训练家卡背面标签美版风格与防截断修复-20261220.md`、
+    `docs/POKEMON_SAPP_AXPJ00/03-训练家卡场景与背面标签同步-20261220.md`。
+- 边界/未验证：未实机；未单独构造 4 位数值或部分统计非零组合存档；未逐帧
+  人工看完全部帧（全量 39 帧 diff + 说明图/关键帧 16/27 查看）；未重跑
+  其他历史场景；Sapphire 未单独跑默认 `trainer_card.sav`；外部 reviewer
+  子代理因 API 模型配额失败，无独立审查结论。

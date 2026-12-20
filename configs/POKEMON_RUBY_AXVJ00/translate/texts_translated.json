@@ -30004,7 +30004,7 @@
   {
     "status": 200,
     "original": "ともだちと つくった ポロック      こ",
-    "translated": "宝可方块"
+    "translated": "(与朋友)制作的宝可方块数"
   },
   {
     "status": 200,
@@ -30014,7 +30014,7 @@
   {
     "status": 200,
     "original": "ともだちとコンテスト ゆうしょう",
-    "translated": "华丽大赛"
+    "translated": "(连接)华丽大赛 胜场"
   },
   {
     "status": 200,
@@ -33006,7 +33006,7 @@
   {
     "status": 200,
     "original": "はじめての でんどういり",
-    "translated": "名人堂"
+    "translated": "初次登入名人堂耗时"
   },
   {
     "status": 200,
@@ -48487,7 +48487,7 @@
   {
     "status": 200,
     "original": "ケーブルたいせん かち      まけ",
-    "translated": "连线 胜 负"
+    "translated": "连接对战战绩胜      负/"
   },
   {
     "status": 404,
@@ -58079,7 +58079,7 @@
   {
     "status": 200,
     "original": "バトルタワー かち      かちぬき",
-    "translated": "对战 胜 负"
+    "translated": "对战塔  胜/     ＆连胜"
   },
   {
     "status": 200,
@@ -62776,7 +62776,7 @@
   {
     "status": 200,
     "original": "ポケモンを こうかん",
-    "translated": "交换"
+    "translated": "宝可梦交换"
   },
   {
     "status": 200,

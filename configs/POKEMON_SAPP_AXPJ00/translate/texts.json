@@ -62,7 +62,8 @@
       "type": "scan",
       "write": {
         "space_pad": true
-      }
+      },
+      "word_count": 32
     },
     "特性名": {
       "label": "词条·特性",
@@ -1488,7 +1489,7 @@
       "byte_length": 13,
       "original": "はじめての でんどういり",
       "original_hex": "1a 3d 22 13 19 00 44 2e 45 03 02 28 ff",
-      "translated": "",
+      "translated": "初次登入名人堂耗时",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x08090B80"
@@ -1504,7 +1505,7 @@
       "byte_length": 20,
       "original": "ケーブルたいせん かち      まけ",
       "original_hex": "59 ae 98 79 10 02 0e 2e 00 06 11 00 00 00 00 00 00 1f 09 ff",
-      "translated": "",
+      "translated": "连接对战战绩胜      负/",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x08090C4C"
@@ -1520,7 +1521,7 @@
       "byte_length": 20,
       "original": "バトルタワー かち      かちぬき",
       "original_hex": "96 64 79 60 7c ae 00 06 11 00 00 00 00 00 00 06 11 17 07 ff",
-      "translated": "",
+      "translated": "对战塔  胜/     ＆连胜",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x08090CD8"
@@ -1536,7 +1537,7 @@
       "byte_length": 17,
       "original": "ともだちとコンテスト ゆうしょう",
       "original_hex": "14 23 41 11 14 5a 7e 63 5d 64 00 25 03 0c 36 03 ff",
-      "translated": "",
+      "translated": "(连接)华丽大赛 胜场",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x08090D5C"
@@ -1552,7 +1553,7 @@
       "byte_length": 23,
       "original": "ともだちと つくった ポロック      こ",
       "original_hex": "14 23 41 11 14 00 12 08 50 10 00 9f 7b a0 58 00 00 00 00 00 00 0a ff",
-      "translated": "",
+      "translated": "(与朋友)制作的宝可方块数",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x08090DBC"
@@ -1568,7 +1569,7 @@
       "byte_length": 11,
       "original": "ポケモンを こうかん",
       "original_hex": "9f 59 73 7e 2d 00 0a 03 06 2e ff",
-      "translated": "",
+      "translated": "宝可梦交换",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x08090E24"
