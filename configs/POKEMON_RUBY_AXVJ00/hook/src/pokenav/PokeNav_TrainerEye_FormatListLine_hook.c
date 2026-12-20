@@ -8,8 +8,10 @@
  * 日文 1B≈1 格：短职业靠尾部 0x00 垫出与名字的列缝。
  * F7 一字 4B：长职业耗尽 width=10 后不再垫 →「香氛姐姐弥生」粘连。
  *
- * 本钩：完整拷职业后按 GetStringWidth 垫到 CLASS_COL_PX（1+10 格=88px），
- * 再拷名。缓冲仍写调用方 dest（blk+0x878C 起至下一字段约 64B 可用）。
+ * 本钩：完整拷职业后按 GetStringWidth 把名字右对齐到 LINE_FIT_PX（124px）：
+ * 按目标右端反推名字起点，用 8px 空格与 12px 空字形 token 补齐到任意 4px
+ * 步进（右端精确对齐）；职业与名字之间至少保留 CLASS_GAP_PX。缓冲仍写
+ * 调用方 dest（blk+0x878C 起至下一字段约 64B 可用）。
  */
 #include "game.h"
 
@@ -23,11 +25,10 @@ typedef void (*string_fill_t)(uint8_t *dest, uint32_t fill, uint32_t n);
 
 #define CLASS_STRIDE     0x2Cu
 #define TRAINER_STRIDE   0x20u
-#define CLASS_COL_PX     88u   /* 前导空格 8px + 10 格 ×8 */
 /* 右栏约 (13..28)×8px；整行垫满才能靠空格/Blank 短清长 */
 #define LINE_COL_PX      120u
 /* 红条标题宽 128px / 列表行可用约 136px；整行（含前导空格）留 4px 边距，
- * 5 字名（小枫与小南）与 7 字职业（铁人三项运动员）按内容动态挪名字列。 */
+ * 名字右对齐到该右端；职业超宽时以 CLASS_GAP_PX 为最小间隔。 */
 #define LINE_FIT_PX      124u
 #define CLASS_GAP_PX     8u
 #define NAME_MAX_BYTES   48u
@@ -73,7 +74,6 @@ void PokeNav_TrainerEye_FormatListLine_hook_C(uint8_t *dest, uint32_t index)
     unsigned name_w;
     unsigned name_col;
     unsigned min_col;
-    unsigned max_col;
     uint8_t *class_base;
     uint8_t *trainer_base;
     unsigned di;
@@ -106,24 +106,33 @@ void PokeNav_TrainerEye_FormatListLine_hook_C(uint8_t *dest, uint32_t index)
     di = copy_pcs(dest, di, class_str, LINE_MAX);
     dest[di] = 0xFF;
 
-    /* 名字列：默认原版 88px；职业超宽（7 字 84px+前导 8px）时至少留 8px 缝，
-     * 名字超宽（4/5 字）时把名字列左移，使整行不超过 LINE_FIT_PX。 */
+    /* 名字右对齐：目标右端 LINE_FIT_PX，反推名字起点。空格 8px 只能落在
+     * 8px 网格；为精确补齐 4px 相位差，必要时插入中文字库未映射空槽
+     * F7 00 1E AB（0x1BAB，12px 空字模），8a+12b 可达任意 4px 步进。
+     * 职业与名字间至少保留 CLASS_GAP_PX；超长组合回退到最小间隔。 */
     class_w = GetStringWidth(dest, LINE_MAX);
     name_w = GetStringWidth(name_str, NAME_MAX_BYTES);
     min_col = class_w + CLASS_GAP_PX;
-    max_col = (LINE_FIT_PX > name_w) ? (LINE_FIT_PX - name_w) : CLASS_COL_PX;
-    name_col = CLASS_COL_PX;
+    name_col = (LINE_FIT_PX > name_w) ? (LINE_FIT_PX - name_w) : min_col;
     if (name_col < min_col)
         name_col = min_col;
-    if (name_col > max_col)
-        name_col = max_col;
-    if (name_col < min_col)
-        name_col = min_col;
+    if (name_col > class_w) {
+        unsigned delta = name_col - class_w;
+        unsigned units = delta >> 2; /* 4px 单位；宽度均为 4px 倍数 */
 
-    while (GetStringWidth(dest, LINE_MAX) < name_col &&
-           di + 2u < LINE_MAX) {
-        dest[di++] = 0x00;
-        dest[di] = 0xFF;
+        if ((units & 1u) != 0u && di + 5u < LINE_MAX) {
+            dest[di++] = 0xF7u;
+            dest[di++] = 0x00u;
+            dest[di++] = 0x1Eu;
+            dest[di++] = 0xABu;
+            dest[di] = 0xFFu;
+            units -= 3u;
+        }
+        while (units >= 2u && di + 2u < LINE_MAX) {
+            dest[di++] = 0x00u;
+            dest[di] = 0xFFu;
+            units -= 2u;
+        }
     }
 
     di = copy_pcs(dest, di, name_str, LINE_MAX);

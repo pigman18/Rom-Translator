@@ -4400,3 +4400,31 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
     `docs/POKEMON_SAPP_AXPJ00/04-选美菜单译文同步与窗口宽度验收-20261221.md`。
 - 边界/未验证：未实机；宽度函数其他调用者（drawboxtext/PC menu 等）未逐场景
   回归；Ruby 同场景底部提示框仍为日文（既有独立问题，Sapphire 为中文），本次未改。
+
+
+---
+
+## 八十、训练家之眼列表/详情标题人名右对齐（2026-12-21，未提交）
+
+- 现象：训练家之眼列表右栏 2 字名右端 112px、3 字名约 128px，不齐；第一版
+  8px 空格右对齐后仍因 12px 汉字/8px 空格奇偶相位差分成 120/124px 两档。
+- 根因：`PokeNav_TrainerEye_FormatListLine_hook_C` 名字列固定 88px 左对齐，
+  并受 8px 向上取整影响；名字来自全局 gTrainers 表，不能靠改译文补空格。
+- 修法：hook 以 `LINE_FIT_PX=124` 为右端反推名字起点，组合 8px PCS 空格与
+  12px 空字形 token `F7 00 1E AB`（槽 0x1BAB，未映射全零槽）实现 4px 步进，
+  右端精确对齐；保留 `CLASS_GAP_PX=8` 最小间隔；列表与详情红条标题同步生效。
+- 验收：
+  - 两版 `hook/out/game.bin` 28,176B（Ruby `f3524bc7…`、Sapphire `1851ee9b…`）；
+    Ruby 标准构建 SHA256 `df2ec811a1cb90a81a843523f1311f7110fbf20676417914a1bebe7d18161ec2`，
+    Sapphire `c5c56a63af8ecb7e7ca5d491345d61e4fa39ceac5c0c4d87970641b17f02399f`，
+    两版 exit 0、errors=0。
+  - Ruby `nav_trainer_eye_all/20261221T013512_025271` 207 对帧、PROVE OK、
+    exit 0；41 个列表帧右栏裁图 3 张联系图 + 41 个详情标题裁图 3 张联系图
+    逐项查看；帧 033 各行文字右端均为 x=227，名字右对齐无越界/粘连。
+  - Sapphire `navigator/20261221T013650_241118` 200 对帧、PROVE OK、exit 0；
+    帧 113 列表名字右对齐已查看。
+  - 说明图 `images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261221.png`
+    （SHA256 `c9f056d0…`；旧 20261218 图删除，文档 101/102 图路径同步）；
+    文档 `docs/POKEMON_RUBY_AXVJ00/120-训练家之眼人名右对齐修复-20261221.md`。
+- 边界/未验证：未实机；空字形 token 依赖槽 0x1BAB 保持全零未映射；未重跑
+  其他历史场景；Sapphire 未跑全 41 项逐项详情。
