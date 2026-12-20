@@ -4482,3 +4482,33 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
     `docs/POKEMON_RUBY_AXVJ00/122-训练家之眼左栏地点名精确右对齐-20261221.md`。
 - 边界/未验证：未实机；空字形 token 依赖槽 0x1BAB 保持全零；未重跑其他历史
   场景；Sapphire 未跑 69 项训练家之眼全列表。
+
+
+---
+
+## 八十三、战斗「已在场」提示空白与换行异常（2026-12-21，数据修复）
+
+- 现象：战斗选当前场上宝可梦 → 子菜单点「替换」→ 先空白消息框，再显示
+  「已经在战斗中出场」换行「了!」。
+- 根因（数据层）：条目 `axvj_e1a78c4bb09f`（`0x083EA16C`）原文
+  `\02は すでに\nせんとうに でています\CC09`，译文为
+  `\CC09已经在战斗中出场\n了!\CC09`：句首 `\02` 参数丢失被写成 `\CC09`
+  （`FC09` 暂停码）导致先空白停顿；硬换行位置也把「了!」孤立到第二行。
+- 美版汉化参考：US 原串地址 `0x40efff`；汉化 ROM 同地址解码为
+  `\02\n已经在战斗了！\CC09`，画面第一行名字、第二行「已经在战斗了！」。
+  两版目标译文同步改为 `\02\n已经在战斗了！\CC09`。
+- 同类修复：两版 `texts_translated.json` 中 `fix_param_loss.py` A 组 15 条
+  句首 `\CC09` 恢复为原文 `\02`（`--dry-run` 现为 A=0，B=18/C=4 未动）。
+- 场景：修改 `battle_already_out.lua`（删 RNG poke，默认存档改
+  `summary_status_icons.sav`），新增 `scripts/scene/build_battle_already_out_sheet.py`、
+  说明图 `images/POKEMON_RUBY_AXVJ00/battle_already_out_20261221.png`。
+- 验收：Ruby 标准构建 exit 0，产物 SHA256
+  `7cf6e59a6992ecfffb67fe6ced9d3f01787815a728653f6bc66a297691bf433c`；
+  Sapphire 标准构建 exit 0，产物 SHA256
+  `baaee7a8481981fa8b1f2a8b27dfd2b316c804b393bc39a4fa5c272dc9b0210b`；
+  Ruby `battle_already_out/20261221T033057_885423` 165 对帧、PROVE OK、
+  exit 0，帧 062–126 消息区 0 空白帧，帧 090 显示「火焰鸡 / 已经在战斗了！」；
+  美版汉化参考 `20261221T032731_438716` 帧 090 布局一致。详见
+  `docs/POKEMON_RUBY_AXVJ00/125-战斗已在场提示空白与换行修复-20261221.md`。
+- 边界：同批恢复 `\02` 的其余 14 条未逐条进场景验证；Sapphire 无该 bot 场景；
+  C 组 4 条未改；未实机。

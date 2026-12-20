@@ -1806,7 +1806,7 @@
   {
     "status": 200,
     "original": "\\02と \\03は\nあいしょうが わるかった！\n\n\\03は おぼえられない！\\CC09",
-    "translated": "\\CC09和\\03相性不\\n好!\\p无法学会\\03!\\CC09"
+    "translated": "\\02和\\03相性不\\n好!\\p无法学会\\03!\\CC09"
   },
   {
     "status": 200,
@@ -1851,12 +1851,12 @@
   {
     "status": 200,
     "original": "\\02の\nこんらんが とけた\\CC09",
-    "translated": "\\CC09的混乱状态解除\\n了!\\CC09"
+    "translated": "\\02的混乱状态解除\\n了!\\CC09"
   },
   {
     "status": 200,
     "original": "\\02の\nやけどが なおった\\CC09",
-    "translated": "\\CC09的灼伤痊愈了!\\CC09"
+    "translated": "\\02的灼伤痊愈了!\\CC09"
   },
   {
     "status": 200,
@@ -1871,7 +1871,7 @@
   {
     "status": 200,
     "original": "\\02の\nメロメロが とけた\\CC09",
-    "translated": "\\CC09的着迷状态解除\\n了!\\CC09"
+    "translated": "\\02的着迷状态解除\\n了!\\CC09"
   },
   {
     "status": 200,
@@ -1921,12 +1921,12 @@
   {
     "status": 200,
     "original": "\\02の からだの\nこおりが とけた\\CC09",
-    "translated": "\\CC09身上的冰冻融化\\n了!\\CC09"
+    "translated": "\\02身上的冰冻融化\\n了!\\CC09"
   },
   {
     "status": 200,
     "original": "\\02の からだの\nしびれが とれた\\CC09",
-    "translated": "\\CC09的身体麻痹解除\\n了!\\CC09"
+    "translated": "\\02的身体麻痹解除\\n了!\\CC09"
   },
   {
     "status": 200,
@@ -1946,7 +1946,7 @@
   {
     "status": 200,
     "original": "\\02の どくは\nきれい さっぱり なくなった！\\CC09",
-    "translated": "\\CC09的中毒状态完全解\\n除了!\\CC09"
+    "translated": "\\02的中毒状态完全解\\n除了!\\CC09"
   },
   {
     "status": 200,
@@ -2021,7 +2021,7 @@
   {
     "status": 200,
     "original": "\\02の ポケモンは じぶんの\nポケモンと いれかえることは できません！\\CC09",
-    "translated": "\\CC09的宝可梦不能和自\\n己的宝可梦交换!\\CC09"
+    "translated": "\\02的宝可梦不能和自\\n己的宝可梦交换!\\CC09"
   },
   {
     "status": 200,
@@ -2071,12 +2071,12 @@
   {
     "status": 200,
     "original": "\\02は\nけんこうになった！\\CC09",
-    "translated": "\\CC09变得健康了!\\CC09"
+    "translated": "\\02变得健康了!\\CC09"
   },
   {
     "status": 200,
     "original": "\\02は\nげんきを とりもどした！\\CC09",
-    "translated": "\\CC09恢复了活力!\\CC09"
+    "translated": "\\02恢复了活力!\\CC09"
   },
   {
     "status": 200,
@@ -2121,7 +2121,7 @@
   {
     "status": 200,
     "original": "\\02は\nめを さました\\CC09",
-    "translated": "\\CC09睁开了眼睛!\\CC09"
+    "translated": "\\02睁开了眼睛!\\CC09"
   },
   {
     "status": 200,
@@ -2231,17 +2231,17 @@
   {
     "status": 200,
     "original": "\\02は すでに\nせんたく されています\\CC09",
-    "translated": "\\CC09已经被选中了!\\CC09"
+    "translated": "\\02已经被选中了!\\CC09"
   },
   {
     "status": 200,
     "original": "\\02は すでに\nせんとうに でています\\CC09",
-    "translated": "\\CC09已经在战斗中出场\\n了!\\CC09"
+    "translated": "\\02\n已经在战斗了！\\CC09"
   },
   {
     "status": 200,
     "original": "\\02は たたかうための\nげんきが のこっていません！\\CC09",
-    "translated": "\\CC09已经没有继续战斗\\n的体力了!\\CC09"
+    "translated": "\\02已经没有继续战斗\\n的体力了!\\CC09"
   },
   {
     "status": 200,
@@ -2261,7 +2261,7 @@
   {
     "status": 200,
     "original": "\\02は なにも\nどうぐを もって いません！\\CC09",
-    "translated": "\\CC09什么道具都没有携\\n带!\\CC09"
+    "translated": "\\02什么道具都没有携\\n带!\\CC09"
   },
   {
     "status": 200,

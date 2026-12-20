@@ -38,7 +38,7 @@ hook/
 │       ├── hooks_origin.s
 │       ├── DrawOptionMenuChoice_entry.s
 │       └── DrawOptionMenuChoice_hook.c
-├── assets/                   # 补丁/钩子 incbin 的二进制资产
+├── assets/                   # 补丁/钩子 incbin 的二进制资产（清单见 docs/POKEMON_RUBY_AXVJ00/124-hook-assets清单说明-20261221.md）
 ├── include/                  # C 共享头（game.h / text_*.h）
 ├── link/game.ld              # gcc 链接脚本（VMA 0x08800000）
 ├── out/                      # 预编产物：game.bin / game_syms.asm（勿手改；game.map 为构建中间产物，不入库）

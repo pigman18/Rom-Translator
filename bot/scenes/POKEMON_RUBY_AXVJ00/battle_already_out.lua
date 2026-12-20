@@ -10,13 +10,9 @@ local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")
                  .. "/scenes/" .. os.getenv("BOT_GAME_ID") .. "/_lib.lua")
 local api = L.new()
 
-local ADDR_RNG = 0x03004818
-local FIXED_RNG = 0x0000AAAA
-
 L.preamble(api)
 api.shot("ov_overworld")
 
-api.poke{ { addr = ADDR_RNG, width = 4, value = FIXED_RNG, note = "钉 RNG" } }
 api.hunt{ dir = "DOWN", x = 68, y = 7, steps = 40, timeout = 120 }
 
 api.await{ any_of = { 0x0000, 0xBF40 }, timeout = 1200, tag = "battle" }
