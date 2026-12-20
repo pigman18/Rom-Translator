@@ -1,0 +1,21 @@
+; ============================================================================
+; pc_item_name_spacing.asm — PC 道具列表名称列 FC14 半角色距包装
+; ----------------------------------------------------------------------------
+; 列表三处 Menu_PrintText 调用点（JP 0x08135776 / 0x081357A8 / 0x081357C8）
+; 原 r0=名称串 / r1=left / r2=row，改跳 0x081B50D8 跳板 → C 包装函数：
+; 在名称串前后包 FC 14 06 / FC 14 00 后原样调用 Menu_PrintText。
+; 跳板槽 0x081B50D8 原为 NickSlot2_Tramp（与 0x081B504C NickSlot_Tramp
+; 目标相同）；0x0811C7AA 已改为直接 bl NickSlot_Tramp，槽位腾出。
+; ============================================================================
+.org 0x08135776
+    bl ItemStorage_PrintItemName_Tramp
+.org 0x081357A8
+    bl ItemStorage_PrintItemName_Tramp
+.org 0x081357C8
+    bl ItemStorage_PrintItemName_Tramp
+
+.org 0x081B50D8
+ItemStorage_PrintItemName_Tramp:
+    ldr r3, =(ItemStorage_PrintItemName_C | 1)
+    bx r3
+    .pool

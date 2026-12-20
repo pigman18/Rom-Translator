@@ -26,6 +26,7 @@
 #define FC_SHIFT_TILE_X  14u
 #define FC_SHIFT_TILE_Y  15u
 #define FC_CLEARWINDOW   16u
+#define FC_PCS_SPACING   0x14u  /* 半角 PCS 步进（pokeruby MIN_LETTER_SPACING） */
 
 /* 状态值（与日版 RunTextPrinter / ProcessTextState 一致） */
 enum {
@@ -144,10 +145,13 @@ static int grid_ext_ctrl(TextPrinter *win, const uint8_t *text, uint16_t next)
     case FC_CLEARWINDOW:
         win_set_u16(win, WIN_TEXT_INDEX, (uint16_t)(p + 2u));
         return 2;
+    case FC_PCS_SPACING:
+        win_set_u8(win, WIN_PCS_SPACING, text[p]);
+        win_set_u16(win, WIN_TEXT_INDEX, (uint16_t)(p + 1u));
+        return 2;
     case 0x11u:
     case 0x12u:
     case 0x13u:
-    case 0x14u:
         win_set_u16(win, WIN_TEXT_INDEX, (uint16_t)(p + 1u));
         return 2;
     case 0x15u:
@@ -166,7 +170,7 @@ unsigned fc_arg_count(uint8_t t)
     case FC_FG: case FC_BG: case FC_SHADOW: case FC_PALETTE:
     case FC_FONT: case FC_PAUSE: case FC_SHIFT_TILE_X:
     case FC_SHIFT_TILE_Y: case FC_ESCAPE:
-    case 0x11u: case 0x12u: case 0x13u: case 0x14u:
+    case 0x11u: case 0x12u: case 0x13u: case FC_PCS_SPACING:
         return 1u;
     case FC_ALLCOLORS: return 3u;
     case FC_PLAYBGM: case FC_PLAYSE: return 2u;

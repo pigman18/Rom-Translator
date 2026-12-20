@@ -79,10 +79,8 @@ SummaryPanel_via:
 .pool
 
 ; 跳板放在 0x081B50F0（EggNameCopy 已停用后的空闲 8B 槽）。
-; ★★ 不能放 0x081B50D8：那里是战斗 NickSlot2_Tramp（0x0811C7AA 的取名字入口，
-;    契约 r0=mon / r1=2 / r2=dst）。279c0af 曾把本跳板放在 0x081B50D8，
-;    覆盖了 NickSlot2_Tramp，导致战斗菜单名用错契约（r1=2 当 dst）→ 软重置
-;    （BUG-33）。0x081B50D8 必须留给 battle/hooks_origin.s 的 NickSlot2_Tramp。
+; 0x081B50D8 槽已归还：0x0811C7AA 改为直接 bl 0x081B504C NickSlot_Tramp
+; （两处跳板原本目标相同），该 8B 现供 pc_item_name_spacing.asm 使用。
 .org 0x081B50F0
 NickSummary_Tramp:
     ldr r3, =(GetMonNickname_Hook | 1)

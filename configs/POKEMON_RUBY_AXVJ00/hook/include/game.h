@@ -104,6 +104,7 @@ struct GlyphBuffer {
 #define WIN_FONTNUM         0x0A  /* legacy alias = textMode */
 #define WIN_FONTNUM_REAL    0x0B
 #define WIN_DELAY           0x09  /* FC 08 Pause 的节拍计数（sub_8003110 反汇编定案） */
+#define WIN_PCS_SPACING     0x08  /* FC 14 半角步进（Text_InitWindow 已清零；0=8px） */
 #define WIN_COLOR_C         0x0C
 #define WIN_COLOR_D         0x0D
 #define WIN_COLOR_E         0x0E

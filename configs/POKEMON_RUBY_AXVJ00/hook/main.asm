@@ -56,6 +56,7 @@
 .include "./patches/hall_of_fame_name.asm"
 .include "./patches/box_panel.asm"
 .include "./patches/pc_storage_zh.asm"
+.include "./patches/pc_item_name_spacing.asm"
 .include "./patches/pcbox_boxname.asm"
 .include "./patches/battle_textbuff2_reloc.asm"
 .include "./patches/stringvar_buffers_reloc.asm"

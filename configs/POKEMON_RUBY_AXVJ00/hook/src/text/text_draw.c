@@ -41,6 +41,20 @@ int grid_is_tm3(TextPrinter *win)
     return win_u8(win, WIN_TEXTMODE) == 3u && !grid_is_buffered(win);
 }
 
+/* FC 14 只缩短半角(PCS)步进；中文 12px 不变。仅 tm3 的像素游标
+ * 支持自定义步进；其余 mode 保持原 8px 语义。0/超界回退 8px。 */
+static unsigned grid_pcs_advance(TextPrinter *win)
+{
+    unsigned sp;
+
+    if (!grid_is_tm3(win))
+        return CHS_GLYPH_ADVANCE_JP_PX;
+    sp = (unsigned)win_u8(win, WIN_PCS_SPACING);
+    if (sp == 0u || sp > CHS_GLYPH_ADVANCE_JP_PX)
+        return CHS_GLYPH_ADVANCE_JP_PX;
+    return sp;
+}
+
 static int grid_setup(TextPrinter *win, GridTarget *t, unsigned phase)
 {
     const uint8_t *tpl = win_template(win);
@@ -676,7 +690,7 @@ static void grid_space_tm3(TextPrinter *win, unsigned phase, unsigned width_px)
     (void)width_px;
     win_set_u8(win, WIN_CURSOR_TILE_X,
                (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + 1u));
-    wpx = grid_tm3_wpx(win) + CHS_GLYPH_ADVANCE_JP_PX;
+    wpx = grid_tm3_wpx(win) + grid_pcs_advance(win);
     grid_tm3_wpx_set(win, wpx);
     win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(wpx >> 3));
 }
@@ -685,7 +699,7 @@ static void grid_space_tm3(TextPrinter *win, unsigned phase, unsigned width_px)
 static void grid_skip_tm3(TextPrinter *win, GridTarget *t,
                           unsigned delta, unsigned wpx)
 {
-    unsigned w = wpx + CHS_GLYPH_ADVANCE_JP_PX;
+    unsigned w = wpx + grid_pcs_advance(win);
 
     (void)t;
     (void)delta;
@@ -817,9 +831,11 @@ static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
     uint8_t fn, fg, bg, sh;
     int shadowed;
     unsigned sx, sy, ncols, delta;
+    unsigned adv_px = grid_pcs_advance(win);
 
+    /* 字模本体保持 8px 覆盖范围；只有步进按 FC 14 缩短。 */
     ncols = (phase + CHS_GLYPH_ADVANCE_JP_PX + 7u) >> 3;
-    delta = (phase + CHS_GLYPH_ADVANCE_JP_PX) >> 3;
+    delta = (phase + adv_px) >> 3;
 
     if (glyph == 0x00u) {
         /* buffered 窗（tm2）：空格就是「画空白字模」——必须真的把本格
@@ -883,7 +899,7 @@ static void grid_draw_pcs(TextPrinter *win, uint8_t glyph, unsigned phase,
             grid_pair_set(p, dx & 7u, sy, nv);
         }
     }
-    ops->emit(win, &t, p0, p1, ncols, delta, phase, width_px, 0u);
+    ops->emit(win, &t, p0, p1, ncols, delta, phase, width_px, adv_px);
 }
 
 /* =====================================================================

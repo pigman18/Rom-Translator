@@ -154,7 +154,7 @@ MonName_HealthboxCopy_CopyCellsAlt_Tramp:
 ; 进入本 hook 时（0x0811C7AA 处）：r0=mon, r1=2, r2=sp(dst)
 ; 与 NickSlot_Hook 契约完全一致，直接复用。
 .org 0x0811C7AA
-    bl NickSlot2_Tramp
+    bl NickSlot_Tramp
 
 ; ★★ 2026-11-28：解除 StringGetEnd10 的 13 字节硬上限（4 字名被截断）★★
 ;
@@ -320,12 +320,6 @@ StrEndUnlim_Tramp:
 
 .org 0x081B504C
 NickSlot_Tramp:
-    ldr r3, =(NickSlot_Hook | 1)
-    bx  r3
-.pool
-
-.org 0x081B50D8
-NickSlot2_Tramp:
     ldr r3, =(NickSlot_Hook | 1)
     bx  r3
 .pool

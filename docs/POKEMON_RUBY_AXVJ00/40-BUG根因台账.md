@@ -4229,3 +4229,52 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
     其余 Sapphire 场景未逐项跑。
 - 边界/未验证：未实机；`ui_sweep` 296 帧未逐帧人工看完；tm0 无专门场景逐帧验收；
   未修 `page_sweep` 脚本与 `battle_dialog` 时序失败。
+
+---
+
+## 七十六、PC 道具列表名称列 72px 溢出与 FC14 半角步进（2026-12-20，未提交）
+
+- 现象：用户截图与 `pc_item_storage` 修复前采集帧 067/103 的电脑道具列表首行
+  `▶PP多项全补剂× 21` / `▶PP多项全补剂× 11` 中，「剂」压到数量列 `×`（x200 起），
+  PP 名称越出名称列。
+- 根因：PC 列表名称列左 x128（`left=0x10`）、可用 72px；数量列 helper
+  `0x080A071C` 左 x200（`left=0x19`）。中文 12px + PCS 默认 8px 下
+  `PP`（16）+ 5 汉字（60）=76px > 72px。PC 列表三处名称打印
+  `0x08135776/0x081357A8/0x081357C8` 都调用 `Menu_PrintText @0x0806F16C`；
+  `text_control.c::grid_ext_ctrl` 将原版 `FC 0x14`（pokeruby
+  `EXT_CTRL_CODE_MIN_LETTER_SPACING`）当作普通单参控制码跳过，tm3 的
+  `grid_draw_pcs`/`grid_emit_tm3` 固定 PCS advance=8px。
+- 第三方对照（只读）：`roms/translated/红宝石日版汉化0.6.gba` 的 `PP` 仍为
+  `CA CA`，自定义 P 字形墨迹 5×9px、步进 6px，2×6+5×12=72px 正好放下；同帧
+  数字/`×`/玩家名 R/o/C 仍为原版 8px 字宽。
+- 修复：
+  1. `game.h` 增加 `WIN_PCS_SPACING=0x08`（Text_InitWindow 已清零，TextTile_Register
+     同步归零）；`text_control.c` 的 `FC 0x14` 写入参数字节；`text_draw.c` 新增
+     `grid_pcs_advance`（仅 tm3、值 1..8 生效，否则 8px），`grid_draw_pcs` 保持
+     8px 字模 `ncols`，仅改 `delta`/`emit adv_px`，tm3 空格/跳过同步按该步进推进。
+  2. 新增 `hook/src/text/ItemStorageName_hook.c::ItemStorage_PrintItemName_C`：
+     栈上构造 `FC 14 06 + 名称 + FC 14 00 + FF` 调 `Menu_PrintText`；新增
+     `hook/patches/pc_item_name_spacing.asm` 将三处调用改跳 `0x081B50D8`（Sapphire
+     映射 `0x081B5068`）→ C 包装。跳板槽复用了被释放的 `NickSlot2_Tramp`
+     （`0x0811C7AA` 改直连同目标 `NickSlot_Tramp`，两者原机器码完全相同）。
+  3. `build.bat` 增加编译/链接/符号导出；Ruby/Sapphire `out/game.bin` 重编为 27,908B。
+- 验收：
+  - Ruby 标准 `rt full --seed-only` exit0、`errors=0`，SHA256
+    `6d34a8a7f43e9b9ed4fd516916d060cde17a522c6704d39d08ac8c1ce7bd676a`；
+    Sapphire staging 重编后标准构建 exit0、`errors=0`，SHA256
+    `058a199bbbe33d1a89e87f44109270f5bda11d8e4c612bf4c57df3a4a181be34`；
+    两版嵌入 `game.bin` 逐字节一致。
+  - Ruby `pc_item_storage/20261220T103043_352446` 127 对帧、Sapphire
+    `pc_item_storage/20261220T103525_336858` 127 对帧，两侧 PROVE OK、exit0；
+    两版 127/127 帧 0 像素差；关键帧 067/103 名称与 `× 21`/`× 11` 不重叠，
+    结果框文案不变；说明图 `images/{POKEMON_RUBY_AXVJ00,POKEMON_SAPP_AXPJ00}/
+    pc_item_storage_20261220.png` 已由最新采集重新生成（两图逐字节一致）。
+  - Ruby 新采集与基线 `20261220T090517_202603`：127 对帧中 58 帧变化，每帧
+    恰好 503 像素，bbox 全为 `(134,18)-(200,30)`（仅名称列首行）；其余 69 帧 0 差。
+  - 回归：Ruby `bag` 263 对帧（`20261220T103617_404862` vs `20261220T091509_340871`）
+    0 差、`pc_storage` 128 对帧（`20261220T103653_260278` vs `20261220T091553_921984`）
+    0 差；Sapphire `bag` 263 对帧（`20261220T103821_042749` vs `20261220T093013_269809`）
+    0 差。
+- 边界/未验证：bot 场景只走带数量的普通道具路径；钥匙/招式学习器两支共用同一包装
+  但未单独采集帧；`FC 14` 自定义步进仅 tm3 生效（tm0/tm1/tm2 保持原 8px）；未实机；
+  未逐帧人工看完全部帧（关键帧 + 全量像素 diff）；未重跑 `battle_dialog` 等历史场景。
