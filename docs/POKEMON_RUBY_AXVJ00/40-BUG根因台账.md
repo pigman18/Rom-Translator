@@ -4456,3 +4456,29 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
 - 边界/未验证：未实机；未逐个手看 69 项详情（bot 自动采集 321 对帧，关键帧
   查看）；未改 trainerRematches（不强制全部可再战）；Sapphire 未跑训练家之眼
   全列表场景。
+
+
+---
+
+## 八十二、训练家之眼左栏地点名精确右对齐（2026-12-21，未提交）
+
+- 现象：列表滚动时左栏地点名（如 `106号水路`）右端位置随地点宽度跳动。
+- 根因：`PokeNav_LeftLocName_hook.c` 用 `lead=(80-width)>>3` 取整 8px 空格，
+  36px 名字结束 76px、48px 名字结束 80px，形成 4px 两档。
+- 修法：在 80px 字段组合 8px 空格与 12px 空字形 token `F7 00 1E AB`
+  （槽 0x1BAB 未映射全零）实现 4px 步进；现有 24/36/48/60px 地点名均精确
+  右对齐到 80px，先写空格再写空字形以清旧列。
+- 验收：
+  - 两版 `hook/out/game.bin` 28,256B（Ruby `fc19ed5a…`、Sapphire `3df24dbc…`）；
+    Ruby 标准构建 SHA256 `dab416f68cf3d9cd7c1ed4a034bedd9703d8f7a6c4d9b83cda2c77b2104e237f`，
+    Sapphire `240e8031ca29e34188fdaaeb0afcf5df22c043384c3a2eaa2082ff2c37450386`，
+    两版 exit 0、errors=0。
+  - Ruby `nav_trainer_eye_all/20261221T015420_530568` 321 对帧（69 项全列表）、
+    PROVE OK、exit 0；全部列表/返回帧左栏地点文字右端像素统计统一在 79
+    （个别字形墨迹 78），`te_list_00/07/54` 裁图确认无位置跳动/残列。
+  - Sapphire `navigator/20261221T015616_595516` 200 对帧、PROVE OK、exit 0。
+  - 说明图 `images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261221.png`
+    SHA256 `6fbc072e…`；文档
+    `docs/POKEMON_RUBY_AXVJ00/122-训练家之眼左栏地点名精确右对齐-20261221.md`。
+- 边界/未验证：未实机；空字形 token 依赖槽 0x1BAB 保持全零；未重跑其他历史
+  场景；Sapphire 未跑 69 项训练家之眼全列表。

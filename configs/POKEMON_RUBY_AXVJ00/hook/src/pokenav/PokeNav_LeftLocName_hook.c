@@ -14,9 +14,10 @@
  * 拖到末尾时左栏「彩幽市」后面残留旧地名的列）。
  *
  * 修法（游戏侧原函数参数/宽度计算）：用 GetStringWidth 取真实像素宽，
- * 在 80px 字段内按 8px 空格计算前导空格数 = (80 - width) >> 3，与日文
- * 8px 情形逐字节等价；中文 3 字 36px → 5 空格(40px) 起步、结束 76px，
- * 4 字 48px → 4 空格起步、结束 80px，覆盖整 10 列且右对齐。
+ * 在 80px 字段内按精确右端补齐：组合 8px PCS 空格与 12px 空字形 token
+ * F7 00 1E AB（槽 0x1BAB 未映射全零）实现 4px 步进，使所有常见宽度
+ * 24/36/48/60px 均精确结束于 80px（此前 floor((80-width)/8) 会因奇偶
+ * 落在 76/80px 两档，滚动换地点时位置跳动）。
  */
 #include "game.h"
 
@@ -58,13 +59,31 @@ void PokeNav_LeftLocName_hook_C(uint32_t sel)
                                    + (sel & 0xFFu) * 8u);
     get_name(src, mapsec, 0u);
     width = GetStringWidth(src, 64u);
-    lead = 0u;
-    if (width < FIELD_PX)
-        lead = (FIELD_PX - width) >> 3;
-    if (lead > 10u)
-        lead = 10u;
-    for (i = 0u; i < lead; ++i)
-        dst[i] = 0x00u;
+    lead = 0u; /* 字节游标 di */
+    if (width < FIELD_PX) {
+        uint32_t delta = FIELD_PX - width;
+        uint32_t units = delta >> 2; /* 4px 单位；名称宽度为 4px 倍数 */
+        uint32_t spaces;
+
+        /* 8a + 12b = delta；units 为奇数时用 1 个 12px 空字形，其余 8px 空格。
+         * 先写空格再写空字形：空格在 phase0 清旧列，空字形随后占 12px。 */
+        if ((units & 1u) != 0u && units >= 3u) {
+            units -= 3u;
+            spaces = units >> 1;
+            for (i = 0u; i < spaces && lead + 2u < 0x20u; ++i)
+                dst[lead++] = 0x00u;
+            if (lead + 5u < 0x20u) {
+                dst[lead++] = 0xF7u;
+                dst[lead++] = 0x00u;
+                dst[lead++] = 0x1Eu;
+                dst[lead++] = 0xABu;
+            }
+        } else {
+            spaces = units >> 1;
+            for (i = 0u; i < spaces && lead + 2u < 0x20u; ++i)
+                dst[lead++] = 0x00u;
+        }
+    }
     copy(dst + lead, src);
     init(0x25u);
     print(dst, 0u, 5u);
