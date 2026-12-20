@@ -13,7 +13,7 @@ local api = L.new()
 L.preamble(api)
 api.shot("ov_overworld")
 
-api.hunt{ dir = "DOWN", x = 68, y = 7, steps = 40, timeout = 120 }
+api.hunt{ dir = "DOWN", x = 68, y = 7, steps = 240, timeout = 120 }
 
 api.await{ any_of = { 0x0000, 0xBF40 }, timeout = 1200, tag = "battle" }
 api.burst("ao_transition", 10, 5)

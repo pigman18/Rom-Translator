@@ -7,7 +7,8 @@ Usage:
         --translated-dir work/POKEMON_RUBY_AXVJ00/bot/battle_already_out/<run>/translated \
         --out images/POKEMON_RUBY_AXVJ00/battle_already_out_20261221.png
 
-Rows (top -> bottom): frame 061 submenu, 062 message first frame, 126 message settled.
+Rows (top -> bottom): frame 032 battle menu, 061 submenu, 062 message first frame,
+126 message settled.
 Columns (left -> right): origin, translated.
 """
 from __future__ import annotations
@@ -17,7 +18,7 @@ from pathlib import Path
 
 from PIL import Image
 
-FRAMES = ("061.png", "062.png", "126.png")
+FRAMES = ("032.png", "061.png", "062.png", "126.png")
 SCALE = 2
 GAP = 8
 
