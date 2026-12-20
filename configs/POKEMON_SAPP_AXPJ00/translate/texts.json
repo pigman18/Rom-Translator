@@ -1454,7 +1454,7 @@
       "byte_length": 4,
       "original": "やめる",
       "original_hex": "24 22 29 ff",
-      "translated": "",
+      "translated": "取消",
       "table_index": 6,
       "table_base": "0x08397314",
       "is_fixed_table": false,
@@ -58432,7 +58432,7 @@
       "byte_length": 4,
       "original": "やめる",
       "original_hex": "24 22 29 ff",
-      "translated": "",
+      "translated": "取消",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0803F908"
@@ -59210,7 +59210,7 @@
       "byte_length": 11,
       "original": "うつくしさコンテスト",
       "original_hex": "03 12 08 0c 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "美丽大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0839DEE4"
@@ -59258,7 +59258,7 @@
       "byte_length": 11,
       "original": "たくましさコンテスト",
       "original_hex": "10 08 1f 0c 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "强壮大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0839DEF0"
@@ -60742,7 +60742,7 @@
       "byte_length": 11,
       "original": "かっこよさコンテスト",
       "original_hex": "06 50 0a 26 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "帅气大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083B79F8",
@@ -60764,7 +60764,7 @@
       "byte_length": 11,
       "original": "うつくしさコンテスト",
       "original_hex": "03 12 08 0c 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "美丽大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083B7A18",
@@ -60786,7 +60786,7 @@
       "byte_length": 10,
       "original": "かわいさコンテスト",
       "original_hex": "06 2c 02 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "可爱大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083B7A38",
@@ -60808,7 +60808,7 @@
       "byte_length": 10,
       "original": "かしこさコンテスト",
       "original_hex": "06 0c 0a 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "聪明大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083B7A58",
@@ -60830,7 +60830,7 @@
       "byte_length": 11,
       "original": "たくましさコンテスト",
       "original_hex": "10 08 1f 0c 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "强壮大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083B7A78",
@@ -64324,7 +64324,7 @@
       "byte_length": 12,
       "original": "コンテストの しゅるい",
       "original_hex": "5a 7e 63 5d 64 19 00 0c 35 29 02 ff",
-      "translated": "",
+      "translated": "华丽大赛类别",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1528"
@@ -64340,7 +64340,7 @@
       "byte_length": 9,
       "original": "ランクに ついて",
       "original_hex": "77 7e 58 16 00 12 02 13 ff",
-      "translated": "",
+      "translated": "级别",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1530"
@@ -64356,7 +64356,7 @@
       "byte_length": 11,
       "original": "しんさいんに ついて",
       "original_hex": "0c 2e 0b 02 2e 16 00 12 02 13 ff",
-      "translated": "",
+      "translated": "评审",
       "is_pointer_based": false,
       "pointer_sources": [],
       "pointer_addresses": []
@@ -64368,7 +64368,7 @@
       "byte_length": 11,
       "original": "かっこよさコンテスト",
       "original_hex": "06 50 0a 26 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "帅气大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1540"
@@ -64384,7 +64384,7 @@
       "byte_length": 11,
       "original": "うつくしさコンテスト",
       "original_hex": "03 12 08 0c 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "美丽大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1548"
@@ -64400,7 +64400,7 @@
       "byte_length": 10,
       "original": "かわいさコンテスト",
       "original_hex": "06 2c 02 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "可爱大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1550"
@@ -64416,7 +64416,7 @@
       "byte_length": 10,
       "original": "かしこさコンテスト",
       "original_hex": "06 0c 0a 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "聪明大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1558"
@@ -64432,7 +64432,7 @@
       "byte_length": 11,
       "original": "たくましさコンテスト",
       "original_hex": "10 08 1f 0c 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "强壮大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1560"
@@ -64936,7 +64936,7 @@
       "byte_length": 4,
       "original": "やめる",
       "original_hex": "24 22 29 ff",
-      "translated": "",
+      "translated": "取消",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x080F37A8"
@@ -134662,7 +134662,7 @@
       "byte_length": 11,
       "original": "かっこよさコンテスト",
       "original_hex": "06 50 0a 26 0b 5a 7e 63 5d 64 ff",
-      "translated": "",
+      "translated": "帅气大赛",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0839DEE0"
@@ -162951,7 +162951,7 @@
       "byte_length": 7,
       "original": "さんか する",
       "original_hex": "0b 2e 06 00 0d 29 ff",
-      "translated": "",
+      "translated": "进入",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1508"
@@ -162967,7 +162967,7 @@
       "byte_length": 8,
       "original": "せつめいをきく",
       "original_hex": "0e 12 22 02 2d 07 08 ff",
-      "translated": "",
+      "translated": "信息",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1510",
@@ -162987,7 +162987,7 @@
       "byte_length": 13,
       "original": "ポケモンコンテストって？",
       "original_hex": "9f 59 73 7e 5a 7e 63 5d 64 50 13 ac ff",
-      "translated": "",
+      "translated": "何为华丽大赛？",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1520"
@@ -163159,7 +163159,7 @@
       "byte_length": 8,
       "original": "せつめいをきく",
       "original_hex": "0e 12 22 02 2d 07 08 ff",
-      "translated": "",
+      "translated": "信息",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083A1698"

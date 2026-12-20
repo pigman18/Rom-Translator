@@ -314,6 +314,67 @@ uint32_t GetStringWidth(const uint8_t *buf, uint32_t max_bytes)
     return w;
 }
 
+/* 菜单宽度测量（原版 0x080B0790 的替换实现）：按可见像素宽换算 8px tile 列。
+ * 原版逐字节计数（每个 F7 4B token 会被算成 4 列）；这里 F7 汉字算 12px、
+ * PCS/ASCII 算 8px、控制码跳过、FD 01 按玩家名长度计；多行取最宽行，
+ * 最后 ceil(px/8) 返回列数（与原函数返回值单位一致）。 */
+uint16_t GetStringWidthColumns(const uint8_t *buf)
+{
+    uint32_t cur = 0u;
+    uint32_t best = 0u;
+    uint32_t i = 0u;
+
+    if (!buf)
+        return 0u;
+    while (i < 0x10000u) {
+        uint8_t c = buf[i];
+
+        if (c == 0xFFu)
+            break;
+        if (c == 0xFEu || c == 0xFBu) {
+            if (cur > best)
+                best = cur;
+            cur = 0u;
+            ++i;
+            continue;
+        }
+        if (c == 0xFCu) {
+            uint8_t t = buf[i + 1u];
+
+            i += 2u + fc_arg_count(t);
+            continue;
+        }
+        if (c == 0xFDu) {
+            if (buf[i + 1u] == 1u) {
+                const uint8_t *name =
+                    (const uint8_t *)(uintptr_t)0x02024C04u;
+                uint32_t n = ((uint32_t (*)(const uint8_t *))
+                              (0x0800436Cu | 1u))(name);
+
+                cur += n * CHS_GLYPH_ADVANCE_JP_PX;
+                i += 2u;
+                continue;
+            }
+            ++i;
+            continue;
+        }
+        if (c == 0xF7u && buf[i + 1u] == 0u) {
+            cur += CHS_GLYPH_ADVANCE_PX;
+            i += 4u;
+            continue;
+        }
+        if (c >= PCS_CTRL_BASE) {
+            ++i;
+            continue;
+        }
+        cur += CHS_GLYPH_ADVANCE_JP_PX;
+        ++i;
+    }
+    if (cur > best)
+        best = cur;
+    return (uint16_t)((best + 7u) >> 3);
+}
+
 /* =====================================================================
  * §7 一行 8px 像素列的读取（含挑回上一字右缘）
  *    原 grid_load 按 textMode 分支，现拆成 4 个落址原语，由 §10 的

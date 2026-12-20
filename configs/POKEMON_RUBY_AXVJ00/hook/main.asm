@@ -70,6 +70,7 @@
 .include "./patches/trainer_card_front_cn.asm"
 .include "./patches/trainer_card_back_title.asm"
 .include "./patches/trainer_card_back_labels.asm"
+.include "./patches/multichoice_width.asm"
 .include "./patches/summary_pages_cn.asm"
 .include "./patches/slots_bottom_bar.asm"
 .include "./patches/bug36_learn_status.asm"

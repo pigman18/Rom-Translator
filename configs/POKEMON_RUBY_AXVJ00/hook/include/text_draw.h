@@ -56,6 +56,9 @@ int PrintGlyph_TextMode6(TextPrinter *win, uint8_t c, uint16_t gidx,
 /* 文本流像素宽度（导出给 MapNamePopup 等复用） */
 uint32_t GetStringWidth(const uint8_t *buf, uint32_t max_bytes);
 
+/* 菜单宽度测量 0x080B0790 的替换实现：返回 8px tile 列数（向上取整） */
+uint16_t GetStringWidthColumns(const uint8_t *buf);
+
 /* textMode 判定与 tm3 像素游标（主文件分发用） */
 int grid_is_tm3(TextPrinter *win);
 unsigned grid_tm3_wpx(const TextPrinter *win);

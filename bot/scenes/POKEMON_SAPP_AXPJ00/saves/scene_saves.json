@@ -9,7 +9,8 @@
     "story_sync_pc_warp.sav": "2026-12-19 新增：复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/pc_warp.sav（SHA 5cd78d50…，Route118 68:7，队伍含传送术）；用于 Sapphire 剧情同步场景 story_sync_mauville_boy。",
     "pc_item_storage.sav": "复制自 Ruby 场景 pc_item_storage.sav（2026-12-20，自家 2F (4,2) 存档），用于 Sapphire 电脑道具存储流程对照。",
     "trainer_card.sav": "复制自 Ruby 场景 trainer_card.sav（2026-12-20），用于 Sapphire 训练家卡正面/背面场景对照；背面六行统计另用同目录 all_trainer_card.sav（--save 指定）。",
-    "all_trainer_card.sav": "复制自 Ruby 场景 all_trainer_card.sav（SHA 8db19d12…，六项背面统计全部非 0），用于 Sapphire 训练家卡背面六行标签逐帧验收。"
+    "all_trainer_card.sav": "复制自 Ruby 场景 all_trainer_card.sav（SHA 8db19d12…，六项背面统计全部非 0），用于 Sapphire 训练家卡背面六行标签逐帧验收。",
+    "contest_all_allowed.sav": "复制自 Ruby 场景 saves/contest_all_allowed.sav（SHA；Lilycove 华丽大赛大厅 13:4 (6,4)，slot0 五项缎带=3）；用于 Sapphire 选美 multichoice 菜单译文/窗口宽度验收。"
   },
   "scenes": {
     "start_menu": "rocs_sapphire.sav",
@@ -22,6 +23,7 @@
     "save": "rocs_sapphire.sav",
     "story_sync_mauville_boy": "story_sync_pc_warp.sav",
     "pc_item_storage": "pc_item_storage.sav",
-    "trainer_card": "trainer_card.sav"
+    "trainer_card": "trainer_card.sav",
+    "contest_multichoice": "contest_all_allowed.sav"
   }
 }

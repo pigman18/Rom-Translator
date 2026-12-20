@@ -4364,3 +4364,39 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   人工看完全部帧（全量 39 帧 diff + 说明图/关键帧 16/27 查看）；未重跑
   其他历史场景；Sapphire 未单独跑默认 `trainer_card.sav`；外部 reviewer
   子代理因 API 模型配额失败，无独立审查结论。
+
+
+---
+
+## 七十九、选美 multichoice 窗口宽度测量与参考美版译文修复（2026-12-21，未提交）
+
+- 现象：选美大厅「听说明」子菜单顶部窗口横向撑满屏幕；按美版缩短译文后仍宽
+  27 列。根因是原版 `0x080B0790` 逐字节计数，4B F7 汉字被算成 4 列（32px），
+  而非实际 12px。
+- 修复（根因 + 译文）：
+  - `text_draw.c` 新增 `GetStringWidthColumns`（F7 12px / PCS 8px / FC 参数按
+    `fc_arg_count` 跳过 / FD01 玩家名按 StringLength×8px / 换行取最宽行 /
+    `ceil(px/8)` 返回列数）；`text_draw.h` 声明、`build.bat` 导出符号。
+  - 新增 `patches/multichoice_width.asm`：`0x080B0790` 尾调
+    `GetStringWidthColumns`（Ruby/Sapphire delta=0）；两版 `game.bin` 重编为
+    28,136B（Ruby `c81563f7…`、Sapphire `55d56da6…`）。
+  - 两版 `texts.json`/`texts_translated.json` 选美菜单参考美版改为
+    `进入/信息/取消`、`何为华丽大赛？/华丽大赛类别/级别/取消`、
+    `帅气大赛/美丽大赛/可爱大赛/聪明大赛/强壮大赛/取消`、`评审`。
+- 验收：
+  - Ruby 标准构建 exit 0、`errors=0`（`relocated=6982 ptr_writes=8641`），
+    SHA256 `b4eedbfebfda9f0a831920217059928ed74f4cf3249382221c5133ddfc5c8267`；
+    Sapphire 标准构建 exit 0、`errors=0`（`relocated=6974 ptr_writes=9038`），
+    SHA256 `19a98995bbd823b0c118a470eb828549282f280a742d9e4a1716800aa8cbd116`。
+  - `contest_multichoice` 场景（新增；Ruby/Sapphire，存档 `contest_all_allowed.sav`）：
+    Ruby `20261221T010407_050964` 31 对帧、Sapphire `20261221T010459_563606`
+    31 对帧，两侧 PROVE OK、exit 0；帧 18 主菜单约 5 列、帧 28–31 子菜单 12 列，
+    文字完整无裁切；两版 31/31 帧顶部区域 0 像素差。Ruby `_probe_contest_all`
+    `20261221T010444_431065` 82 对帧、帧 30 类别菜单 8 列无裁切。
+  - 说明图 `images/POKEMON_RUBY_AXVJ00/contest_multichoice_20261221.png`、
+    `images/POKEMON_SAPP_AXPJ00/contest_multichoice_20261221.png`（SHA256
+    `49557435…`）；文档
+    `docs/POKEMON_RUBY_AXVJ00/119-选美菜单译文参考美版修复窗口宽度-20261221.md`、
+    `docs/POKEMON_SAPP_AXPJ00/04-选美菜单译文同步与窗口宽度验收-20261221.md`。
+- 边界/未验证：未实机；宽度函数其他调用者（drawboxtext/PC menu 等）未逐场景
+  回归；Ruby 同场景底部提示框仍为日文（既有独立问题，Sapphire 为中文），本次未改。

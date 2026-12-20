@@ -387,7 +387,8 @@
     "_probe_te_all": "all_nav_te.sav",
     "intro_story_to_truck": "intro_story_to_truck.sav",
     "pc_item_storage": "pc_item_storage.sav",
-    "dex_search": "all_nav_te.sav"
+    "dex_search": "all_nav_te.sav",
+    "contest_multichoice": "contest_all_allowed.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"
