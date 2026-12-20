@@ -116,6 +116,10 @@ struct GlyphBuffer {
 #define WIN_CURSOR_TILE_X   0x1B
 #define WIN_CURSOR_Y        0x1C
 #define WIN_CURSOR_TILE_Y   0x1D
+/* 行像素游标（tm0/tm1/tm2 共用，落在 Window 结构 padding 0x1E..0x1F）：
+ * 谁画谁记账——每画一个字按实际 advance 累加，换行/新串归零；
+ * 占位符 FD 递归展开时继承外层行宽，不再从当前子串重算（BUG-25 同源）。 */
+#define WIN_LINE_WPX        0x1E
 /* WindowTemplate（win_template 指向）：+0x0C tileData +0x10 tilemap（NULL=缓冲直绘） */
 #define TPL_TILE_DATA       0x0C
 #define TPL_TILEMAP         0x10

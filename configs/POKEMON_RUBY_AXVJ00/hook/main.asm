@@ -58,6 +58,7 @@
 .include "./patches/pc_storage_zh.asm"
 .include "./patches/pcbox_boxname.asm"
 .include "./patches/battle_textbuff2_reloc.asm"
+.include "./patches/stringvar_buffers_reloc.asm"
 .include "./patches/party_fieldmove_names.asm"
 .include "./patches/party_status_icons.asm"
 .include "./patches/party_back_button.asm"

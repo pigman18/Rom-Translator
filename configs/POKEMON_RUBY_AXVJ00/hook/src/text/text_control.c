@@ -184,6 +184,7 @@ int grid_control(TextPrinter *win, uint8_t c, uint16_t next)
     case 0xFB:
         grid_down_arrow(win);
         win_set_u16(win, WIN_STATE, AXV_STATE_WAIT_CLEAR);
+        win_set_u16(win, WIN_LINE_WPX, 0u);
         if (grid_is_tm3(win))
             grid_tm3_wpx_set(win, 0u);
         return 2;
@@ -198,6 +199,7 @@ int grid_control(TextPrinter *win, uint8_t c, uint16_t next)
         return 2;
     case 0xFE:
         win_set_u16(win, WIN_STATE, AXV_STATE_NEWLINE);
+        win_set_u16(win, WIN_LINE_WPX, 0u);
         if (grid_is_tm3(win))
             grid_tm3_wpx_set(win, 0u);
         return 2;

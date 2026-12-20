@@ -4151,3 +4151,81 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   - 说明图 `images/POKEMON_RUBY_AXVJ00/dex_search_20261220.png`；场景文档
     `docs/POKEMON_RUBY_AXVJ00/115-图鉴搜索场景与BG汉化-20261220.md`。
 - 边界：未逐帧人工看全部 65 帧；未在 Sapphire 新增正式场景/跑完整选项扫查；未实机验证。
+
+
+---
+
+## 七十五、PC 道具存储中文道具名越界缺字与占位符行宽错位（2026-12-20，未提交）
+
+- 现象：用户 mGBA 截图（数量 3）与 `pc_item_storage` 场景修复前采集（时间戳
+  `20261220T072207_514124`）帧 041/067/094/103：结果说明框第一行数量后异常，
+  第二行 `PP多项全补 。` 缺「剂」、句号左移压住末字右半；场景帧 041/067/103
+  的说明框均复现。
+- 根因一（游戏侧字符串变量容量，GDB watch 实证）：
+  - `GetExpandedPlaceholder @0x080046D4` 跳转表 `0x081BBAC8`：`\02 -> 0x0800463D`
+    返回 `0x020231F0`（gStringVar1），`\03 -> 0x08004645` 返回 `0x02023204`
+    （gStringVar2），`\04 -> 0x0800464D` 返回 `0x02023218`（gStringVar3）；
+    三块相邻步长仅 0x14（20B）。
+  - F7 中文 4B/字：`PP多项全补剂` = `ca ca` + 5×4B + `ff` = 23B。
+    `CopyItemName @0x080A4CC8` 的 StringCopy 写入 gStringVar1 溢出 3B 到
+    gStringVar2；随后 `ConvertIntToDecimalStringN(gStringVar2, ...)` 写数量，
+    覆盖末字 `F7 00 05 AC`。
+  - 基线 GDB `--gdb-watch 0x02023204`（translated 侧）命中：
+    `PC=0x080042F0 LR=0x080A4CFC`（CopyItemName，栈 `+08=0x080A2C40`）写溢出；
+    随后 `PC=0x08004452 LR=0x08004412`（ConvertIntToDecimalStringN，栈调用点
+    `0x080A2C50` 寄存 / `0x081353CA` 取走 / `0x08135464` 丢弃确认）覆盖。
+    修复前帧 041 RAM `0x020231F0 = ca ca f7 00 03 85 ... f7 00 a3 a2 ff`。
+- 根因二（共享文本引擎，GDB PrintNextChar 实证）：
+  - `PrintNextChar_hook.c::grid_width_adv` 以「当前源串前缀」重算像素宽度；
+    `FD xx` 占位符在串里 2B，运行时由 `sub_8002FA0` 递归展开为独立子串：
+    展开子串 `index=0` 时 `wpx` 从 0 重新起算，不继承外层行像素偏移；回外层后
+    后续字符又把 `FD xx` 只按 8px 计，而实际展开项宽度可达 76px。
+  - BUG-25 已把 tm3 改成 `WIN_TILE_OFFSET` 真实像素游标；tm0/tm1/tm2 未推广。
+    帧 041 背包结果窗模板 `0x081BB544` 为 `textMode=1`（PC 存取窗 `0x081BB46C`
+    为 `textMode=3`，已正常）。
+  - 基线 GDB `PrintNextChar`（win=0x0202E658、textMode=1、curX=1、curY=13）：
+    行1 模板 `0x08E4C92C` `存放了 FD 03 个` 进入 gStringVar2 递归时 `index=0`、
+    外层 curTX=4；行2 `FD 02 。` 递归完外层句号前 curTX=9；旧实现句号左移 4px
+    压住「剂」右半（基线帧 041 句号 x80..83，正确 x84..87）。
+- 参考第三方日版汉化 ROM（只读）：`roms/translated/红宝石日版汉化0.6.gba`
+  `0x080032F8` hook 至自定义引擎 `0x0886B094`，中文 3B/字（`F7 lo hi`）+ 0x08900000
+  字符串/字形表，道具名结构字段改成 3B 间接引用 token（如 `F7 24 00 FF`）；
+  同存档 bot `pc_item_storage`（`20261220T085741_428316`）帧 041 显示
+  `存入了21个 / PP多项全补剂。` 完整。
+- 修复：
+  1. 游戏侧扩容：新增 `configs/POKEMON_RUBY_AXVJ00/hook/patches/stringvar_buffers_reloc.asm`，
+     gStringVar1/2/3 由 0x020231F0/204/218 迁至 0x0203F800/0x0203F900/0x0203FA00
+     （各 0x100 字节=256B），403 处 4B 对齐字面量重指（var1 244 / var2 117 / var3 42；
+     排除 `0x082A60D4` 脚本文本偶合）；新址在本工程历史采集（除第三方 ROM 30 帧）
+     恒零且两版 origin ROM 无字面量引用；Sapphire 403/403 映射原字节一致。
+     `SummaryScreen_PrintTrainerMemo_hook.c` 的 `ADDR_GSTRING_VAR1` 同步新址。
+  2. 渲染器行宽真实记账：`game.h` 加 `WIN_LINE_WPX=0x1E`；`text_tile.c` InitTextPrinter
+     归零、`text_control.c` FE/FB 归零；`PrintNextChar_hook.c` 删除 `grid_width_adv`，
+     tm0/tm1/tm2 每字按实际 advance 累加（F7 Normal12/Small10、PCS8），FD 递归继承并
+     回写同一游标；tm3 保持既有 `WIN_OFFSET`。
+- 验收：
+  - Ruby 标准 `rt full --seed-only` exit 0、`rows_writer errors=0`，SHA256
+    `03f9caf6548515df7c9ccaeb7d6275beb70d43c698c62460664db435326b0703`；
+  - `pc_item_storage` 127 对帧（`20261220T090517_202603`，两侧 PROVE OK）：
+    帧 033–041/059–067/086–094/095–103 共 36 帧说明框联系图逐帧查看，结果
+    `存放了21个 / PP多项全补剂。`、`取走了10个 / PP多项全补剂。`、
+    `确定丢掉11个 / PP多项全补剂吗？`、`丢掉了11个 / PP多项全补剂。` 完整；
+    帧 041 行2 墨迹 x9..87、RAM 新缓冲 0x0203F800 含完整名；临时数量 3 探针（已删）显示 `存放了3个 / PP多项全补剂。`（数量 1 同样完整）；
+  - Ruby 回归 15 场景 exit 0：`start_menu/save/pokemon_menu/bag/bag_pockets/
+    pc_storage/dex/shop/dex_search/summary_pokerus/battle_trainer_names/
+    newgame_name_male/ui_sweep/options_sweep/pc_item_storage`；与基线逐帧像素对比
+    `start_menu/save/pokemon_menu/bag_pockets/dex/summary_pokerus/
+    battle_trainer_names/newgame_name_male` 0 差；`bag` 30 帧、`dex_search` 1 帧
+    仅红色下箭头动画变化，无文本差异；
+  - 失败但非产物：`battle_dialog` origin 侧 await DISPCNT 超时（未进 translated）；
+    `page_sweep` 脚本 `page_sweep.lua:60 attempt to call nil value (field 'run')`；
+  - 说明图 `images/POKEMON_RUBY_AXVJ00/pc_item_storage_20261220.png`；场景/修复文档
+    `docs/POKEMON_RUBY_AXVJ00/116-pc_item_storage场景与道具存储文案修复-20261220.md`；
+  - Sapphire：端口映射 staging 重编 `hook/out/game.bin` 后构建 exit0，产物 SHA256
+    `5767b6f0ac4b8ba92f39e6cf950b3413e99118b4c517e4bb5145a5a8fda5ba28`；旧字符串变量字面量 0（var2 仅 1 处脚本文本偶合）；
+    Sapphire `bag` 263 对帧（`20261220T093013_269809`）exit0、与基线逐帧 0 差；
+    同步 Sapphire `pc_item_storage` 场景/存档后 127 对帧（`20261220T094121_346813`）
+    两侧 PROVE OK，与 Ruby 修复版 127/127 帧 0 像素差；说明图 `images/POKEMON_SAPP_AXPJ00/pc_item_storage_20261220.png`；
+    其余 Sapphire 场景未逐项跑。
+- 边界/未验证：未实机；`ui_sweep` 296 帧未逐帧人工看完；tm0 无专门场景逐帧验收；
+  未修 `page_sweep` 脚本与 `battle_dialog` 时序失败。

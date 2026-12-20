@@ -45,6 +45,8 @@ void TextTile_Register(TextPrinter *win)
 
     if (!win)
         return;
+    /* 每次 InitTextPrinter 都从行首像素 0 开始（包含 tm0/tm1/tm2 共用游标）。 */
+    win_set_u16(win, WIN_LINE_WPX, 0u);
     tpl = win_template(win);
     if (!tpl)
         return;
