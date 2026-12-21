@@ -100,8 +100,16 @@ def main() -> int:
         if not run_dir.is_dir():
             print(f"{name:<24} 无采集记录")
             continue
-        runs = sorted([d for d in run_dir.iterdir() if d.is_dir()],
-                      key=lambda d: d.name)
+        runs = []
+        for d in run_dir.iterdir():
+            if not d.is_dir():
+                continue
+            if (d / "manifest.json").is_file():
+                runs.append(d)
+            else:
+                runs.extend(y for y in d.iterdir()
+                            if y.is_dir() and (y / "manifest.json").is_file())
+        runs.sort(key=lambda d: d.name)
         if not runs:
             print(f"{name:<24} 空目录")
             continue

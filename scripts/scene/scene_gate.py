@@ -67,16 +67,44 @@ def scene_names() -> list[str]:
     )
 
 
-def latest_run(name: str) -> Path | None:
+def _run_dirs_with_manifest(d: Path) -> list[Path]:
+    """Return run dirs (including --variant 子目录) that have manifest.json."""
+    out: list[Path] = []
+    for x in d.iterdir():
+        if not x.is_dir():
+            continue
+        if (x / "manifest.json").is_file():
+            out.append(x)
+        else:
+            for y in x.iterdir():
+                if y.is_dir() and (y / "manifest.json").is_file():
+                    out.append(y)
+    return out
+
+
+def latest_run(name: str, cur_sha: str | None = None) -> Path | None:
     d = BOTRUNS / name
     if not d.is_dir():
         return None
-    runs = sorted((x for x in d.iterdir() if x.is_dir()), key=lambda x: x.name)
-    return runs[-1] if runs else None
+    runs = sorted(_run_dirs_with_manifest(d), key=lambda x: x.name)
+    if not runs:
+        return None
+    if cur_sha:
+        # 同一场景可能同时有 our/us/third 多个 variant run；优先取与当前产物同 SHA 的最新 run，
+        # 没有匹配时再退回最新 run（由 run_state 判 stale）。
+        for r in reversed(runs):
+            try:
+                m = json.loads((r / "manifest.json").read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            sha = ((m.get("roms") or {}).get("translated") or {}).get("sha256")
+            if sha == cur_sha:
+                return r
+    return runs[-1]
 
 
 def run_state(name: str, cur_sha: str) -> dict:
-    r = latest_run(name)
+    r = latest_run(name, cur_sha)
     if r is None:
         return {"scene": name, "run": None, "stale": True,
                 "reason": "从未采集", "pairs": 0}

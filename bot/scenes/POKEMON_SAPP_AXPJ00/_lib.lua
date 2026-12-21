@@ -119,9 +119,9 @@ function M.new()
         --   ⚠ 只出 PNG（不出 vram/ram 五件套）：全量 dump 每帧 ~385KB，
         --     连续 30 帧就 11MB，而 burst 是用来看画面演进的，不是逐帧做
         --     tile 级分析。需要 dump 的关键帧仍旧单用 shot。
-        burst = function(prefix, n, every)
+        burst = function(prefix, n, every, nosettle)
             S[#S + 1] = { act = "burst", n = n or 10, every = every or 1,
-                          name = prefix }
+                          name = prefix, nosettle = nosettle or false }
             return api
         end,
         -- ★★ 金手指：把一组写操作打到**实时内存**。

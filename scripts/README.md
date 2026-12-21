@@ -11,7 +11,7 @@
 | `textdata/` | 抽取→翻译→注入链的辅助 | `run_batch.py`、`run_verify_batch.py`、`build_baseline.py`、`show_baseline.py`、`coverage_report.py`、`merge_extract_cfg.py`、`fix_ptr_*.py`、`apply_text_cleanup.py`、`full_ref_index.py` |
 | `tables/` | 表几何 / stride / 汇编数据生成 | `gen_item_stride.py`（`src/rt/item_table_plan.py` 引用）、`stride_v4_verify.py`、`a2_final_plan.py`、`emit_contest_moves_stride32.py` |
 | `maps/` | 地图 ID、NPC、场景坐标 | `map_ids_full.py`、`map_ids.py`、`list_all_city_maps.py`、`list_interactables.py`、`list_objects.py`、`calibrate_all.py` |
-| `scene/` | 场景注册与生成 | `gen_scenes.py`、`scene_gate.py`、`calibrate_scenes.py` |
+| `scene/` | 场景注册、生成与合图/联系表 | `gen_scenes.py`、`scene_gate.py`、`calibrate_scenes.py`；**自检/验收合图必用** `build_frame_contact_sheet.py`（全帧或 `--start/--end` 区间联系表）；场景专用说明图 `build_*_sheet.py`（见下节） |
 | `scene_assets/` | 场景图形采集与资产回推 | `harvest_obj_assets.py`（`ui_sweep.lua` 引用）、`harvest_all_scene_assets.py`、`capture_scene_graphics.py`、`emit_scene_presets.py`、`infer_preset_palette.py` |
 | `window/` | TextPrinter 窗口、排版宽度 | `dump_wins.py`、`scan_wins.py`、`probe_wins.py`、`strict_census.py`、`find_text_rows.py`、`dump_font_slots.py` |
 | `tilemap/` | 图块与 BG tilemap 比对 | `render_bg_layer.py`（按帧分离渲染 BG0..BG3，图层级取证）；`window/cmp_tilemap.py`、`tilemap_scan.py`、`find_tile.py`、`charblock_map.py`、`audit_tiles_vs_screen.py` |
@@ -22,6 +22,32 @@
 | `pokedex/` | 图鉴条目与指针 | `dump_pokedex_entry.py`、`check_dex_overlap.py` |
 | `warp/` | 传送/瞬移存档工具 | `warp_tool.py`（`bot.lua` 注释引用）、`set_teleport_move.py`、`explain_warp_limit.py` |
 | `firered/` | 火红参照实验（GDB 探针） | `310_nick_slot_gdb.py`、`311_party_ewram.py` |
+
+## 场景合图 / 联系表脚本（`scene/`）
+
+> 规则：自检/验收合图必须用这里已有的脚本，**禁止临时手写拼图/按 shot 名挑帧**；
+> 默认原尺寸（`--scale 1`）或整数倍 NEAREST，不缩放；动工前先看 `docs/通用/事故记录.md`。
+
+| 脚本 | 用途 |
+|---|---|
+| `build_frame_contact_sheet.py` | 通用联系表：一次 run 的全部或 `--start/--end` 区间帧；`--side origin|translated --cols --scale`，默认 scale=1 |
+| `build_effect_sheets.py` | 全场景翻译效果图（去重 review + 交付） |
+| `build_intro_story_4ver_sheet.py` | 开场剧情四版本对比（日 / 我方 / 美版汉化 / 第三方汉化） |
+| `build_intro_story_pair_sheet.py` | 开场剧情到卡车 origin/translated 对照说明图 |
+| `build_safari_zone_sheet.py` | 狩猎地带场景关键状态说明图 |
+| `build_master_ball_catch_pc_sheet.py` | 大师球捕获送电脑场景关键状态说明图（origin/translated 2x NEAREST） |
+| `build_master_ball_catch_pc_4ver_sheet.py` | 大师球捕获送电脑场景四版本文本提示对比图（日/我方/美版/第三方，裁文本框 2x NEAREST） |
+| `build_battle_already_out_sheet.py` | battle_already_out 场景说明图 |
+| `build_contest_multichoice_sheet.py` | contest_multichoice 场景说明图 |
+| `build_dex_search_sheet.py` | dex_search 场景说明图 |
+| `build_naming_keyboard_sheet.py` | naming_keyboard 场景说明图 |
+| `build_trainer_card_back_sheet.py` | trainer_card 场景说明图 |
+| `build_trainer_eye_sheet.py` | 训练家之眼全列表场景说明图 |
+| `build_ruby_fixed_table_sheet.py` | 固定表译文同步验收说明图 |
+| `build_ruby_story_pilot_sheet.py` | 剧情文本同步试点说明图 |
+| `build_ruby_story_sync_sheet.py` | 剧情文本全量同步说明图 |
+| `build_sapphire_sheets.py` | 蓝宝石各场景说明图 |
+| `build_sapphire_story_sync_sheet.py` | 蓝宝石剧情文本全量同步说明图 |
 
 ## 不能随意改路径的引用
 

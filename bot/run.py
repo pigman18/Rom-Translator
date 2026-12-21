@@ -412,6 +412,10 @@ def main() -> int:
     ap.add_argument("--origin")
     ap.add_argument("--translated")
     ap.add_argument("--save", help="两侧共用的 .sav 路径（非即时存档）")
+    ap.add_argument("--variant", default=None, metavar="NAME",
+                    help="输出分目录（如 our / us / third）："
+                         "work/{gameId}/bot/{scene}/{variant}/{stamp}/，"
+                         "避免不同参考 ROM 的采集混在同一层目录；默认不分组")
     ap.add_argument("--mgba")
     ap.add_argument("--check", action="store_true", help="只校验输入，不起模拟器")
     ap.add_argument("--no-prove", action="store_true",
@@ -441,6 +445,9 @@ def main() -> int:
     for v in (game, scene):
         if not all(c.isalnum() or c in "_-" for c in v):
             raise SystemExit(f"[ERR] 非法标识符: {v}")
+    variant = args.variant
+    if variant is not None and not all(c.isalnum() or c in "_-" for c in variant):
+        raise SystemExit(f"[ERR] 非法 variant: {variant}")
 
     original = Path(args.origin) if args.origin else ROOT / "roms" / "origin" / f"{game}.gba"
     if args.translated:
@@ -468,7 +475,10 @@ def main() -> int:
         raise SystemExit("[ERR] 未找到 mGBA.exe（emus/mGBA/mGBA.exe 或 tools/mgba_dev/mGBA-build-*/）")
 
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S_%f")
-    run_dir = shoots_root(game) / scene / stamp
+    run_root = shoots_root(game) / scene
+    if variant:
+        run_root = run_root / variant
+    run_dir = run_root / stamp
     shared_save, shared_sha, ident_hex, pos = resolve_shared_save(
         args, original, translated)
     pos_desc = None
@@ -495,10 +505,11 @@ def main() -> int:
         "gameId": game,
         "scene": scene,
         "timestamp": stamp,
+        "variant": variant,
         "scene_script": str(scene_script),
         "contract": {
             "root": str(shoots_root(game)),
-            "pattern": "work/{gameId}/bot/{scene}/{YYYYmmddTHHMMSS_ffffff}"
+            "pattern": "work/{gameId}/bot/{scene}[/{variant}]/{YYYYmmddTHHMMSS_ffffff}"
                        "/{origin|translated}/{NNN}.png",
             "number": "场景步骤序号，001 起，两侧同号为一对",
             "timing": "状态驱动：每步之后等画面连续 K 帧不变（settle）才推进",

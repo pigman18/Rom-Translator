@@ -50,13 +50,21 @@ def run_scene(scene: str) -> dict:
                 pairs = int(rest.split("[[")[0].split()[-1]) if False else None
             except Exception:
                 pairs = None
-    # fallback: find newest dir for this scene
+    # fallback: find newest dir for this scene (including --variant subdirs)
     if cap is None:
         base = ROOT / "work" / GAME / "bot" / scene
         if base.is_dir():
-            dirs = sorted([d for d in base.iterdir() if d.is_dir()])
+            dirs = []
+            for d in base.iterdir():
+                if not d.is_dir():
+                    continue
+                if (d / "manifest.json").is_file():
+                    dirs.append(d)
+                else:
+                    dirs.extend(y for y in d.iterdir()
+                                if y.is_dir() and (y / "manifest.json").is_file())
             if dirs:
-                cap = str(dirs[-1])
+                cap = str(max(dirs, key=lambda p: p.name))
     return {
         "scene": scene,
         "returncode": p.returncode,

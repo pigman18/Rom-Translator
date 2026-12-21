@@ -274,6 +274,9 @@ for i, st in ipairs(STEPS) do
         if st.every ~= nil and (type(st.every) ~= "number" or st.every < 1) then
             stop(1, string.format("[ERR] burst step %d bad every", i))
         end
+        if st.nosettle ~= nil and type(st.nosettle) ~= "boolean" then
+            stop(1, string.format("[ERR] burst step %d bad nosettle", i))
+        end
         if type(st.name) ~= "string" or not safe_id(st.name) then
             stop(1, string.format("[ERR] burst step %d needs a safe name prefix", i))
         end
@@ -2012,8 +2015,21 @@ advance = function(fr)
     elseif st.act == "scan" then
         settle_begin("scan", fr)
     elseif st.act == "burst" then
-        -- burst 之前也要 settle：否则第一张会拍到上一动作的过渡帧。
-        settle_begin("burst:" .. tostring(st.name), fr)
+        if st.nosettle then
+            -- nosettle=true：不等画面稳定，下一帧起立刻连拍。
+            -- 用于紧接按键后的瞬时文本/过渡帧（settle 会把 1~2 帧的提示跳过）。
+            BURST_LEFT  = st.n
+            BURST_N     = st.n
+            BURST_EVERY = st.every or 1
+            BURST_NEXT  = fr
+            BURST_NAME  = st.name
+            log(string.format("[BURST] start(nosettle) name=%s n=%d every=%d f=%d",
+                              BURST_NAME, BURST_N, BURST_EVERY, fr))
+            -- PHASE 保持 "step"；下一帧主循环的 burst_step 接管
+        else
+            -- burst 之前也要 settle：否则第一张会拍到上一动作的过渡帧。
+            settle_begin("burst:" .. tostring(st.name), fr)
+        end
     elseif st.act == "hunt" then
         -- hunt 不需要 settle（它自己逐帧判 DISPCNT），直接起
         hunt_begin(st, fr)

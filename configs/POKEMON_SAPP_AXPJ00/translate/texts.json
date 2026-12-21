@@ -510,7 +510,7 @@
       "end": "0x0"
     }
   },
-  "count": 11152,
+  "count": 11156,
   "entries": [
     {
       "id": "axpj_c4be4e99e85d",
@@ -157281,6 +157281,54 @@
       ],
       "pointer_addresses": [
         "0x083DBF58"
+      ]
+    },
+    {
+      "id": "axpj_da380abe62b3",
+      "module": "剧情",
+      "address": "0x083DBF5C",
+      "byte_length": 15,
+      "original": "\\20は \n\\13を つかった！",
+      "original_hex": "fd 20 1a 00 fe fd 13 2d 00 12 06 50 10 ab ff",
+      "translated": "\\20使用了\n\\13！",
+      "is_pointer_based": true,
+      "pointer_sources": [
+        "0x083DC628"
+      ],
+      "pointer_addresses": [
+        "0x083DC628"
+      ]
+    },
+    {
+      "id": "axpj_d275f24c14ad",
+      "module": "剧情",
+      "address": "0x083DBF6B",
+      "byte_length": 16,
+      "original": "ミツルは \n\\13を つかった！",
+      "original_hex": "70 62 79 1a 00 fe fd 13 2d 00 12 06 50 10 ab ff",
+      "translated": "满充使用了\n\\13！",
+      "is_pointer_based": true,
+      "pointer_sources": [
+        "0x083DC62C"
+      ],
+      "pointer_addresses": [
+        "0x083DC62C"
+      ]
+    },
+    {
+      "id": "axpj_9ee912c2dbf9",
+      "module": "剧情",
+      "address": "0x083DBF7B",
+      "byte_length": 18,
+      "original": "\\19の \\1Aは\n\\13を つかった！",
+      "original_hex": "fd 19 19 00 fd 1a 1a fe fd 13 2d 00 12 06 50 10 ab ff",
+      "translated": "\\19的\\1A\n使用了\\13！",
+      "is_pointer_based": true,
+      "pointer_sources": [
+        "0x083DC780"
+      ],
+      "pointer_addresses": [
+        "0x083DC780"
       ]
     },
     {

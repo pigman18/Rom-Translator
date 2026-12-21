@@ -45,7 +45,8 @@
     "dex_search": "2026-12-20 新增图鉴搜索场景：按用户要求复用 all 存档 all_nav_te.sav（全国图鉴 386/386，含全部属性/名字选项数据）。",
     "dex_list_5char": "2026-12-21 新增图鉴列表五字中文名验收场景：复用 all_nav_te.sav（Hoenn dexMode，386/386），DOWN 71 次定位 No072 波士可多拉，检查右侧面板加宽与编号 6px 步进后五字完整显示及滚动/条目返回重绘。",
     "safari_zone": "2026-12-22 修正：改用独立 safari_zone.sav（从用户 all 存档原样复制），走真实付费入园→草地→甜甜香气遇敌，不再使用 pc_warp / api.warp / api.pokecart / gRngValue 钉值。",
-    "safari_zone.sav": "2026-12-21 由用户 all 存档 roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav（SHA256 444c0e37…）原样复制；位于 Route121_SafariZoneEntrance 23:0 (9,4) 付费口前，队伍 6 只、第 6 只带甜甜香气。"
+    "safari_zone.sav": "2026-12-21 由用户 all 存档 roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav（SHA256 444c0e37…）原样复制；位于 Route121_SafariZoneEntrance 23:0 (9,4) 付费口前，队伍 6 只、第 6 只带甜甜香气。",
+    "master_ball_catch_pc.sav": "2026-12-22 复制自用户当前 all 存档 roms/outputs/POKEMON_RUBY_AXVJ00_translated_all.sav（SHA256 ee8536489bded7ecf2632732a77d70636b24c72ee583b948e086793846967267）；位置 Route121 0:36 (42,12) 草地，队伍 6 只（第 6 只 Lv13 带甜甜香气），背包精灵球口袋第 1 格为大师球。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -393,7 +394,8 @@
     "dex_search": "all_nav_te.sav",
     "dex_list_5char": "all_nav_te.sav",
     "contest_multichoice": "contest_all_allowed.sav",
-    "safari_zone": "safari_zone.sav"
+    "safari_zone": "safari_zone.sav",
+    "master_ball_catch_pc": "master_ball_catch_pc.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"
