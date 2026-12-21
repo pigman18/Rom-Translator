@@ -89,8 +89,8 @@ PYTHONIOENCODING=utf-8 PYTHONPATH=. python -m util.tiles_patcher export \
     -o ../configs/POKEMON_RUBY_AXVJ00/tiles
 ```
 
-覆盖已有文件前，按 `.cursor/rules/axvj-tiles-edit-bak.mdc` 备份到
-`configs/.../tiles/bak/`，命名 `{stem}.{YYYYMMDDHHMM}{suffix}`。
+覆盖已有文件前，先备份到 `configs/.../tiles/bak/`，命名
+`{stem}.{YYYYMMDDHHMM}{suffix}`。
 
 ## 6. 导入自检
 

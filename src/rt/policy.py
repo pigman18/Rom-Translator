@@ -1,7 +1,6 @@
 """Inject/extract policy — stage packs ``extract/`` + ``translate/`` + ``inject/``.
 
-AUTHORITATIVE PROCESS (do not violate; see docs/FUNNEL.md and
-.cursor/rules/axvj-funnel-no-hardcode.mdc):
+AUTHORITATIVE PROCESS (do not violate):
 
   Domain → S0 Geography → S1 PointerClass → S2 TargetClass
         → S3 ContentPolicy → S4 Translation → S5 RewriteGate

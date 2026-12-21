@@ -574,7 +574,7 @@ python src/util/texts_patcher.py export <rom.gba> [--config yaml] [--module 模�
 
 默认按 yaml 全部模块扫 PCS（已减 `omit_ranges`），写出 `src/util/work/<game_id>/texts.json`。  
 单模块：`--module 道具名` → `src/util/work/<game_id>/texts_道具名.json`。  
-**禁止**默认写到流水线 `configs/<game_id>/translate/`（见 `.cursor/rules/util-no-pipeline-output.mdc`）。
+**禁止**默认写到流水线 `configs/<game_id>/translate/`。
 
 含 `msg_filter`（`filter: false`）的模块：**不再指针优先**——落入全盘 FF 针扫，逐条交 `msg_filter` 白名单判定；无指针的定址文本表（如偏移索引的随机词表 `0x083B29C0` 的「ドラゴン」）也会被收录。若模块未写 `looks_like_jp_text: true`，扫出的候选不做形态预校验，直接由白名单收紧。
 
