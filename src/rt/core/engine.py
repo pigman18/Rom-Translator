@@ -496,7 +496,6 @@ class TranslationEngine:
         self._translator = translator
         self.translator = translator  # may stay None until LLM is needed
         self._custom_translations: dict[str, str] = {}
-        self._fonts_from_bdf = False
 
     def _resolve_charmap_cfg_path(self, charmap_cfg: dict, game_id: str) -> dict:
         """Resolve shared ``charmap.txt`` (beside game.json; used by patch encode)."""
@@ -1416,7 +1415,6 @@ class TranslationEngine:
             from ..config_loader import load_custom_translations, texts_translated_path
             self._custom_translations = load_custom_translations(self.config.game)
 
-            self._fonts_from_bdf = False
             # Font bins rebuilt in build_rom (hook) from BDF + charmap; not here.
 
             try:
@@ -1743,43 +1741,6 @@ class TranslationEngine:
                         glyph[off + ty * 4 + tx] = byte
         return bytes(glyph)
 
-    def _ensure_default_fonts(
-        self, work_dir: Path | None = None, *, overwrite_bins: bool = True
-    ):
-        """Copy project-level default font .bin files to work dir, then generate phrase lookup table.
-
-        ``overwrite_bins=False`` keeps bins already produced by ``_build_font_from_bdf``
-        (GUI/CLI ``--bdf``); still refreshes phrase_data.asm and fills missing slots.
-        """
-        game_work = (work_dir or Path("work")) / self.config.game
-        fonts_dir = game_work / "graphic" / "fonts"
-        fonts_dir.mkdir(parents=True, exist_ok=True)
-
-        src_dir = Path(__file__).resolve().parents[3] / "graphic" / "fonts"
-        if not src_dir.is_dir():
-            self._log("warning", "No default fonts found in project graphic/fonts/")
-        else:
-            copied = 0
-            kept = 0
-            for f in src_dir.glob("*.bin"):
-                dst = fonts_dir / f.name
-                if not overwrite_bins and dst.is_file() and dst.stat().st_size > 0:
-                    kept += 1
-                    continue
-                dst.write_bytes(f.read_bytes())
-                copied += 1
-            if not overwrite_bins and kept:
-                self._log(
-                    "info",
-                    f"Keep BDF-built fonts: {kept} existing bin(s); "
-                    f"synced {copied} missing -> {fonts_dir}",
-                )
-            else:
-                self._log("info", f"Default fonts synced: {copied} files -> {fonts_dir}")
-
-        # 不再提前生成 phrase_data.asm；font_patch 侧也已关掉 write_phrases。
-        # 注释即文档，避免再次被当成「还有活的调用路径」。
-
     def _resolve_bdf_font_path(self, explicit: Path | None = None) -> Path | None:
         """解析 CJK BDF：CLI ``--bdf`` > ``configs/{game}/fonts/normal.bdf``。
 
@@ -1925,7 +1886,6 @@ class TranslationEngine:
             r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
             if r.returncode != 0:
                 raise RuntimeError(f"Font generation failed:\n{r.stderr}\n{r.stdout}")
-            self._fonts_from_bdf = True
             self._log("info", f"Font generated from {bdf_path.name} -> {fonts_dir}")
 
             # Patch punctuation glyphs: baseline alignment + no pass-2 right spill.
@@ -2093,10 +2053,8 @@ class TranslationEngine:
                         f"[font] bin_override[{_lbl}] 写入 {_dst.name} ({len(_data)}B)",
                     )
         except (FileNotFoundError, OSError) as e:
-            self._fonts_from_bdf = False
             self._log("warning", f"Font generation skipped: {e}")
         except RuntimeError:
-            self._fonts_from_bdf = False
             raise
 
     def _restore_unshadow_if_synced_from_primary(self, fonts_dir: Path, *, prefix: str) -> None:
@@ -2322,12 +2280,7 @@ class TranslationEngine:
             # BDF + charmap → work/graphic/fonts/*.bin (must run every pack; charmap
             # edits do not auto-update stale bins).
             if fp_cfg and fp_cfg.get("font_slots"):
-                self._fonts_from_bdf = False
                 self._build_font_from_bdf(Path(self.config.work_dir))
-                self._ensure_default_fonts(
-                    Path(self.config.work_dir),
-                    overwrite_bins=not bool(self._fonts_from_bdf),
-                )
 
             temp_in = output_path.parent / "temp_fontpatch_in.gba"
             temp_out = output_path.parent / "temp_fontpatch_out.gba"
