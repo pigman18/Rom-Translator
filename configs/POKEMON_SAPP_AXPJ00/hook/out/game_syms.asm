@@ -77,3 +77,5 @@ HallOfFame_NickLine_C equ 0x08802a28
 ItemStorage_PrintItemName_C equ 0x08802588
 GetStringWidthColumns equ 0x08802324
 PokedexDexNum_Print_C equ 0x08806894
+SafariMenu_CursorClear_C equ 0x088068fc
+SafariMenu_CursorDraw_C equ 0x0880699c

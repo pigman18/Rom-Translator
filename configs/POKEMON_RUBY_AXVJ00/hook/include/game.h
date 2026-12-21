@@ -14,6 +14,7 @@
  * on the equ line sets the ADDR_* macro name. */
 #define ADDR_BATTLETXT_TRAINERS_BASE_LIT   0x0811C618u
 #define ADDR_BATTLE_IF_GFX                 0x02020004u
+#define ADDR_BATTLE_TYPE_FLAGS             0x02023758u
 #define ADDR_BERRY_BLENDER_MADE_STRING     0x0804F274u
 #define ADDR_BOX_DRAW_NAME_JP              0x080925BCu
 #define ADDR_BOX_RENDER_GLYPH_JP           0x08092478u

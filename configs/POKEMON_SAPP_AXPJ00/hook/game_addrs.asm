@@ -635,3 +635,9 @@ TradeHooksOrigin_05                      equ 0x080478C8
 TradeHooksOrigin_06                      equ 0x080478CC
 TradeHooksOrigin_07                      equ 0x0804755C
 TradeHooksOrigin_08                      equ 0x081B50D8
+
+; --- Safari 战斗四格菜单中文排版（12px 字宽避开光标格）---
+SafariMenu_LeftConst                   equ 0x0812699E
+BattleCursorClear                      equ 0x0802B828
+BattleCursorDraw                       equ 0x0802B7F0
+BattleTypeFlags                        equ 0x02023758  ; C: ADDR_BATTLE_TYPE_FLAGS

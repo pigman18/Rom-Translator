@@ -89,6 +89,7 @@
 .include "./patches/berry_tag_cn.asm"
 .include "./patches/berry_blender_cn.asm"
 .include "./patches/contest_moves_stride32.asm"
+.include "./patches/safari_menu.asm"
 
 ; ---- C 文本引擎（jp2chs 全面接管）/ 字库 / slot 表 ----
 .org GameBinAddresses
