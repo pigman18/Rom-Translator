@@ -19,7 +19,7 @@ env/
 .eggs/
 dist/
 dist_app/
-build/
+/build/
 *.spec
 
 # ============================================================
@@ -170,7 +170,11 @@ docs/development/IMPLEMENTATION_*.md
 .pytest_cache/
 .coverage
 htmlcov/
-tools
+/tools/
+# bot/tools 下仅跟踪当前使用的 savedit.py / savlib.py
+bot/tools/collect_saves.py
+bot/tools/diff_report.py
+bot/tools/savprobe.py
 /work/
 /src/util/work/
 roms
