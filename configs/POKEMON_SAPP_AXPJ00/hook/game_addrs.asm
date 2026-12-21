@@ -105,7 +105,7 @@ Bag_PrintTMName                       equ 0x080A0770  ; TM/浆果名 Print helpe
 ; --- 图鉴列表页名字列（唯一来源，C 里 DEX_NAME_COLUMN 同步此值）---
 ; 原版 0x17。汉化用 0x16：名字左移一格，给四/五字名（森林蜥蜴 / 代欧奇希斯）
 ; 多 8px，避免顶破列表右缘。编号末位与名首相邻；抢 tile 由 grid_tile_resolved 防。
-DEX_NAME_COLUMN                        equ 0x16
+DEX_NAME_COLUMN                        equ 0x15  ; C: ADDR_DEX_NAME_COLUMN
 
 ; --- 商店金钱框文字左移（BUG-17）---
 ; 0x080B3050 原版 `adds r1, r6`（r1 = x = 金额打印的 left 入参）。
@@ -421,6 +421,12 @@ Pokedex_02                               equ 0x0808AA24
 Pokedex_03                               equ 0x0808AB34
 Pokedex_04                               equ 0x0808ABDA
 Pokedex_05                               equ 0x0808ABFE
+Pokedex_06                               equ 0x0808ACCA
+Pokedex_07                               equ 0x0808B72C
+DexListPanelMap_01                       equ 0x0837BA48
+DexListHighlight_01                      equ 0x0837BB98
+; tileset 0x0837C0CC 压缩流 2608B 后预留尾 8B（原槽 2654B/至 0x0837CB2C）
+PokedexDexNum_Stub                       equ 0x0837CB24
 ; patches/save_menu.asm
 SaveMenu_01                              equ 0x08091312
 SaveMenu_02                              equ 0x08091324

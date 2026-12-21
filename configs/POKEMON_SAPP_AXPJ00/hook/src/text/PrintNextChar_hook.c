@@ -120,6 +120,6 @@ int PrintNextChar_Hook(TextPrinter *win)
     (void)sPrintGlyphFuncs[tm](win, c, 0u, wpx, 0);
     if (!is_tm3)
         win_set_u16(win, WIN_LINE_WPX,
-                    (uint16_t)(wpx + CHS_GLYPH_ADVANCE_JP_PX));
+                    (uint16_t)(wpx + grid_pcs_advance(win)));
     return 1;
 }

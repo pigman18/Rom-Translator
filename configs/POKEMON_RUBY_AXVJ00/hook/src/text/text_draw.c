@@ -41,13 +41,19 @@ int grid_is_tm3(TextPrinter *win)
     return win_u8(win, WIN_TEXTMODE) == 3u && !grid_is_buffered(win);
 }
 
-/* FC 14 只缩短半角(PCS)步进；中文 12px 不变。仅 tm3 的像素游标
- * 支持自定义步进；其余 mode 保持原 8px 语义。0/超界回退 8px。 */
-static unsigned grid_pcs_advance(TextPrinter *win)
+static int grid_is_tm1(TextPrinter *win)
+{
+    return win_u8(win, WIN_TEXTMODE) == 1u && !grid_is_buffered(win);
+}
+
+/* FC 14 缩短半角(PCS)步进；中文 12px 不变。tm3 像素游标与 tm1
+ * 屏幕格网格（共享列合成）都支持自定义步进；其余 mode 保持原
+ * 8px 语义。0/超界回退 8px。 */
+unsigned grid_pcs_advance(TextPrinter *win)
 {
     unsigned sp;
 
-    if (!grid_is_tm3(win))
+    if (!grid_is_tm3(win) && !grid_is_tm1(win))
         return CHS_GLYPH_ADVANCE_JP_PX;
     sp = (unsigned)win_u8(win, WIN_PCS_SPACING);
     if (sp == 0u || sp > CHS_GLYPH_ADVANCE_JP_PX)

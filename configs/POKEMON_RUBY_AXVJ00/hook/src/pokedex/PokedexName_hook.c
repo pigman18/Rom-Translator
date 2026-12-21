@@ -35,7 +35,9 @@ typedef void (*print_fn)(const uint8_t *str, uint32_t left, uint32_t top);
 uint32_t CreateMonName_Hook(uint32_t num, uint32_t col, uint32_t row)
 {
     uint8_t buf[40];
+    uint8_t out[44];
     unsigned i = 0u;
+    unsigned j;
     uint32_t idx;
     uint32_t cells;
 
@@ -74,6 +76,17 @@ uint32_t CreateMonName_Hook(uint32_t num, uint32_t col, uint32_t row)
         cells = (px + JP_CELL_PX - 1u) / JP_CELL_PX;
     }
 
-    ((print_fn)(MENU_PRINT_TEXT | 1u))(buf, col, row);
+    if (col == ADDR_DEX_NAME_COLUMN) {
+        /* 列表页名字列：列 0x15 + 4px 行内偏移 = 像素 x172（对齐美版）。
+         * FC 0x17 是本引擎的通用行像素偏移控制码，不改其余调用点。 */
+        out[0] = 0xFCu;
+        out[1] = 0x17u;
+        out[2] = 0x04u;
+        for (j = 0u; j <= i; ++j)
+            out[3u + j] = buf[j];
+        ((print_fn)(MENU_PRINT_TEXT | 1u))(out, col, row);
+    } else {
+        ((print_fn)(MENU_PRINT_TEXT | 1u))(buf, col, row);
+    }
     return cells;
 }

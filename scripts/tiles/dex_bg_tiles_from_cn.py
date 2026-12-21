@@ -13,6 +13,9 @@ CN 版在相同/相邻 tile 号上已有中文，索引体系一致（bg/ink/sha
   返回(B)   CN 0x14A..0x14C / 0x16A..0x16C → JP 0x21..0x23 / 0x24..0x26
   红胶囊返回 CN 0x14A..0x14C / 0x16A..0x16C 的字形掩模 → JP 0x5B..0x5D / 0x5F,0x2D,0x2E
             （CN 墨 9 / 阴影 5 → JP 墨 F / 阴影 2；背景用 JP 行背景 4/4/6/B）
+  列表面板边框 CN 0x09（左角）原样复制；0x0A/0x0B 由左角模板做 2px 版
+            右框（比 CN/US 的 4px 版收窄 2px，配合
+            scripts/tiles/dex_list_panel_map.py 的 BG1 map 改动）
 
 输出：work/_dex_bg_labels/tiles_idx.bin（0x2000 raw）与 .lz77（lz77_swap）。
 ⚠ 覆盖 hook/assets/dex_tabs_tiles.bin 后，必须再跑
@@ -146,6 +149,21 @@ def main() -> int:
                 put(jt, jp_top[dx // 8], dx % 8, dy, v)
             else:
                 put(jt, jp_bottom[dx // 8], dx % 8, dy - 8, v)
+
+    # 7) 列表面板边框（+2px 收窄版）：左角沿用 CN 0x09（与原版同布局）。
+    #    CN/US 的 0x0A/0x0B 是 +4px 版右框；这里按 +2px 重建：
+    #      0x0A: 滚动条轨 x0-1(e)、空 2-3、边框 4-5(5,6)、外侧灰 6-7(12)
+    #      0x0B: 以 0x09 为模板整行右移 2px（左补 x0，右取原 x0..x5）
+    #    BG1 map 同步调整见 scripts/tiles/dex_list_panel_map.py。
+    copy_tile(jt, 0x09, ct, 0x09)
+    tile_a = (0x0E, 0x0E, 0x00, 0x00, 0x05, 0x06, 0x0C, 0x0C)
+    for y in range(8):
+        for x, v in enumerate(tile_a):
+            put(jt, 0x0A, x, y, v)
+    for y in range(8):
+        for x in range(8):
+            src_x = 0 if x < 2 else x - 2
+            put(jt, 0x0B, x, y, idx(ct, 0x09, src_x, y))
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "tiles_idx.bin").write_bytes(bytes(jt))

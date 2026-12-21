@@ -62,6 +62,7 @@ uint16_t GetStringWidthColumns(const uint8_t *buf);
 /* textMode 判定与 tm3 像素游标（主文件分发用） */
 int grid_is_tm3(TextPrinter *win);
 unsigned grid_tm3_wpx(const TextPrinter *win);
+unsigned grid_pcs_advance(TextPrinter *win);
 void grid_tm3_wpx_set(TextPrinter *win, unsigned px);
 
 #endif /* TEXT_DRAW_H */

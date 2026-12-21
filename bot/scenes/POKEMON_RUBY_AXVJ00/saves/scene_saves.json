@@ -42,7 +42,8 @@
     "_probe_te_all": "2026-12-17 新增：训练家之眼列表纯滚动探测（不点开详情），复用 all_nav_te.sav；用于验证滚动全程左栏注册人数/对战次数/数字字模不被列表覆盖。",
     "nav_trainer_eye_all": "2026-12-17 新增：训练家之眼全列表逐项下拉并逐个点开（41 项，覆盖至冠军大吾），含翻页边界 burst；复用 all_nav_te.sav。",
     "intro_story_to_truck": "2026-12-20 新增场景：空存档（128KB 全 FF）新游戏开场剧情逐页采集到进入搬家卡车，供原始日版/我方/美版汉化/第三方汉化四版本译文效果对比。",
-    "dex_search": "2026-12-20 新增图鉴搜索场景：按用户要求复用 all 存档 all_nav_te.sav（全国图鉴 386/386，含全部属性/名字选项数据）。"
+    "dex_search": "2026-12-20 新增图鉴搜索场景：按用户要求复用 all 存档 all_nav_te.sav（全国图鉴 386/386，含全部属性/名字选项数据）。",
+    "dex_list_5char": "2026-12-21 新增图鉴列表五字中文名验收场景：复用 all_nav_te.sav（Hoenn dexMode，386/386），DOWN 71 次定位 No072 波士可多拉，检查右侧面板加宽与编号 6px 步进后五字完整显示及滚动/条目返回重绘。"
   },
   "scenes": {
     "selfcheck": "selfcheck.sav",
@@ -388,6 +389,7 @@
     "intro_story_to_truck": "intro_story_to_truck.sav",
     "pc_item_storage": "pc_item_storage.sav",
     "dex_search": "all_nav_te.sav",
+    "dex_list_5char": "all_nav_te.sav",
     "contest_multichoice": "contest_all_allowed.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
