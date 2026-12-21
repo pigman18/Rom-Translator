@@ -3,10 +3,13 @@
 """
 gdb_patcher.py — 基于 mGBA GDB stub 的运行时追踪工具（yaml 配置驱动）。
 
-提供 `log` 命令：按「监听点」下断点，每次命中先打通用日志（PC/LR/r0-r3），
-再可选跑该点注册的增强 handler。监听点全部来自
-``src/util/configs/{gameId}.yaml`` 的 ``gdb:`` 列表 —— **加新监控点只需改
-yaml，不改本文件**：
+提供 `log` / `freeze` 命令：
+  - `log`：按「监听点」下断点，每次命中先打通用日志（PC/LR/r0-r3），
+    再可选跑该点注册的增强 handler。
+  - `freeze`：连接已暂停的 GDB stub，只读输出卡死现场（寄存器/PC 指令字节/
+    TextPrinter 字段/CHS pitch 状态），不改内存或寄存器。
+`log` 的监听点全部来自 ``src/util/configs/{gameId}.yaml`` 的 ``gdb:`` 列表
+—— **加新监控点只需改 yaml，不改本文件**：
 
     gdb:
       - name: DrawMapNamePopup          # 监听点名（gdb_patcher 按 name 找增强 handler）
@@ -30,6 +33,8 @@ yaml 有条目但无同名 handler → 仅通用日志；有 → 在通用日志
   python src/util/gdb_patcher.py log --functions LoadSpriteSheet,LoadPalette
   python src/util/gdb_patcher.py log --functions InitTextPrinter,ProcessCurrentChar
    到目标界面操作，Ctrl-C 结束，分析 work/gdb_patcher_log.log。
+  python src/util/gdb_patcher.py freeze [--win 0x0202E658] [--gdb 127.0.0.1:2345]
+   冻结画面下抓卡死现场（只读，一次性输出）。
 """
 from __future__ import annotations
 
@@ -3346,6 +3351,80 @@ def run_log(args: argparse.Namespace) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# freeze：卡死现场只读快照（原 gdb/debug_freeze.py 功能）
+
+FREEZE_DEFAULT_WIN = 0x0202E658
+CHS_PITCH_CTRL = 0x0203FF80
+CHS_PITCH_SLOTS = 0x0203FF90
+
+
+def _freeze_region(addr: int) -> str:
+    if 0x05000000 <= addr < 0x07000000:
+        return "PAL/VRAM/OBJ"
+    return region_of(addr)
+
+
+def format_freeze_snapshot(gdb: GdbClient, win_addr: int) -> str:
+    """读取卡死现场并返回多行文本（只读，不修改内存/寄存器）。"""
+    lines: list[str] = []
+    regs = gdb.read_regs()
+    pc = (regs.get("r15", 0) & ~1) & 0xFFFFFFFF
+    lr = (regs.get("r14", 0) & ~1) & 0xFFFFFFFF
+    lines.append(f"PC=0x{pc:08X} ({_freeze_region(pc)})  LR=0x{lr:08X} ({_freeze_region(lr)})")
+    lines.append(f"sp=0x{regs.get('r13', 0):08X}")
+    lines.append("  ".join(f"r{i}=0x{regs.get(f'r{i}', 0):08X}" for i in range(4)))
+
+    code = bytes(gdb.read_mem(pc & ~1, 32))
+    lines.append(f"code@PC: {code.hex(' ')}")
+
+    wb = bytes(gdb.read_mem(win_addr, 0x22))
+    lines.append(f"\nwin=0x{win_addr:08X}: {wb.hex(' ')}")
+    if len(wb) >= 0x1E:
+        tptr = u32(wb, 0x10)
+        lines.append(
+            f"  state={wb[4]} textPtr=0x{tptr:08X}({_freeze_region(tptr)})"
+            f" textIndex={u16(wb, 0x14)}"
+        )
+        lines.append(
+            f"  TILE_BASE=0x{u16(wb, 0x16):04X} TILE_OFF=0x{u16(wb, 0x18):04X}"
+            f" curX={wb[0x1A]} curTX={wb[0x1B]} curY={wb[0x1C]} curTY={wb[0x1D]}"
+            f" textMode={wb[0x0A]} fontNum={wb[0x0B]}"
+        )
+
+    ctrl = bytes(gdb.read_mem(CHS_PITCH_CTRL, 16))
+    lines.append(f"\npitch_ctrl @0x{CHS_PITCH_CTRL:08X}: {ctrl.hex(' ')}")
+    slots = bytes(gdb.read_mem(CHS_PITCH_SLOTS, 64))
+    for i in range(8):
+        s = slots[i * 8:(i + 1) * 8]
+        if len(s) < 8:
+            break
+        lines.append(
+            f"  slot{i}: char_base={s[0]} write_op={s[1]} base_tx={s[2]}"
+            f" last_adv={s[3]} pitch_key=0x{u16(s, 4):04X} chs_px={u16(s, 6)}"
+        )
+    return "\n".join(lines)
+
+
+def run_freeze(args: argparse.Namespace) -> int:
+    try:
+        win_addr = int(str(args.win), 0)
+    except ValueError:
+        print(f"--win 地址无效: {args.win!r}（例: 0x0202E658）", file=sys.stderr)
+        return 2
+    host, port = parse_gdb_hostport(args.gdb)
+    gdb = GdbClient(host, port, timeout=5.0)
+    try:
+        gdb.connect()
+        print(format_freeze_snapshot(gdb, win_addr))
+    except GdbError as e:
+        print(f"GDB 错误: {e}", file=sys.stderr)
+        return 1
+    finally:
+        gdb.close()
+    return 0
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -3355,12 +3434,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     ap = argparse.ArgumentParser(
         description=(
-            "基于 mGBA GDB stub 的运行时追踪（log 命令）。"
-            "监听点来自 src/util/configs/{game}.yaml 的 gdb: 列表；"
+            "基于 mGBA GDB stub 的运行时追踪（log / freeze 命令）。"
+            "log 监听点来自 src/util/configs/{game}.yaml 的 gdb: 列表；"
             "加新监控点只需在 yaml 追加条目，Python 侧可按 name 注册增强 handler。"
         ),
     )
-    ap.add_argument("cmd", choices=["log"], help="log：追踪 yaml 定义的监听点")
+    ap.add_argument(
+        "cmd", choices=["log", "freeze"],
+        help="log：追踪 yaml 定义的监听点；freeze：卡死现场只读快照",
+    )
     ap.add_argument(
         "--game",
         default=DEFAULT_GAME,
@@ -3387,9 +3469,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--log", default=None,
                     help=r"日志文件路径；缺省 src\util\work\{gameId}\gdb_patcher_log.log（按游戏分目录）")
     ap.add_argument("--origin", default=str(DEFAULT_ORIGIN), help="原盘 ROM 路径（同址对照用；美版请传美版 ROM 路径）")
+    ap.add_argument(
+        "--win", default=f"0x{FREEZE_DEFAULT_WIN:08X}",
+        help="freeze：TextPrinter 窗口地址（默认 0x0202E658）",
+    )
     args = ap.parse_args(argv)
 
     try:
+        if args.cmd == "freeze":
+            return run_freeze(args)
         return run_log(args)
     except GdbError as e:
         print(str(e), file=sys.stderr)
