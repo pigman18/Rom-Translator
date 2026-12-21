@@ -1,3 +1,6 @@
+/* [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+ * 文档116: `WIN_LINE_WPX=0x1E` 为文本行真实像素游标（tm0/tm1/tm2）；`WIN_PCS_SPACING=0x08` 为 `FC 14` 半角步进参数字节（tm3 生效，初始化清零）。
+ */
 /* AXVJ patch ??? ? ?? / Win ?? / ?????
  * PrintNextChar ≈ pokeruby PrintNextChar
  */

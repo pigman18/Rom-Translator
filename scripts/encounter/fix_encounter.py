@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档60-固定遇敌方案: # 遇敌表 12 槽全改同 species 即可消灭 RNG（ChooseWildMonIndex_Land 12 档结果相同）；日常调试用 --emit-lua 走 pokecart 运行时注入。
+# 文档60-固定遇敌方案: # 不要写 gEnemyParty：战斗显示由游戏每帧重建，必须改遇敌表或走 pokecart。
+
 """固定遇敌工具集 —— 让「野生宝可梦是哪个物种」变成确定值。
 
 # 为什么需要它

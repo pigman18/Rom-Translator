@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档127: 生成 `dex_list_panel_map.bin`（BG1 清旧滚动条轨 col28、角 tile `0x0B→0x09`）与 `dex_list_highlight_map.bin`（BG3 `0x6D` 端盖 col27→col28，白框 +8px）。
+
 """图鉴列表面板加宽 2px：改写 BG1 map（Ruby 0x0837BA50 / Sapphire 0x0837BA48）。
 
 实测（JP origin + US 美版汉化对照 + bot 帧 016）：

@@ -1,3 +1,7 @@
+/* [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+ * 文档101: 名字列按 `GetStringWidth` 动态夹取：`min_col=class_w+8`、`max_col=124-name_w`，默认 88；列表与红条标题共用该行缓冲。
+ * 文档120: 名字以整行 `LINE_FIT_PX=124` 右对齐；用 8px 空格与 12px 空字形 token `F7 00 1E AB`（槽 `0x1BAB` 当前全零）组合 `8a+12b` 实现 4px 步进；保留 `CLASS_GAP_PX=8` 与 `LINE_COL_PX=120` 尾部补齐。
+ */
 /* PokeNav_TrainerEye_FormatListLine_hook — 训练家之眼列表行拼接。
  *
  * origin（AXVJ @ 0x080F228C）：

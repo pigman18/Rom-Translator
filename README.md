@@ -30,7 +30,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_RUBY_AXVJ00.gba`（日版红宝石 3.0，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_RUBY_AXVJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `187c18dfa012aef8051547dc738f90344c1d44489fa4417d6517e0bdd492e077` |
+| 当前 SHA256 | `8d7f0f153bfc9917445b37f170900a86305c5524e93b3187eba5a7c6ca29bcb4` |
 | 配置目录 | `configs/POKEMON_RUBY_AXVJ00/` |
 | 说明与验收 | `docs/POKEMON_RUBY_AXVJ00/` |
 | 效果图库 | `images/POKEMON_RUBY_AXVJ00/` |
@@ -127,7 +127,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_SAPP_AXPJ00.gba`（日版蓝宝石，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_SAPP_AXPJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `4f000079b4f44d6dc56f6887024e47c085fd9dbcf18d413c44ae236b81e60568` |
+| 当前 SHA256 | `d297234805c52d75a83560822d92eb32dd1f24271083d3bf56adc664595ebed3` |
 | 配置目录 | `configs/POKEMON_SAPP_AXPJ00/` |
 | 说明与验收 | `docs/POKEMON_SAPP_AXPJ00/` |
 | 效果图库 | `images/POKEMON_SAPP_AXPJ00/` |
@@ -171,4 +171,4 @@ python -m rt panel
 ![剧情文本全量同步](images/POKEMON_SAPP_AXPJ00/story_sync_mauville_boy_20261219.png)
 
 > 验收范围、场景与边界见 `docs/POKEMON_SAPP_AXPJ00/00-总览.md` 与
-> `docs/POKEMON_SAPP_AXPJ00/01-剧情文本全量同步-20261219.md`。
+> `docs/归档/sapphire-reports/01-剧情文本全量同步-20261219.md`。

@@ -38,7 +38,7 @@ hook/
 │       ├── hooks_origin.s
 │       ├── DrawOptionMenuChoice_entry.s
 │       └── DrawOptionMenuChoice_hook.c
-├── assets/                   # 补丁/钩子 incbin 的二进制资产（清单见 docs/POKEMON_RUBY_AXVJ00/124-hook-assets清单说明-20261221.md）
+├── assets/                   # 补丁/钩子 incbin 的二进制资产（清单见 docs/归档/ruby-reports/124-hook-assets清单说明-20261221.md）
 ├── include/                  # C 共享头（game.h / text_*.h）
 ├── link/game.ld              # gcc 链接脚本（VMA 0x08800000）
 ├── out/                      # 预编产物：game.bin / game_syms.asm（勿手改；game.map 为构建中间产物，不入库）
@@ -132,7 +132,7 @@ Q1 需要用 C 写逻辑吗？（查表 / 协议解析 / 寄存器编组 / 超�
 2. 需要从 C 回填给 armips 的符号，必须登记进 `build.bat` 的提取规则（findstr + echo）；
 3. `out/game_syms.asm` 是生成物，勿手改；
 4. **美版符号 ≠ 日版存在**：proximity 换算（原 `pokeruby_jp.sym` 已移除，已验证地址见
-   `docs/POKEMON_RUBY_AXVJ00/109-符号表移除与已验证地址-20261219.md`；如需符号表可运行
+   `docs/归档/ruby-reports/109-符号表移除与已验证地址-20261219.md`；如需符号表可运行
    `scripts/verify/gen_pokeruby_jp.py` 重新生成，UNVERIFIED 链）必须
    反汇编验证行为后才可订址。案例（2026-08-22）：GetGlyphWidth/GetStringWidth
    在 AXVJ 根本未编译——打印步进由 FontFuncTable 各处理器硬编码、全 ROM 无

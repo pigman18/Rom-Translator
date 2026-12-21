@@ -42,7 +42,7 @@ _DEFAULT_TITLE_GFX_PTR_DENY: frozenset[int] = frozenset()
 _DEFAULT_BRAND_COMPACT_SKIP: frozenset[str] = frozenset()
 _DEFAULT_SKIP_ZH_ORIGINALS = frozenset()
 _DEFAULT_SKIP_ZH_PREFIXES: tuple[str, ...] = ()
-# Per-game skip lives in game.json → translate (see docs/通用/17-游戏配置结构说明-20261219.md).
+# Per-game skip lives in game.json → translate (see docs/通用/16-configs结构说明.md).
 # Empty defaults: do not re-hardcode toxic strings here.
 
 

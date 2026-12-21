@@ -1,0 +1,102 @@
+-- ============================================================================
+-- _probe_pc_items.lua — 【临时探针】家中电脑「道具寄存」界面流程探索
+-- ============================================================================
+local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")
+                 .. "/scenes/" .. os.getenv("BOT_GAME_ID") .. "/_lib.lua")
+local api = L.new()
+
+L.preamble(api)
+api.shot("ppc_00_start")
+
+api.walk("LEFT", 0, 2, 600, true, 20)
+api.shot("ppc_01_at_pc")
+api.tap("UP", 4, 30)
+api.talk{ timeout = 300 }
+api.burst("ppc_boot_f", 8, 6)
+api.shot("ppc_02_boot")
+api.tap("A", 4, 90)
+api.burst("ppc_menu_f", 8, 6)
+api.shot("ppc_03_menu")
+
+-- 寄存 21 个
+api.tap("A", 4, 90)
+api.burst("ppc_itempc_f", 8, 6)
+api.shot("ppc_04_itempc")
+api.tap("DOWN", 4, 30)
+api.shot("ppc_05_on_deposit")
+api.tap("A", 4, 90)
+api.burst("ppc_deplist_f", 8, 6)
+api.shot("ppc_06_deposit_list")
+for i = 1, 5 do api.tap("DOWN", 4, 20) end
+api.shot("ppc_07_deposit_cursor6")
+api.tap("A", 4, 90)
+api.burst("ppc_dep_howmany_f", 8, 6)
+api.shot("ppc_08_dep_howmany")
+api.tap("RIGHT", 4, 30)
+api.tap("RIGHT", 4, 30)
+api.shot("ppc_09_dep_howmany_21")
+api.tap("A", 4, 90)
+api.burst("ppc_deposit_done_f", 8, 6)
+api.shot("ppc_10_deposit_done")
+api.tap("A", 4, 90)
+api.shot("ppc_11_after_deposit")
+api.tap("B", 4, 60)
+api.shot("ppc_12_after_list_B")
+
+-- 取出 10 个（B 回到子菜单，光标停在「寄存道具」）
+api.shot("ppc_13_submenu_after_B")
+api.tap("UP", 4, 30)
+api.shot("ppc_14_on_withdraw")
+api.tap("A", 4, 90)
+api.burst("ppc_wdlist_f", 8, 6)
+api.shot("ppc_15_withdraw_list")
+api.tap("A", 4, 90)
+api.burst("ppc_wd_howmany_f", 8, 6)
+api.shot("ppc_16_wd_howmany")
+for i = 1, 9 do api.tap("UP", 4, 12) end
+api.shot("ppc_17_wd_howmany_10")
+api.tap("A", 4, 90)
+api.burst("ppc_withdraw_done_f", 8, 6)
+api.shot("ppc_18_withdraw_done")
+api.tap("A", 4, 90)
+api.shot("ppc_19_after_withdraw")
+api.tap("B", 4, 60)
+api.shot("ppc_20_submenu_after_B2")
+
+-- 丢弃 11 个（子菜单光标在「取回道具」）
+api.tap("DOWN", 4, 20)
+api.tap("DOWN", 4, 20)
+api.shot("ppc_21_on_toss")
+api.tap("A", 4, 90)
+api.burst("ppc_tosslist_f", 8, 6)
+api.shot("ppc_22_toss_list")
+api.tap("A", 4, 90)
+api.burst("ppc_toss_howmany_f", 8, 6)
+api.shot("ppc_23_toss_howmany")
+api.tap("RIGHT", 4, 30)
+api.shot("ppc_24_toss_howmany_11")
+api.tap("A", 4, 90)
+api.burst("ppc_toss_confirm_f", 8, 6)
+api.shot("ppc_25_toss_confirm")
+api.tap("A", 4, 90)
+api.burst("ppc_toss_done_f", 8, 6)
+api.shot("ppc_26_toss_done")
+api.tap("A", 4, 90)
+api.shot("ppc_27_after_toss")
+api.tap("B", 4, 60)
+api.shot("ppc_28_submenu_after_B3")
+api.tap("DOWN", 4, 20)
+api.shot("ppc_29_on_back")
+api.tap("A", 4, 90)
+api.shot("ppc_30_topmenu")
+
+-- 关机
+for i = 1, 3 do api.tap("DOWN", 4, 20) end
+api.shot("ppc_27_on_turnoff")
+api.tap("A", 4, 90)
+api.burst("ppc_off_f", 8, 6)
+api.shot("ppc_28_turned_off")
+api.tap("A", 4, 90)
+api.shot("ppc_29_back_room")
+
+return api.S

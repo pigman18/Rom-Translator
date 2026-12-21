@@ -1,3 +1,6 @@
+/* [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+ * 文档127: 仅当 `col == ADDR_DEX_NAME_COLUMN`（`0x15`）时名字串前加 `FC 17 04` 左移 4px；`col=0x0B` 叫声页等其它路径不变。
+ */
 /* PokedexName_hook.c — 图鉴列表页名字列改中文（只读，不写回）
  *
  * pokeruby src/pokedex.c: CreateMonName(num, col, row)

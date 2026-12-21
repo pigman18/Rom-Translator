@@ -1,3 +1,6 @@
+/* [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+ * 文档101: 重画本行前调用 `clear_other_half_band(y)` 清同 band 另一半行 `y+16 mod 32` 及下一行 `x=13..30` 表项为 `0x0001/0x0002`，避免 `grid_col_claims_tile` 翻半区覆盖左栏字模。
+ */
 /* PokeNav_TrainerEye_ListRedraw_hook — 列表每行重画前清残墨。
  *
  * 算法（对照 origin + tip P30）：

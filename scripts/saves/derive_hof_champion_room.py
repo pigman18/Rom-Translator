@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档96-学习招式状态贴图花屏与派生冠军房间紫色地板修复-20261216: # SaveBlock1.mapView 不能清零：原版 SavedMapViewIsEmpty 越界读会误判非空，LoadSavedMapView 用零值覆盖 gBackupMapData 造成紫色地板。
+# 文档96-学习招式状态贴图花屏与派生冠军房间紫色地板修复-20261216: # 必须写入目标地图在 pos 附近的有效 14x15 mapView 窗口并重算扇区校验。
+
 """离线派生「冠军房间入口」存档：从 all_champion.sav 直读进 ChampionsRoom。
 
 用途：无需点击/穿墙过四天王，读档即落在 EverGrandeCity_ChampionsRoom (16:4)

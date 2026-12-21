@@ -1,4 +1,9 @@
 #!/usr/bin/env python3
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档123: `export --indexed` 输出 mode P 索引色 PNG（像素值=调色板索引，PLTE 保序，索引 0 写 `tRNS`）；`--frame-naming dot` 产 `NAME.i.png`；`import` 对 `indexed_png=true` 直接读像素索引，PNG 被转成 RGB/RGBA 时报错退出。
+# 文档77/78-tiles规格与流程: # OAM 真实尺寸：shape 在 ATTR0、size 在 ATTR1；一条可见标签常由多个相邻 OAM 组成，用 sprite_layout + merge_group/merge 描述。
+# 文档77/78-tiles规格与流程: # GBA sprite tile 按 sprite 顺序排列，不能把多个 sprite 当一张宽图直接读；OAM palette 号不等于 ROM bank 下标。
+
 """
 tiles_patcher.py - GBA ROM 图形导出导入工具
 

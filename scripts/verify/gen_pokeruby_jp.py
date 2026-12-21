@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档109: 生成结果含大量 `UNVERIFIED` 偏移候选，仅可作线索，必须反汇编复核；已验证/已证伪清单见文档 109。
+
 """Generate pokeruby_jp.sym — AXVJ (JP Ruby) symbol table from US pokeruby.sym.
 
 Method (per user):

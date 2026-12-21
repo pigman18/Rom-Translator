@@ -1,3 +1,5 @@
+; [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+; 文档127: `Pokedex_06`（`0x0808ACCA`）改跳 `PokedexDexNum_Tramp`（跳板放 tileset 尾部 8B：Ruby `0x0837CB2C` / Sapphire `0x0837CB24`）；`Pokedex_07`（`0x0808B72C`）滑块 `movs r1,#0xE4→#0xE8`。
 ; =============================================================================
 ; [P19~P23] 图鉴列表页名字列间距（纯值，5 处共用常量）
 ; pokeruby: src/pokedex.c 列表页 CreateMonName(0, col, row*2)

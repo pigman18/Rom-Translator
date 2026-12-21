@@ -1,3 +1,6 @@
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档104: `apply_rows()` 写入前做表区边界预检，溢出即抛 `RuntimeError`；不再使用旧 `0x01400000` 硬夹取。
+
 """只按 ``write.plan.json`` 写入：表 blob / 指令 / 字面量、指针行、重定向。
 
 不做通路决策。计划由 ``write_plan.build_write_plan`` 生成。

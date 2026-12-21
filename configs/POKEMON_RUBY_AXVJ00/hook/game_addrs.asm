@@ -1,3 +1,5 @@
+; [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+; 文档109: 已证伪地址（勿再引用）：`GetGlyphWidth` `0x08004228`、`GetExtCtrlCodeLength` `0x080042AC`、`GetStringWidth` `0x0800450C`、`Text_GetStringWidthFromWindowTemplate` `0x08003770`；已验证符号以此处与 `20-渲染与钩子.md` 为准。
 ; AXVJ (Pocket Monsters Ruby JP) — master address & constant file
 ; ROM SHA1: 5C5E546720300B99AE45D2AA35C646C8B8FF5C56
 ; Single source of truth for hook addresses. Referenced by:

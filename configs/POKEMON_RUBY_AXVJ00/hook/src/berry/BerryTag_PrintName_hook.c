@@ -1,3 +1,6 @@
+/* [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+ * 文档89-树果搅拌机选果与全树果标签场景-20261216: // gBerries 内联 7B 短名未翻译，不能动 stride；按 gSpecialVar_ItemId 调 ItemId_GetName，沿用原 left/top 调 Menu_PrintText。
+ */
 /*
  * BerryTag_PrintName_hook.c — 树果标签页（きのみのタグ）短名汉化
  *

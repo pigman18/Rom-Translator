@@ -1,4 +1,7 @@
 """Parse Pokemon_GBA_Font_Patch charmap and provide encoding/decoding."""
+# [doc-sync 2026-12-22] 由归档文档压缩的要点（改动代码逻辑时保持其成立）：
+# 文档114: `\l` 保持映射 `0xFB`；实测改 `0xFA` 会导致自研中文渲染滚动后行起点错位、右缘残字，已回退。
+
 
 import re
 from pathlib import Path
