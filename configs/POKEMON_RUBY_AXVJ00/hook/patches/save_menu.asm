@@ -12,46 +12,46 @@
 ; =============================================================================
 
 ; --- 玩家 PrintSavePlayerName：sub #8→#16，CopyLen 7→16，add #8→#16 ---
-.org 0x08091312
+.org SaveMenu_01
     sub  sp, #16
-.org 0x08091324
+.org SaveMenu_02
     mov  r2, #16
-.org 0x0809134E
+.org SaveMenu_03
     add  sp, #16
 
 ; --- 徽章 PrintSaveBadges：栈/后缀窗 +「个」指针（须在图鉴块之前）---
-.org 0x0809139A
+.org SaveMenu_04
     sub  sp, #24
-.org 0x080913B2
+.org SaveMenu_05
     add  r0, sp, #16
-.org 0x080913B8
+.org SaveMenu_06
     mov  r2, #5
-.org 0x080913F2
+.org SaveMenu_07
     add  sp, #24
-.org 0x08091404
+.org SaveMenu_08
     .word   SuffixGe
 
 ; --- [P42] 徽章数数字 + 后缀「个」左移 1 格 ---
 ;   「个」是 12px F7 字（2 格宽），沿用原「こ」（8px 1 格）的 x+10 落点会顶到
 ;   存档框右边框（边框列在 x+12）被裁掉右半笔。数字右对齐点 x+9→x+8、
 ;   后缀落点 x+10→x+9，整组左移 8px。
-.org 0x080913D0
+.org SaveMenu_09
     mov  r1, #128          ; 原 #144 (0x90)：x+9 → x+8
-.org 0x080913E2
+.org SaveMenu_10
     add  r4, #9            ; 原 #10：后缀 x+10 → x+9
 
 ; --- 图鉴 PrintSavePokedexCount ---
-.org 0x0809140A
+.org SaveMenu_11
     sub  sp, #16
-.org 0x0809141C
+.org SaveMenu_12
     mov  r2, #16
-.org 0x08091446
+.org SaveMenu_13
     add  sp, #16
 
 ; --- 时间 PrintSavePlayTime（push@91454；sub/len/add 相对 +2/+12/+3C）---
-.org 0x08091456
+.org SaveMenu_14
     sub  sp, #16
-.org 0x08091468
+.org SaveMenu_15
     mov  r2, #16
-.org 0x08091492
+.org SaveMenu_16
     add  sp, #16

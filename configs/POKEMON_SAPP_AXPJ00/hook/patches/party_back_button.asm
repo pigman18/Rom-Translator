@@ -9,5 +9,5 @@
 ; 数据来源：CN ROM 0x08E71354 的原始压缩字节（assets/party_back_cn.bin）。
 ; ============================================================================
 
-.org 0x087EE038
+.org PartyBackButton_01
 .incbin "./assets/party_back_cn.bin"

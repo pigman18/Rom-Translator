@@ -24,13 +24,10 @@ typedef void (*init_win_t)(uint32_t window_id);
 typedef void (*void_fn_t)(void);
 typedef void (*u32_fn_t)(uint32_t);
 
-#define ADDR_INIT_MENU_WINDOW 0x0806F15Cu
+#define ADDR_INIT_MENU_WINDOW ADDR_MENU_INIT_WINDOW
 /* Menu_BlankWindowRect 字面量；sym gMenuWindowPtr@0x0202E9C8 在 AXVJ 不可用 */
 #define ADDR_MENU_WINDOW_PTR  0x0202E6E8u
 
-#define ADDR_TE_PRINT_LOCATION     0x080EB9C0u
-#define ADDR_TE_PRINT_LEFT_LABELS  0x080EBA40u
-#define ADDR_TE_PRINT_LEFT_STATS   0x080EC2E0u
 #define OFF_TE_SEL_BYTE            0x8772u
 
 #define LIST_WIN 0x2Fu

@@ -16,9 +16,8 @@
  * 不扩 gBerries stride、不动 BerryTag 其他字段/字符串。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define ADDR_ITEM_GET_NAME   0x080A5378u
-#define ADDR_MENU_PRINT_TEXT 0x0806F16Cu
 #define ADDR_SPECIAL_ITEM_ID 0x0203825Cu
 
 typedef const uint8_t *(*item_get_name_fn)(uint16_t item_id);

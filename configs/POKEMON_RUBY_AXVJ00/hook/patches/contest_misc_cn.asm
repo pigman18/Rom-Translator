@@ -11,5 +11,5 @@
 ;     LZ 头声明解压长度 0x2000，尾部旧字节不会被解压。
 ; 生成脚本：scripts/tiles/contest_menu_from_cn.py
 ; ============================================================================
-.org 0x08694BC4
+.org ContestMiscCn_01
     .incbin "./assets/contest_misc_cn.lz"

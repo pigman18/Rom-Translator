@@ -3,5 +3,5 @@
 ; 17 tile @0x083A20B8（原 0x15..0x25，menu tileset 内）原地写；map 0x083A3748 不变。
 ; 生成脚本：work/_nm_hint2/gen.py（small.bdf，等比原生宽度；行对条纹 idx2/1 + 米白 idx12）
 ; =============================================================================
-.org 0x083A20B8
+.org NamingHint_01
     .incbin "./assets/naming_hint.bin"

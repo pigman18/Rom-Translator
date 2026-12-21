@@ -56,10 +56,10 @@
 ; =============================================================================
 
 ; hook A：0x08042440 → 0x081B5060（距 1.45MB，bl 可达）
-.org 0x08042440
+.org BattleHooksOrigin_01
     bl MonName_HealthboxCopy_Tramp
 
-.org 0x081B5060
+.org BattleHooksOrigin_02
 MonName_HealthboxCopy_Tramp:
     ldr r3, =(MonName_HealthboxCopy_Hook | 1)
     bx  r3
@@ -68,10 +68,10 @@ MonName_HealthboxCopy_Tramp:
 ; hook B：0x08042536 → 0x081B5070（距 1.45MB）
 ;   ★ 覆盖 movs r5,#3 / movs r7,#0 两条（4 字节），保留 0x0804253A 起的
 ;   cmp/bcs（虽然被跳过，但保持字节完整性）
-.org 0x08042536
+.org BattleHooksOrigin_03
     bl MonName_HealthboxCopy_SkipTiler_Tramp
 
-.org 0x081B5070
+.org BattleHooksOrigin_04
 MonName_HealthboxCopy_SkipTiler_Tramp:
     ldr r3, =(MonName_HealthboxCopy_SkipTiler_Hook | 1)
     bx  r3
@@ -91,10 +91,10 @@ MonName_HealthboxCopy_SkipTiler_Tramp:
 ;
 ; 每轮仍按原版 64B 步进（r5=0..r8-1），渲染侧 p0/p1 的咬合逻辑负责
 ; 让相邻字共享边界单元（见 PrintNextChar_hook.c 的 grid_emit buffered 分支）。
-.org 0x080425CC
+.org BattleHooksOrigin_05
     bl MonName_HealthboxCopy_CopyCells_Tramp
 
-.org 0x081B5080
+.org BattleHooksOrigin_06
 MonName_HealthboxCopy_CopyCells_Tramp:
     ldr r3, =(MonName_HealthboxCopy_CopyCells_Hook | 1)
     bx  r3
@@ -114,10 +114,10 @@ MonName_HealthboxCopy_CopyCells_Tramp:
 ;   0x0804264A: 00 25 45 45 = movs r5,#0 ; cmp r5,r8（覆盖 4B，返回后重放）
 ;   返回地址 0x0804264E = bge.n ⇒ 跳 0x0804264F（bx 清 bit0 落回 0x0804264E）
 ; =============================================================================
-.org 0x0804264A
+.org BattleHooksOrigin_07
     bl MonName_HealthboxCopy_CopyCellsAlt_Tramp
 
-.org 0x081B5088
+.org BattleHooksOrigin_08
 MonName_HealthboxCopy_CopyCellsAlt_Tramp:
     ldr r3, =(MonName_HealthboxCopy_CopyCellsAlt_Hook | 1)
     bx  r3
@@ -136,7 +136,7 @@ MonName_HealthboxCopy_CopyCellsAlt_Tramp:
 ; 0x081B504C 在原版 355B 连续 0x00 空洞内，未被任何 .org 占用。
 ; =============================================================================
 
-.org 0x0811C776
+.org BattleHooksOrigin_09
     bl NickSlot_Tramp
 
 ; ★★ 2026-11-27：\0C 分支的第二条取名字路径（画面实际用的是这条）★★
@@ -153,7 +153,7 @@ MonName_HealthboxCopy_CopyCellsAlt_Tramp:
 ;
 ; 进入本 hook 时（0x0811C7AA 处）：r0=mon, r1=2, r2=sp(dst)
 ; 与 NickSlot_Hook 契约完全一致，直接复用。
-.org 0x0811C7AA
+.org BattleHooksOrigin_10
     bl NickSlot_Tramp
 
 ; ★★ 2026-11-28：解除 StringGetEnd10 的 13 字节硬上限（4 字名被截断）★★
@@ -191,10 +191,10 @@ MonName_HealthboxCopy_CopyCellsAlt_Tramp:
 ;
 ; 注意：StringCopy @0x08004308 是 (dst, src) 两参数版，签名不符；
 ;   这里自己写一个原地版 StrEndUnlim(buf)：扫到 FF 就返回，不做任何长度截断。
-.org 0x0811C7B0
+.org BattleHooksOrigin_11
     bl StrEndUnlim_Tramp
 
-.org 0x081B50E4
+.org BattleHooksOrigin_12
 StrEndUnlim_Tramp:
     ldr r3, =(StrEndUnlim | 1)
     bx  r3
@@ -234,7 +234,7 @@ StrEndUnlim_Tramp:
 ;   （MonName_HealthboxCopy_Hook 在 0x08042440 已经这么做了），不能放开写入长度。
 ;
 ; 原样恢复 StringGetEnd10 调用：
-.org 0x08042436
+.org BattleHooksOrigin_13
     bl 0x08004290
 
 ; =============================================================================
@@ -318,7 +318,7 @@ StrEndUnlim_Tramp:
 ;     bx  r3
 ; .pool
 
-.org 0x081B504C
+.org BattleHooksOrigin_14
 NickSlot_Tramp:
     ldr r3, =(NickSlot_Hook | 1)
     bx  r3
@@ -362,10 +362,10 @@ NickSlot_Tramp:
 ; 避开 0x081B5060/5070/5080/5088/504C 与 party 的 0x081B5100）。
 ; =============================================================================
 
-.org 0x0811C9E2
+.org BattleHooksOrigin_15
     bl NickDlg_Tramp
 
-.org 0x081B5090
+.org BattleHooksOrigin_16
 NickDlg_Tramp:
     ldr r3, =(NickSlot_Hook | 1)
     bx  r3
@@ -459,9 +459,9 @@ NickDlg_Tramp:
 ;
 ; 之前挂 0x0806B36C 修好了「巨沼怪获得了…」，那是 type 4 分支走的另一条路；
 ; 「抓攻击」走 type 7，必须单独挂这两处。
-.org 0x0811CA82
+.org BattleHooksOrigin_17
     bl NickBuf7_Tramp
-.org 0x0811CA9A
+.org BattleHooksOrigin_18
     bl NickBuf7_Tramp
 
 ; ★★ 2026-12-16：解除 B_BUFF 名字路径的 StringGetEnd10 13 字节硬上限 ★★
@@ -472,36 +472,36 @@ NickDlg_Tramp:
 ;   0x0811CA2A  B_BUFF_MON_NICK_WITH_PREFIX(type4)：NickSlot_Hook 已把完整
 ;               中文名写入 sp 局部 text（帧 0x28B），随后原版同样截断。
 ; 中文名表串自带 FF，改为 StrEndUnlim（遇 FF 即停、不截断；与 0x0811C7B0 同修法）。
-.org 0x0811CAA0
+.org BattleHooksOrigin_19
     bl StrEndUnlim_Tramp
-.org 0x0811CA2A
+.org BattleHooksOrigin_20
     bl StrEndUnlim_Tramp
 
-.org 0x0811D164
+.org BattleHooksOrigin_21
     bl NickCopy_Tramp
 
-.org 0x0811D3B2
+.org BattleHooksOrigin_22
     bl NickCopy_Tramp2
 
-.org 0x081B5098
+.org BattleHooksOrigin_23
 NickBattleMsg_Tramp:
     ldr r3, =(NickBattleMsg_Hook | 1)
     bx  r3
 .pool
 
-.org 0x081B50C8
+.org BattleHooksOrigin_24
 NickBuf7_Tramp:
     ldr r3, =(NickBuf7_Hook | 1)
     bx  r3
 .pool
 
-.org 0x081B50A8
+.org BattleHooksOrigin_25
 NickCopy_Tramp:
     ldr r3, =(NickCopy_Hook | 1)
     bx  r3
 .pool
 
-.org 0x081B50B8
+.org BattleHooksOrigin_26
 NickCopy_Tramp2:
     ldr r3, =(NickCopy_Hook | 1)
     bx  r3

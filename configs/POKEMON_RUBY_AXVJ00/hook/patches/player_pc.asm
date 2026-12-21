@@ -9,11 +9,11 @@
 ; 改为 10 tile 内容（框 12 tile）；玩家名测量更宽时保留，但不低于 10。
 ; =============================================================================
 
-.org 0x080B0DA4
+.org PlayerPc_01
     cmp     r4, #10
     blt     PCMenuWidthFloor
     b       0x080B0DB6
 
-.org 0x080B0DB4
+.org PlayerPc_02
 PCMenuWidthFloor:
     mov     r4, #10

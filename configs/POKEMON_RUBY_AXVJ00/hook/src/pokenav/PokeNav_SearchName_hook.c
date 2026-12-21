@@ -48,7 +48,6 @@ typedef void (*PokeNav_FillFn)(uint8_t *dest, const uint8_t *src, uint16_t len);
 #define DETAIL_LINE_TOP  3u
 #define DETAIL_LINE2_FIELD_PX 60u   /* 最长物种名 5 字 × 12px */
 #define DETAIL_LINE2_MAX     48u    /* 物种名字节上限（缓冲 24B，含 FF） */
-#define ADDR_LINE2_FILL 0x080EF5BCu /* 游戏自己的第二行填充函数 */
 
 /* 详情第一行：原版名字+分隔字段 48px；5 字名单独 60px。 */
 #define DETAIL_FIELD_PX       48u

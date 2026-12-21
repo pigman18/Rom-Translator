@@ -8,7 +8,6 @@ void PokeNav_TrainerEye_TitleBlit_hook_C(uint8_t *str, uint8_t *dest,
                                          uint32_t c1, uint32_t c2);
 
 #define OFF_DEST       0xD1E4u
-#define ADDR_GET_SOME  0x080022ECu
 #define VRAM_BASE      0x06010000u
 #define DMA3_SAD       0x040000D4u
 

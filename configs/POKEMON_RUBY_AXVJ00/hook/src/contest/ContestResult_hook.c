@@ -21,13 +21,14 @@
  *   只读，不改存档/表。
  */
 #include <stdint.h>
+#include "game.h"
 #include "ContestNames_data.h"
 
 #define CONTEST_MONS      0x0203826Cu
 #define CONTEST_PLAYER_IDX 0x02038391u
 #define GDSB              0x0202362Cu
 #define GMENU_WIN         0x0202E658u
-#define TEXT_INIT_PRINT   0x080030A9u
+#define TEXT_INIT_PRINT   (ADDR_TEXT_INIT_PRINT | 1u)
 
 typedef void (*TextInitPrintFn)(void *win, const uint8_t *text,
                                 uint16_t tileStartOffset,
@@ -105,7 +106,7 @@ static const uint8_t *ResolveNickname(uint8_t idx)
                      | ((uint32_t)nick[3] << 8)
                      | ((uint32_t)nick[4] << 16)
                      | ((uint32_t)nick[5] << 24);
-        if (ptr >= 0x08000000u && ptr < 0x0A000000u)
+        if (ptr >= ADDR_ROM_BASE && ptr < ADDR_ROM_END)
             return (const uint8_t *)(uintptr_t)ptr;
     }
     disp = MonName_ForDisplay(species, nick);
@@ -244,9 +245,9 @@ void ContestResult_PrintRow(uint8_t idx)
  * 名字源走与结果页相同的 Resolve*（fold 指针 / MonName / CN 训练家名表）。 */
 #define CONTEST_CARD_WIN   0x03004170u
 #define CONTEST_TURN_ORDER 0x02038392u
-#define CONTEST_MON_TBL    0x0839EE50u
-#define CONTEST_TRN_TBL    0x0839EE58u
-#define CONTEST_COPY_COLOR 0x080A9F59u   /* Contest_CopyStringWithColor(src,color) */
+#define CONTEST_MON_TBL    ADDR_CONTEST_MON_TABLE
+#define CONTEST_TRN_TBL    ADDR_CONTEST_TRAINER_TABLE
+#define CONTEST_COPY_COLOR (ADDR_CONTEST_COPY_COLOR | 1u)   /* Contest_CopyStringWithColor(src,color) */
 
 typedef uint8_t *(*CopyColorFn)(const uint8_t *src, uint8_t color);
 

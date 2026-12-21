@@ -12,10 +12,10 @@
 ; 桩不碰栈（0x08092800 的 5 个栈参数原样保留），也不改 r0/r3。
 ;
 ; 小桩放 0x081B519C..0x081B51AB（原版 16B 全零空洞，FontType1Map 0x081B51AC 之前）。
-    .org 0x080EB466
+    .org SearchDetailTail_01
     bl 0x081B519C
 
-    .org 0x081B519C
+    .org SearchDetailTail_02
     ldr r1, =0x0203FD30
     ldrb r1, [r1]
     mov r2, #1

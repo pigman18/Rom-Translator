@@ -233,7 +233,7 @@ uint32_t DrawMonDescriptorStatus_C(uint32_t monIndex, uint32_t descriptorOffset,
         return 0u;
 
     tokens = BUG36_LABEL_PTRS[label_idx];
-    if ((uintptr_t)tokens < 0x08000000u || (uintptr_t)tokens >= 0x08800000u)
+    if ((uintptr_t)tokens < ADDR_ROM_BASE || (uintptr_t)tokens >= ADDR_GAME_BIN)
         return 0u;
     if (!dmd_tokens_ok(tokens))
         return 0u;

@@ -21,10 +21,11 @@
  * 性别追加与打印流程继续使用同一指针。只读，不改存档、共享字库或表。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define JP_NAME_TABLE  ((const uint8_t *)(uintptr_t)0x081CA354u)
-#define CN_NAME_TABLE  ((const uint8_t *)(uintptr_t)0x089CA354u)
-#define EGG_NAME       ((const uint8_t *)(uintptr_t)0x081B5100u)
+#define JP_NAME_TABLE  ((const uint8_t *)(uintptr_t)ADDR_SPECIES_NAMES_JP)
+#define CN_NAME_TABLE  ((const uint8_t *)(uintptr_t)ADDR_SPECIES_NAMES_CHS)
+#define EGG_NAME       ((const uint8_t *)(uintptr_t)ADDR_EGG_NAME)
 #define NAME_COUNT     412u
 #define JP_NAME_STRIDE 6u
 #define CN_NAME_STRIDE 24u
@@ -88,7 +89,7 @@ unsigned TradeMonName_ReplaceInto(const uint8_t *src, uint8_t *dst,
 typedef void (*TradeTextPrintFn)(void *win, const uint8_t *text,
                                  uint16_t tile_start_offset,
                                  uint8_t left, uint8_t top);
-#define TRADE_TEXT_INIT_PRINT 0x080030A9u
+#define TRADE_TEXT_INIT_PRINT (ADDR_TEXT_INIT_PRINT | 1u)
 
 static unsigned TradeName_FcArgCount(uint8_t t)
 {
@@ -166,8 +167,8 @@ typedef uint8_t (*TradeSummaryNameOrigFn)(uint8_t *out, uint8_t whichParty,
 typedef uint32_t (*TradeGetMonDataFn)(const void *mon, uint32_t field,
                                       void *out);
 
-#define TRADE_SUMMARY_NAME_ORIG 0x08047685u
-#define TRADE_GET_MON_DATA      0x08039f25u
+#define TRADE_SUMMARY_NAME_ORIG (ADDR_TRADE_SUMMARY_NAME_ORIG | 1u)
+#define TRADE_GET_MON_DATA      (ADDR_GET_MON_DATA | 1u)
 #define TRADE_PARTY0_BASE       0x03004290u
 #define TRADE_PARTY1_BASE       0x030044F0u
 #define TRADE_MON_STRUCT_SIZE   100u

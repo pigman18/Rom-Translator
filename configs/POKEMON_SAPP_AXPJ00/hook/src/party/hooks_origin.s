@@ -44,10 +44,10 @@
 ;
 ; 存档完全不碰 → 串回日版不乱码（与 P10/P12 同一原则）。
 ; =============================================================================
-.org 0x0806B28C
+.org PartyHooksOrigin_01
     .dh 0x4B00
     .dh 0x4718
-.org 0x0806B290
+.org PartyHooksOrigin_02
     .dh (PartyMenuDoPrint_Hook | 1) & 0xFFFF
     .dh ((PartyMenuDoPrint_Hook | 1) >> 16) & 0xFFFF
 
@@ -56,9 +56,9 @@
 ; 跳板再 ldr/bx 到 game.bin 的 PartyName_AdjustX 决定最终 x；
 ; 短名保持表值，超宽才左移。跳板放 0x081B50E0（summary 跳板之后、
 ; FontType1Map 0x081B513C 之前的 0x00 空洞）。
-.org 0x0806B2B2
+.org PartyHooksOrigin_03
     bl PartyName_X_Tramp
-.org 0x081B50E0
+.org PartyHooksOrigin_04
 PartyName_X_Tramp:
     push {r0, r1, r2, r3, lr}       ; [0]=r0 [4]=r1 [8]=r2 [12]=x [16]=lr
     add r0, r3, #0                  ; arg0 = x
@@ -87,7 +87,7 @@ PartyName_via:
 ;   用户明确禁止改翻译 ⇒ 恢复为「蛋」。字形问题已由 Unifont 8x9 字库解决
 ;   （scripts/font/unifont_to_small_bdf.py）。
 ; -----------------------------------------------------------------------------
-.org 0x081B5090
+.org PartyHooksOrigin_05
 EggNameChs:
     .db 0xF7, 0x00, 0x02, 0xEE, 0xFF
 

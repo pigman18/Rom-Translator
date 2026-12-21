@@ -9,7 +9,7 @@
 
 ; 让两个 8x8 字格紧挨并居中（日版假名两格在 x=-12/+4，中间留 8px 空档）：
 ;   tile0 x -12(0xF4)→-8(0xF8)，tile1 x +4(0x04)→0(0x00)  → 两格 196..212 紧挨、居中于 x=204
-.org 0x083A3448
+.org NamingLabels_01
     .byte 0xF8
-.org 0x083A344C
+.org NamingLabels_02
     .byte 0x00

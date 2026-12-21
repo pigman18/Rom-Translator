@@ -9,7 +9,7 @@
 ; 该函数随后的 gender 由既有 NameLayoutTiles hook 用 GetStringWidth(name) 定位，
 ; name 变中文后会自动按中文宽度摆 ♂/♀。
 ; =============================================================================
-.org 0x0809D242
+.org SummaryName_01
     .dh 0x00E4          ; lsls r4,r4,#3  (原 #1；species*3*8=species*24)
-.org 0x0809D274
+.org SummaryName_02
     .word 0x089CA354    ; gSpeciesNames 基址字面量 -> 中文表

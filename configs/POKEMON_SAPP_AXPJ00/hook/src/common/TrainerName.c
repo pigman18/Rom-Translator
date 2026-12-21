@@ -12,8 +12,9 @@
  *   命中返回 pin 区中文串指针，未命中返回 0。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define PIN_BASE   0x08EC0000u
+#define PIN_BASE   ADDR_PRESET_PLAYER_NAME_TABLE
 #define PIN_STRIDE 16u
 
 /* 原区预设名地址 → pin 索引（只登记已 pin 的两条，其余表项仍走 relocate） */
@@ -21,8 +22,8 @@ static const struct {
     uint32_t addr;
     uint8_t  idx;
 } s_by_addr[] = {
-    { 0x083E9628u, 0u },   /* リクヤ → 祐树 */
-    { 0x083E9640u, 1u },   /* ムツミ → 小遥 */
+    { ADDR_PRESET_NAME_RIKUYA, 0u },   /* リクヤ → 祐树 */
+    { ADDR_PRESET_NAME_MUTSUMI, 1u },   /* ムツミ → 小遥 */
 };
 
 /* 日文名内容（含 FF）→ pin 索引（用户默认名与预设表原文互为别名） */
@@ -140,7 +141,7 @@ int TrainerName_RewriteInPlace(uint8_t *text)
  * \01（玩家名）的 handler 返回 0x02024C04（SB2 日文名），所以确认框/摘要/菜单
  * 全部自动变中文，而写档路径（SetPresetPlayerName）不经过本函数。
  * ───────────────────────────────────────────────────────────────────── */
-#define PH_TABLE 0x081BBA58u
+#define PH_TABLE ADDR_PLACEHOLDER_HANDLER_TABLE
 
 uint32_t PlaceholderString_Hook(uint32_t id)
 {
@@ -154,7 +155,7 @@ uint32_t PlaceholderString_Hook(uint32_t id)
         /* 原版：id > 0xD 直接返回数据串 0x083E9404，不调 handler。
          * 曾经在 else 分支也调 handler，PC 跳进 ROM 数据 → mGBA
          * "Jumped to invalid address"，bot 侧由 stall 看门狗抓出。 */
-        p = 0x083E9404u;
+        p = ADDR_PLACEHOLDER_FALLBACK;
     }
 
     {
@@ -190,7 +191,7 @@ uint32_t PlaceholderString_Hook(uint32_t id)
  * 再按 entry+4 解引用，避免写死构建期新表地址。
  * 未翻译条目（新表 +4 仍是旧内联字节）回退为 entry+4 原串。
  * ───────────────────────────────────────────────────────────────────── */
-#define BATTLETXT_TRAINERS_BASE_LIT 0x0811C618u
+#define BATTLETXT_TRAINERS_BASE_LIT ADDR_BATTLETXT_TRAINERS_BASE_LIT
 
 const uint8_t *TrainerName_BattlePlaceholder_C(uint32_t trainer_id)
 {
@@ -198,7 +199,7 @@ const uint8_t *TrainerName_BattlePlaceholder_C(uint32_t trainer_id)
     uint32_t off = (trainer_id & 0xFFFFu) * 32u;
     uint32_t p = *(volatile const uint32_t *)(uintptr_t)(base + off + 4u);
 
-    if (p >= 0x08000000u && p < 0x0A000000u)
+    if (p >= ADDR_ROM_BASE && p < ADDR_ROM_END)
         return (const uint8_t *)(uintptr_t)p;
     return (const uint8_t *)(uintptr_t)(base + off + 4u);
 }

@@ -16,53 +16,53 @@
 ; Ruby/Sapphire 该段代码地址相同（rs_addr_map 实测 delta=0），补丁两边共用。
 
 ; --- HOF 标签 0x08090B58：栈 0x10 -> 0x60，拷贝 13 -> 0x60 ---
-.org 0x08090B5A
+.org TrainerCardBackLabels_01
     .hword 0xB098               ; sub sp, #0x60
-.org 0x08090B60
+.org TrainerCardBackLabels_02
     .hword 0x2260               ; movs r2, #0x60
-.org 0x08090B78
+.org TrainerCardBackLabels_03
     .hword 0xB018               ; add sp, #0x60
 
 ; --- 连线对战标签 0x08090C14：栈 0x14 -> 0x60，拷贝 0x14 -> 0x60 ---
-.org 0x08090C16
+.org TrainerCardBackLabels_04
     .hword 0xB098
-.org 0x08090C1C
+.org TrainerCardBackLabels_05
     .hword 0x2260
-.org 0x08090C44
+.org TrainerCardBackLabels_06
     .hword 0xB018
 
 ; --- 对战塔标签 0x08090CA0：栈 0x14 -> 0x60，拷贝 0x14 -> 0x60 ---
-.org 0x08090CA2
+.org TrainerCardBackLabels_07
     .hword 0xB098
-.org 0x08090CA8
+.org TrainerCardBackLabels_08
     .hword 0x2260
-.org 0x08090CD0
+.org TrainerCardBackLabels_09
     .hword 0xB018
 
 ; --- 华丽大赛标签 0x08090D2C：栈 0x14 -> 0x60，拷贝 0x11 -> 0x60 ---
-.org 0x08090D2E
+.org TrainerCardBackLabels_10
     .hword 0xB098
-.org 0x08090D34
+.org TrainerCardBackLabels_11
     .hword 0x2260
-.org 0x08090D54
+.org TrainerCardBackLabels_12
     .hword 0xB018
 
 ; --- 宝可方块标签 0x08090D94：栈 0x18 -> 0x60，拷贝 0x17 -> 0x60 ---
-.org 0x08090D96
+.org TrainerCardBackLabels_13
     .hword 0xB098
-.org 0x08090D9C
+.org TrainerCardBackLabels_14
     .hword 0x2260
-.org 0x08090DB4
+.org TrainerCardBackLabels_15
     .hword 0xB018
 
 ; 宝可方块值列 left 19 -> 23（结束于 x=224，避开长标签）
-.org 0x08090DE2
+.org TrainerCardBackLabels_16
     .hword 0x2117               ; movs r1, #0x17
 
 ; --- 交换标签 0x08090DF4：栈 0x0C -> 0x60，拷贝 0x0B -> 0x60 ---
-.org 0x08090DF6
+.org TrainerCardBackLabels_17
     .hword 0xB098
-.org 0x08090DFC
+.org TrainerCardBackLabels_18
     .hword 0x2260
-.org 0x08090E1C
+.org TrainerCardBackLabels_19
     .hword 0xB018

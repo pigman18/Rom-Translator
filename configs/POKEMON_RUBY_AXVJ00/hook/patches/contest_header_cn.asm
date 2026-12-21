@@ -15,11 +15,11 @@
 ; ============================================================================
 
 ; --- 调用点：0x080BD3DC 原 bl 0x080BE9B0 ---
-.org 0x080BD3DC
+.org ContestHeaderCn_01
     bl 0x081BADF0
 
 ; --- 包装：按 rank/category 选 map，写 tile + map ---
-.org 0x081BADF0
+.org ContestHeaderCn_02
     push {r4, r5, r6, r7, lr}
     bl 0x080BE9B0                  ; 先跑原版标题绘制
     ldr r0, =0x0203839A            ; rank
@@ -80,14 +80,14 @@ loop_map2:
     .pool
 
 ; --- 20 组 map / 指针 / tile 号 / tile 数据 ---
-.org 0x08EC1000
+.org ContestHeaderCn_03
     .incbin "./assets/contest_header_cn_maps.bin"
 
-.org 0x08EC1800
+.org ContestHeaderCn_04
     .incbin "./assets/contest_header_cn_map_ptrs.bin"
 
-.org 0x08EC1900
+.org ContestHeaderCn_05
     .incbin "./assets/contest_header_cn_dest.bin"
 
-.org 0x08EC2000
+.org ContestHeaderCn_06
     .incbin "./assets/contest_header_cn_tiles.bin"

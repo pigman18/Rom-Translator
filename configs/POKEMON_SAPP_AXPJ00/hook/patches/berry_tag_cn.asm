@@ -27,37 +27,37 @@
 ; ============================================================================
 
 ; --- 1) 静态资产指针 ---
-.org 0x08141020
+.org BerryTagCn_01
     .word 0x08EC4000
-.org 0x08141034
+.org BerryTagCn_02
     .word 0x08EC4400
-.org 0x08141050
+.org BerryTagCn_03
     .word 0x08EC4600
 
-.org 0x08EC4000
+.org BerryTagCn_04
     .incbin "./assets/berry_tag_cn_gfx.lz"
-.org 0x08EC4400
+.org BerryTagCn_05
     .incbin "./assets/berry_tag_cn_bg1.lz"
-.org 0x08EC4600
+.org BerryTagCn_06
     .incbin "./assets/berry_tag_cn_bg2.lz"
 
 ; --- 2) 树果短名打印跳板 ---
-.org 0x0814122E
+.org BerryTagCn_07
     bl 0x081B5060
-.org 0x081B5060
+.org BerryTagCn_08
 BerryTag_PrintName_Tramp:
     ldr r3, =(BerryTag_PrintName_C | 1)
     bx r3
     .pool
 
 ; --- 3) 树果标签五味道红圈 x 坐标（JP→CN） ---
-.org 0x0814132C
+.org BerryTagCn_09
     .dh 0x2030              ; 60 → 48  （辣）
-.org 0x08141340
+.org BerryTagCn_10
     .dh 0x2058              ; 92 → 88  （涩）
-.org 0x08141354
+.org BerryTagCn_11
     .dh 0x2080              ; 124 → 128（甜）
-.org 0x08141368
+.org BerryTagCn_12
     .dh 0x20A8              ; 156 → 168（苦）
-.org 0x0814137C
+.org BerryTagCn_13
     .dh 0x20D0              ; 188 → 208（酸）

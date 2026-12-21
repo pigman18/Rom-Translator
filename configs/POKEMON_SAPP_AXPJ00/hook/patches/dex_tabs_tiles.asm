@@ -12,5 +12,5 @@
 ; 生成脚本：scripts/tiles/dex_bg_tiles_from_cn.py
 ;           scripts/tiles/dex_info_labels.py（身高/体重，必须在其后运行）
 ; =============================================================================
-.org 0x0837C0CC
+.org DexTabsTiles_01
     .incbin "./assets/dex_tabs_tiles.bin"

@@ -27,21 +27,23 @@
  *       清 0 是「写满整块文字区」的一部分，不是绘制后的补偿清理。
  * 不进 PrintNextChar，不改 8px 字形表，不改 sprite/OAM。
  * ============================================================================= */
+#include "game.h"
+
 typedef unsigned char u8;
 typedef unsigned int u32;
 
-#define FONT_CHS ((const u8 *)0x08A00000u)
+#define FONT_CHS ((const u8 *)ADDR_FONT_CHS_NORMAL)
 
 /* 原版名字渲染：0x080925BC(name, dest, pal, arg3, scratch) */
 typedef void (*JpNameFn)(const u8 *name, u8 *dest, u32 pal, u32 arg3, u32 scratch);
-#define JP_DRAW_NAME ((JpNameFn)(0x080925BCu | 1u))
+#define JP_DRAW_NAME ((JpNameFn)(ADDR_BOX_DRAW_NAME_JP | 1u))
 
 /* 原版 8px 单字节字形渲染：
  *   0x08092478(text, dest, pal, rowOff, fg, scratch)
  *   game 调用：pal=0, rowOff=0x80, fg=0, scratch=0x020004FA */
 typedef void (*JpRenderFn)(const u8 *text, u8 *dest, u32 pal, u32 row_off,
                            u32 fg, u8 *scratch);
-#define JP_RENDER ((JpRenderFn)(0x08092478u | 1u))
+#define JP_RENDER ((JpRenderFn)(ADDR_BOX_RENDER_GLYPH_JP | 1u))
 #define RENDER_SCRATCH ((u8 *)0x020004FAu)
 
 static const u8 kBoxPrefix[4] = {0x9A, 0xA0, 0x58, 0x5D};   /* ボックス */

@@ -15,12 +15,13 @@
  *   桩把 r1（text）交给本函数；只换指针，不写内存。
  */
 #include <stdint.h>
+#include "game.h"
 
 extern const uint8_t *TrainerName_ForDisplayAddr(const uint8_t *p);
 extern const uint8_t *TrainerName_ForDisplayText(const uint8_t *p);
 
-#define ROM_LO   0x08000000u
-#define ROM_HI   0x0A000000u
+#define ROM_LO   ADDR_ROM_BASE
+#define ROM_HI   ADDR_ROM_END
 #define EWRAM_LO 0x02000000u
 #define EWRAM_HI 0x02040000u
 #define IWRAM_LO 0x03000000u

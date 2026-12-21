@@ -69,7 +69,7 @@ static uint8_t pn_glyph_px(const uint8_t *g, unsigned x, unsigned y)
 static int pn_name_len(const uint8_t *tokens)
 {
     int n = 0;
-    if ((uintptr_t)tokens < 0x08000000u || (uintptr_t)tokens >= 0x08800000u)
+    if ((uintptr_t)tokens < ADDR_ROM_BASE || (uintptr_t)tokens >= ADDR_GAME_BIN)
         return 0;
     while (n < (int)PN_MAX_CHARS)
     {

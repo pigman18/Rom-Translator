@@ -28,11 +28,6 @@ typedef void (*copy_loc_t)(uint8_t *dst, uint32_t loc);
 #define MON_DATA_MET_LOCATION 0x23u
 #define MON_DATA_MET_LEVEL    0x24u
 #define MON_DATA_MET_GAME     0x25u
-#define ADDR_GET_NATURE       0x0803C7DCu
-#define ADDR_GET_MON_DATA     0x08039F24u
-#define ADDR_OT_MATCH_OWNER   0x0809CE54u
-#define ADDR_COPY_LOCATION    0x080F6FC0u
-#define ADDR_NATURE_NAMES     0x083971E8u
 #define ADDR_GSTRING_VAR1     0x0203F800u
 
 #define CHS_XING_HI  0x0Eu

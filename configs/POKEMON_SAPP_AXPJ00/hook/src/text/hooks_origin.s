@@ -30,7 +30,7 @@
 ; 绝不调用 TrainerName_RewriteInPlace（会改共享 EWRAM 缓冲，实测全屏损坏）。
 ; 原版前 8B: push {r4,r5,lr} / sub sp,#4 / adds r5,r0,#0 / adds r3,r1,#0
 ; 桩重放前 4 条并回 0x0806F178；回滚: 删除本节即恢复原版。
-.org 0x0806F170
+.org TextHooksOrigin_01
     ldr r3, =(TextSource_MenuPrintText_Entry | 1)
     bx r3
 .pool
@@ -46,9 +46,9 @@
 ; 跳回地址必须用 r4：r3 是 left 入参（0x08002CA6 会 strb r3,[r0,#0x1A]），
 ; 用 r3 跳会把 cursorX 写成跳转地址低字节（实测 0x6F）。
 ; 回滚: 删除本节即恢复原版。
-.org 0x08002C6A
+.org TextHooksOrigin_02
     bl TextTile_Hook_Tramp
-.org 0x081B5110
+.org TextHooksOrigin_03
 TextTile_Hook_Tramp:
     push {r0, r1, r2, r3}
     ldr  r3, =(TextTile_Register | 1)

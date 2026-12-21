@@ -349,7 +349,7 @@ uint16_t GetStringWidthColumns(const uint8_t *buf)
                 const uint8_t *name =
                     (const uint8_t *)(uintptr_t)0x02024C04u;
                 uint32_t n = ((uint32_t (*)(const uint8_t *))
-                              (0x0800436Cu | 1u))(name);
+                              (ADDR_STRING_LENGTH | 1u))(name);
 
                 cur += n * CHS_GLYPH_ADVANCE_JP_PX;
                 i += 2u;

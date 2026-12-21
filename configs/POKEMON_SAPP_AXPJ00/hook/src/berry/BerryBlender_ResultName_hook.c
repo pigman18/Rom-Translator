@@ -31,8 +31,8 @@
  * Thumb BL ±4MB，故用函数内 8B 局部桩间接跳转。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define ADDR_ITEM_GET_NAME 0x080A5378u
 #define BERRY_ITEM_ID_MIN  133u
 #define BERRY_ITEM_ID_MAX  175u
 

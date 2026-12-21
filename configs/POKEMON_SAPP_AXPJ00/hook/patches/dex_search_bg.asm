@@ -13,9 +13,9 @@
 ; JP 原槽 1417B 放不下 → 放 16MB 布局空闲间隙 0x08EC7000..0x08EC8000，
 ; 改 0x0808E664 字面量指向新址。生成脚本：scripts/tiles/dex_search_bg_from_cn.py
 ; =============================================================================
-.org 0x08EC7000
+.org DexSearchBg_01
 DexSearchTiles:
     .incbin "./assets/dex_search_tiles.lz77"
 
-.org 0x0808E664
+.org DexSearchBg_02
     .word DexSearchTiles

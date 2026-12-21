@@ -38,9 +38,10 @@
  * ⑥ 本函数里调 GetMonData 算 species：队伍界面全黑。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define JP_SPECIES_TABLE   0x081CA354u
-#define CN_SPECIES_TABLE   0x089CA354u
+#define JP_SPECIES_TABLE   ADDR_SPECIES_NAMES_JP
+#define CN_SPECIES_TABLE   ADDR_SPECIES_NAMES_CHS
 #define SPECIES_COUNT      412u
 #define JP_NAME_STRIDE     6u
 #define CN_NAME_STRIDE     24u

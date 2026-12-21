@@ -12,7 +12,7 @@
 ; 做法：把栈缓冲 0xC→0x20、拷贝上限 0xA→0x19（25B），后缀放在
 ;   0x08810000（6 个 F7 token + FF = 25B），literal 指过去。
 ;   gStringVar1 不参与；该函数只用 sp 缓冲。
-.org 0x08810000
+.org TrainerCardBackTitle_01
 TrainerCardBackTitleCn:
     .byte 0xF7,0x00,0x03,0x0B   ; 的
     .byte 0xF7,0x00,0x0E,0x9E   ; 训
@@ -23,11 +23,11 @@ TrainerCardBackTitleCn:
     .byte 0xFF
 .align 4
 
-.org 0x08090B12
+.org TrainerCardBackTitle_02
     .hword 0xB088               ; sub sp, #0x20
-.org 0x08090B18
+.org TrainerCardBackTitle_03
     .hword 0x2219               ; movs r2, #0x19
-.org 0x08090B46
+.org TrainerCardBackTitle_04
     .hword 0xB008               ; add sp, #0x20
-.org 0x08090B50
+.org TrainerCardBackTitle_05
     .word TrainerCardBackTitleCn

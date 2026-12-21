@@ -15,31 +15,31 @@
 ;   新表 = 0x08EC8AF4 + move*32（与全 ROM 43 处 gMoveNames 引用同一张表）。
 ;   函数指针/表结构/原版流程一律不动。
 ; =============================================================================
-.org 0x0837B36C
+.org PartyFieldmoveNames_01
     .word 0x08EC8CD4    ; move 15  Cut
-.org 0x0837B374
+.org PartyFieldmoveNames_02
     .word 0x08EC9D74    ; move 148 Fly
-.org 0x0837B37C
+.org PartyFieldmoveNames_03
     .word 0x08ECAA14    ; move 249 Rock Smash
-.org 0x0837B384
+.org PartyFieldmoveNames_04
     .word 0x08EC93B4    ; move 70  Strength
-.org 0x0837B38C
+.org PartyFieldmoveNames_05
     .word 0x08EC9214    ; move 57  Surf
-.org 0x0837B394
+.org PartyFieldmoveNames_06
     .word 0x08EC8D54    ; move 19  Flash
-.org 0x0837B39C
+.org PartyFieldmoveNames_07
     .word 0x08ECAF54    ; move 291 Dive
-.org 0x0837B3A4
+.org PartyFieldmoveNames_08
     .word 0x08EC9AD4    ; move 127 Waterfall
-.org 0x0837B3AC
+.org PartyFieldmoveNames_09
     .word 0x08EC9774    ; move 100 Teleport
-.org 0x0837B3B4
+.org PartyFieldmoveNames_10
     .word 0x08EC9654    ; move 91  Dig
-.org 0x0837B3BC
+.org PartyFieldmoveNames_11
     .word 0x08ECAF34    ; move 290 Secret Power
-.org 0x0837B3C4
+.org PartyFieldmoveNames_12
     .word 0x08ECA4F4    ; move 208 Milk Drink
-.org 0x0837B3CC
+.org PartyFieldmoveNames_13
     .word 0x08EC9BD4    ; move 135 Soft-Boiled
-.org 0x0837B3D4
+.org PartyFieldmoveNames_14
     .word 0x08ECA7B4    ; move 230 Sweet Scent

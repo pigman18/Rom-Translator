@@ -35,7 +35,7 @@ PlayBGM                                equ 0x080724AC  ; C: ADDR_PLAY_BGM
 PlaySE                                 equ 0x080724CC  ; C: ADDR_PLAY_SE
 
 ; --- String util ---
-StringLength                           equ 0x0800436C
+StringLength                           equ 0x0800436C  ; C: ADDR_STRING_LENGTH
 ; GetGlyphWidth/GetStringWidth：AXVJ 无原生函数，勿再订址（2026-08-22 反汇编定论）
 ; - 0x08004228 实为 {u32,u32} 表查映射（表@0x081BB8D4，6 callers），非宽度；
 ; - 0x08004530 实为 FA~FF 控制码字符串展开复制（125 callers），非宽度；
@@ -76,9 +76,9 @@ PokeNav_TrainerEye_PrintTitleSprite    equ 0x080EF43C  ; 红条标题精灵（�
 PokeNav_TrainerEye_SkipListRow         equ 0x080EC364  ; 进详情时列表行重画（仅一处调用）
 PokeNav_TrainerEye_ListRedraw          equ 0x080EBD2C  ; 列表重画；NEED_BLANK 时左栏重印
 PokeNav_TrainerEye_DetailCase4Left     equ 0x080F2402  ; case4 里 bl 左栏 EC2E0 → nop
-PokeNav_TrainerEye_PrintLocation       equ 0x080EB9C0  ; 左栏地点
-PokeNav_TrainerEye_PrintLeftLabels     equ 0x080EBA40  ; 左栏标签 r0=mode
-PokeNav_TrainerEye_PrintLeftStats      equ 0x080EC2E0  ; 左栏统计 r0=sel
+PokeNav_TrainerEye_PrintLocation       equ 0x080EB9C0  ; 左栏地点 ; C: ADDR_TE_PRINT_LOCATION
+PokeNav_TrainerEye_PrintLeftLabels     equ 0x080EBA40  ; 左栏标签 r0=mode ; C: ADDR_TE_PRINT_LEFT_LABELS
+PokeNav_TrainerEye_PrintLeftStats      equ 0x080EC2E0  ; 左栏统计 r0=sel ; C: ADDR_TE_PRINT_LEFT_STATS
 PokeNav_BlkPtr                         equ 0x083B4BAC  ; C: ADDR_POKENAV_BLK_PTR
 StringFill                             equ 0x080046F8  ; C: ADDR_STRING_FILL
 
@@ -189,3 +189,443 @@ PocketName_Params                     equ 0x087FFF94  ; C: ADDR_POCKET_PARAMS
 
 ; 训练家之眼：详情退回后 ListRedraw 需 Blank 右栏（旧 game.h 手工宏，补入源）
 TeListNeedBlank                       equ 0x0203FF8C  ; C: ADDR_TE_LIST_NEED_BLANK
+
+; --- C 层 ROM 地址（2026-12-21 从 C 裸地址收敛） ---
+RomBase                                  equ 0x08000000  ; C: ADDR_ROM_BASE
+RomEnd                                   equ 0x0A000000  ; C: ADDR_ROM_END
+PokeNav_GetSome                          equ 0x080022EC  ; C: ADDR_GET_SOME
+Text_InitWindowAndPrintText              equ 0x080030A8  ; C: ADDR_TEXT_INIT_PRINT
+StringCopy                               equ 0x080042E8  ; C: ADDR_STRING_COPY
+Menu_InitWindow                          equ 0x0806F158  ; C: ADDR_MENU_INIT_WINDOW
+GetMonData                               equ 0x08039F24  ; C: ADDR_GET_MON_DATA
+GetMonGender                             equ 0x0803987C  ; C: ADDR_GET_MON_GENDER
+GetNature                                equ 0x0803C7DC  ; C: ADDR_GET_NATURE
+Pokedex_NumToIndex                       equ 0x0803CB78  ; C: ADDR_POKEDEX_NUM_TO_INDEX
+TradeSummaryName_Orig                    equ 0x08047684  ; C: ADDR_TRADE_SUMMARY_NAME_ORIG
+ItemId_GetName                           equ 0x080A5378  ; C: ADDR_ITEM_GET_NAME
+BerryBlender_MadeString                  equ 0x0804F274  ; C: ADDR_BERRY_BLENDER_MADE_STRING
+BoxName_DrawName_JP                      equ 0x080925BC  ; C: ADDR_BOX_DRAW_NAME_JP
+BoxName_RenderGlyph_JP                   equ 0x08092478  ; C: ADDR_BOX_RENDER_GLYPH_JP
+PokeNav_GetMapNameString                 equ 0x080F6F1C  ; C: ADDR_GET_MAP_NAME
+PokeNav_DetailLineFill                   equ 0x080EF5BC  ; C: ADDR_LINE2_FILL
+PokeNav_TrainerEye_DescTable             equ 0x083B8E10  ; C: ADDR_TE_DESC_TABLE
+PokeNav_TrainerEye_FormatListLine_LitRegOff equ 0x080F22DC  ; C: ADDR_TE_FORMAT_LIT_REG_OFF
+PokeNav_TrainerEye_FormatListLine_LitTrainers equ 0x080F22E0  ; C: ADDR_TE_FORMAT_LIT_TRAINERS
+PokeNav_TrainerEye_FormatListLine_LitCountOff equ 0x080F22E4  ; C: ADDR_TE_FORMAT_LIT_COUNT_OFF
+PokeNav_TrainerEye_FormatListLine_LitClasses equ 0x080F22E8  ; C: ADDR_TE_FORMAT_LIT_CLASSES
+SummaryScreen_PrintName                  equ 0x080F40E0  ; C: ADDR_SUMMARY_PRINT_NAME
+SummaryScreen_DrawGlyphTilemap           equ 0x0809C348  ; C: ADDR_SUMMARY_DRAW_GLYPH
+SummaryScreen_Task_InfoPage              equ 0x0809D7E4  ; C: ADDR_SUMMARY_TASK_INFO_PAGE
+SummaryScreen_Task_DetailPage            equ 0x0809DAC0  ; C: ADDR_SUMMARY_TASK_DETAIL_PAGE
+SummaryScreen_OtMatchOwner               equ 0x0809CE54  ; C: ADDR_OT_MATCH_OWNER
+SummaryScreen_CopyLocation               equ 0x080F6FC0  ; C: ADDR_COPY_LOCATION
+NatureNames                              equ 0x083971E8  ; C: ADDR_NATURE_NAMES
+Font3GlyphTiles_JP                       equ 0x081B6D2C  ; C: ADDR_FONT3_JP
+SpeciesNames_JP                          equ 0x081CA354  ; C: ADDR_SPECIES_NAMES_JP
+SpeciesNames_CHS                         equ 0x089CA354  ; C: ADDR_SPECIES_NAMES_CHS
+EggName_JP                               equ 0x081B5100  ; C: ADDR_EGG_NAME
+Contest_MonNames                         equ 0x0839EE50  ; C: ADDR_CONTEST_MON_TABLE
+Contest_TrainerNames                     equ 0x0839EE58  ; C: ADDR_CONTEST_TRAINER_TABLE
+Contest_CopyStringWithColor              equ 0x080A9F58  ; C: ADDR_CONTEST_COPY_COLOR
+PresetName_Rikuya                        equ 0x083E9640  ; C: ADDR_PRESET_NAME_RIKUYA
+PresetName_Mutsumi                       equ 0x083E9658  ; C: ADDR_PRESET_NAME_MUTSUMI
+PresetPlayerName_Table                   equ 0x08EC0000  ; C: ADDR_PRESET_PLAYER_NAME_TABLE
+PlaceholderString_Handlers               equ 0x081BBAC8  ; C: ADDR_PLACEHOLDER_HANDLER_TABLE
+PlaceholderString_Fallback               equ 0x083E941C  ; C: ADDR_PLACEHOLDER_FALLBACK
+BattleTxt_TrainersBaseLit                equ 0x0811C618  ; C: ADDR_BATTLETXT_TRAINERS_BASE_LIT
+Trade_Overworld_Template                 equ 0x081BB6C4  ; C: ADDR_TRADE_TPL_SOURCE
+
+; --- .org 站点地址（2026-12-21 从简单 numeric .org 收敛）---
+; patches/berry_blender_cn.asm
+BerryBlenderCn_01                        equ 0x0804BA90
+BerryBlenderCn_02                        equ 0x0804F210
+BerryBlenderCn_03                        equ 0x0804F21C
+BerryBlenderCn_04                        equ 0x081B50F8
+BerryBlenderCn_05                        equ 0x081B5128
+BerryBlenderCn_06                        equ 0x0804F01C
+; patches/berry_tag_cn.asm
+BerryTagCn_01                            equ 0x08141020
+BerryTagCn_02                            equ 0x08141034
+BerryTagCn_03                            equ 0x08141050
+BerryTagCn_04                            equ 0x08EC4000
+BerryTagCn_05                            equ 0x08EC4400
+BerryTagCn_06                            equ 0x08EC4600
+BerryTagCn_07                            equ 0x0814122E
+BerryTagCn_08                            equ 0x081B50D0
+BerryTagCn_09                            equ 0x0814132C
+BerryTagCn_10                            equ 0x08141340
+BerryTagCn_11                            equ 0x08141354
+BerryTagCn_12                            equ 0x08141368
+BerryTagCn_13                            equ 0x0814137C
+; patches/bg3_radar.asm
+Bg3Radar_01                              equ 0x083B5908
+; patches/box_panel.asm
+BoxPanel_01                              equ 0x08094AB0
+BoxPanel_02                              equ 0x08098D4E
+BoxPanel_03                              equ 0x08098D9C
+BoxPanel_04                              equ 0x08098D58
+BoxPanel_05                              equ 0x08098D56
+BoxPanel_06                              equ 0x081BB4BB
+BoxPanel_07                              equ 0x08094DDC
+BoxPanel_08                              equ 0x08094E00
+BoxPanel_09                              equ 0x08098D2C
+BoxPanel_10                              equ 0x08098D60
+BoxPanel_11                              equ 0x080949C8
+BoxPanel_12                              equ 0x080949D0
+BoxPanel_13                              equ 0x08EC5000
+BoxPanel_14                              equ 0x08EC6000
+BoxPanel_15                              equ 0x08098D94
+BoxPanel_16                              equ 0x08098D44
+BoxPanel_17                              equ 0x08098D98
+BoxPanel_18                              equ 0x08094A1A
+BoxPanel_19                              equ 0x08094D7C
+BoxPanel_20                              equ 0x08094D62
+BoxPanel_21                              equ 0x08094D70
+; patches/contest_header_cn.asm
+ContestHeaderCn_01                       equ 0x080BD3DC
+ContestHeaderCn_02                       equ 0x081BADF0
+ContestHeaderCn_03                       equ 0x08EC1000
+ContestHeaderCn_04                       equ 0x08EC1800
+ContestHeaderCn_05                       equ 0x08EC1900
+ContestHeaderCn_06                       equ 0x08EC2000
+; patches/contest_misc_cn.asm
+ContestMiscCn_01                         equ 0x08694BC4
+; patches/contest_moves_stride32.asm
+ContestMovesStride32_01                  equ 0x0809CAF4
+ContestMovesStride32_02                  equ 0x0809CBE4
+ContestMovesStride32_03                  equ 0x080A78D0
+ContestMovesStride32_04                  equ 0x08900000
+; patches/dex_info_labels.asm
+DexInfoLabels_01                         equ 0x0837BC5C
+; patches/dex_search_bg.asm
+DexSearchBg_01                           equ 0x08EC7000
+DexSearchBg_02                           equ 0x0808E664
+; patches/dex_search_types.asm
+DexSearchTypes_01                        equ 0x08388454
+DexSearchTypes_02                        equ 0x0838845C
+DexSearchTypes_03                        equ 0x08388464
+DexSearchTypes_04                        equ 0x0838846C
+DexSearchTypes_05                        equ 0x08388474
+DexSearchTypes_06                        equ 0x0838847C
+DexSearchTypes_07                        equ 0x08388484
+DexSearchTypes_08                        equ 0x0838848C
+DexSearchTypes_09                        equ 0x08388494
+DexSearchTypes_10                        equ 0x0838849C
+DexSearchTypes_11                        equ 0x083884A4
+DexSearchTypes_12                        equ 0x083884AC
+DexSearchTypes_13                        equ 0x083884B4
+DexSearchTypes_14                        equ 0x083884BC
+DexSearchTypes_15                        equ 0x083884C4
+DexSearchTypes_16                        equ 0x083884CC
+DexSearchTypes_17                        equ 0x083884D4
+; patches/dex_tabs_tiles.asm
+DexTabsTiles_01                          equ 0x0837C0D4
+; patches/hall_of_fame_name.asm
+HallOfFameName_01                        equ 0x0813DEDE
+HallOfFameName_02                        equ 0x081B50E0
+HallOfFameName_03                        equ 0x081B50EC
+HallOfFameName_04                        equ 0x0813DDDC
+HallOfFameName_05                        equ 0x081B505C
+HallOfFameName_06                        equ 0x081B517C
+; patches/initialpoke.asm
+InitialPoke_01                           equ 0x081053D0
+InitialPoke_02                           equ 0x081053B2
+InitialPoke_03                           equ 0x0810551C
+InitialPoke_04                           equ 0x08105414
+InitialPoke_05                           equ 0x08105486
+InitialPoke_06                           equ 0x0810549A
+InitialPoke_07                           equ 0x081054BA
+InitialPoke_08                           equ 0x08105538
+InitialPoke_09                           equ 0x081054E2
+InitialPoke_10                           equ 0x081054FE
+InitialPoke_11                           equ 0x0810544C
+; patches/lv_healthbox.asm
+LvHealthbox_01                           equ 0x0868F120
+; patches/multichoice_width.asm
+MultichoiceWidth_01                      equ 0x080B0790
+; patches/naming_hint.asm
+NamingHint_01                            equ 0x083A20B8
+; patches/naming_labels.asm
+NamingLabels_01                          equ 0x083A3464
+NamingLabels_02                          equ 0x083A3468
+; patches/nav_ab_maps.asm
+NavAbMaps_01                             equ 0x083B53D0
+NavAbMaps_02                             equ 0x083B53E8
+NavAbMaps_03                             equ 0x083B52E0
+NavAbMaps_04                             equ 0x083B52F8
+NavAbMaps_05                             equ 0x083B5370
+NavAbMaps_06                             equ 0x083B5388
+NavAbMaps_07                             equ 0x083B5430
+NavAbMaps_08                             equ 0x083B5448
+NavAbMaps_09                             equ 0x083B5400
+NavAbMaps_10                             equ 0x083B5418
+NavAbMaps_11                             equ 0x083B53A0
+NavAbMaps_12                             equ 0x083B53B8
+NavAbMaps_13                             equ 0x083B5470
+NavAbMaps_14                             equ 0x083B545C
+NavAbMaps_15                             equ 0x083B5310
+NavAbMaps_16                             equ 0x083B5328
+; patches/nav_ribbon_desc_buf.asm
+NavRibbonDescBuf_01                      equ 0x080EC848
+NavRibbonDescBuf_02                      equ 0x080EC8D0
+NavRibbonDescBuf_03                      equ 0x080EC914
+NavRibbonDescBuf_04                      equ 0x080E9472
+NavRibbonDescBuf_05                      equ 0x08398040
+; patches/nav_title.asm
+NavTitle_01                              equ 0x08655200
+NavTitle_02                              equ 0x08655A00
+NavTitle_03                              equ 0x080EA0E0
+NavTitle_04                              equ 0x080EA0F4
+NavTitle_05                              equ 0x081BB7BA
+NavTitle_06                              equ 0x080EC2E0
+; patches/party_back_button.asm
+PartyBackButton_01                       equ 0x087EE038
+; patches/party_fieldmove_names.asm
+PartyFieldmoveNames_01                   equ 0x0837B374
+PartyFieldmoveNames_02                   equ 0x0837B37C
+PartyFieldmoveNames_03                   equ 0x0837B384
+PartyFieldmoveNames_04                   equ 0x0837B38C
+PartyFieldmoveNames_05                   equ 0x0837B394
+PartyFieldmoveNames_06                   equ 0x0837B39C
+PartyFieldmoveNames_07                   equ 0x0837B3A4
+PartyFieldmoveNames_08                   equ 0x0837B3AC
+PartyFieldmoveNames_09                   equ 0x0837B3B4
+PartyFieldmoveNames_10                   equ 0x0837B3BC
+PartyFieldmoveNames_11                   equ 0x0837B3C4
+PartyFieldmoveNames_12                   equ 0x0837B3CC
+PartyFieldmoveNames_13                   equ 0x0837B3D4
+PartyFieldmoveNames_14                   equ 0x0837B3DC
+; patches/party_status_icons.asm
+PartyStatusIcons_01                      equ 0x0806A9FC
+PartyStatusIcons_02                      equ 0x0806B3B0
+; patches/pc_item_name_spacing.asm
+PcItemNameSpacing_01                     equ 0x08135776
+PcItemNameSpacing_02                     equ 0x081357A8
+PcItemNameSpacing_03                     equ 0x081357C8
+PcItemNameSpacing_04                     equ 0x081B50D8
+; patches/pc_storage_zh.asm
+PcStorageZh_01                           equ 0x08EC5000
+PcStorageZh_02                           equ 0x0838C320
+; patches/pcbox_boxname.asm
+PcboxBoxname_01                          equ 0x08096D8C
+PcboxBoxname_02                          equ 0x08096F24
+; patches/player.asm
+Player_01                                equ 0x083E9640
+Player_02                                equ 0x083E9658
+; patches/player_pc.asm
+PlayerPc_01                              equ 0x080B0DA4
+PlayerPc_02                              equ 0x080B0DB4
+; patches/pokedex.asm
+Pokedex_01                               equ 0x0808AA00
+Pokedex_02                               equ 0x0808AA24
+Pokedex_03                               equ 0x0808AB34
+Pokedex_04                               equ 0x0808ABDA
+Pokedex_05                               equ 0x0808ABFE
+; patches/save_menu.asm
+SaveMenu_01                              equ 0x08091312
+SaveMenu_02                              equ 0x08091324
+SaveMenu_03                              equ 0x0809134E
+SaveMenu_04                              equ 0x0809139A
+SaveMenu_05                              equ 0x080913B2
+SaveMenu_06                              equ 0x080913B8
+SaveMenu_07                              equ 0x080913F2
+SaveMenu_08                              equ 0x08091404
+SaveMenu_09                              equ 0x080913D0
+SaveMenu_10                              equ 0x080913E2
+SaveMenu_11                              equ 0x0809140A
+SaveMenu_12                              equ 0x0809141C
+SaveMenu_13                              equ 0x08091446
+SaveMenu_14                              equ 0x08091456
+SaveMenu_15                              equ 0x08091468
+SaveMenu_16                              equ 0x08091492
+; patches/search_detail_tail.asm
+SearchDetailTail_01                      equ 0x080EB466
+SearchDetailTail_02                      equ 0x081B519C
+; patches/search_row_tail.asm
+SearchRowTail_01                         equ 0x080EBD08
+; patches/shop_money_shift.asm
+ShopMoneyShift_01                        equ 0x080B3050
+; patches/shop_price_shift.asm
+ShopPriceShift_01                        equ 0x080AF1AA
+; patches/slots_bottom_bar.asm
+SlotsBottomBar_01                        equ 0x083C893C
+SlotsBottomBar_02                        equ 0x083C9F7C
+; patches/start_menu.asm
+StartMenu_01                             equ 0x081DA780
+StartMenu_02                             equ 0x08090EF0
+StartMenu_03                             equ 0x08090F3C
+StartMenu_04                             equ 0x08090FAA
+StartMenu_05                             equ 0x080077A0
+StartMenu_06                             equ 0x081BC164
+; patches/summary_contest_box.asm
+SummaryContestBox_01                     equ 0x0809DD02
+SummaryContestBox_02                     equ 0x0809DD1E
+SummaryContestBox_03                     equ 0x0809DD22
+SummaryContestBox_04                     equ 0x0809DD54
+SummaryContestBox_05                     equ 0x0809DD8C
+SummaryContestBox_06                     equ 0x0809DE5C
+SummaryContestBox_07                     equ 0x0809DD8E
+SummaryContestBox_08                     equ 0x08398000
+SummaryContestBox_09                     equ 0x0880F000
+; patches/summary_name.asm
+SummaryName_01                           equ 0x0809D242
+SummaryName_02                           equ 0x0809D274
+; patches/summary_name_pos.asm
+SummaryNamePos_01                        equ 0x0809E602
+SummaryNamePos_02                        equ 0x0809D24C
+SummaryNamePos_03                        equ 0x0809E604
+SummaryNamePos_04                        equ 0x0809C47A
+SummaryNamePos_05                        equ 0x0809C47C
+SummaryNamePos_06                        equ 0x0809C482
+SummaryNamePos_07                        equ 0x0809C486
+SummaryNamePos_08                        equ 0x0809C488
+SummaryNamePos_09                        equ 0x0809C49E
+SummaryNamePos_10                        equ 0x0809C4B2
+SummaryNamePos_11                        equ 0x0809C3C4
+SummaryNamePos_12                        equ 0x0809C3CA
+SummaryNamePos_13                        equ 0x0809C980
+SummaryNamePos_14                        equ 0x0809D844
+SummaryNamePos_15                        equ 0x0809D8B0
+SummaryNamePos_16                        equ 0x0809DA20
+SummaryNamePos_17                        equ 0x0809DA4C
+SummaryNamePos_18                        equ 0x0809DA50
+SummaryNamePos_19                        equ 0x0809DA54
+SummaryNamePos_20                        equ 0x0809DA66
+SummaryNamePos_21                        equ 0x0809DA6A
+SummaryNamePos_22                        equ 0x0809E536
+; patches/summary_pages_cn.asm
+SummaryPagesCn_01                        equ 0x08208900
+SummaryPagesCn_02                        equ 0x087F0288
+SummaryPagesCn_03                        equ 0x087F0894
+SummaryPagesCn_04                        equ 0x083A8500
+SummaryPagesCn_05                        equ 0x0809A874
+SummaryPagesCn_06                        equ 0x0809A8AC
+; patches/trainer_card_back_labels.asm
+TrainerCardBackLabels_01                 equ 0x08090B5A
+TrainerCardBackLabels_02                 equ 0x08090B60
+TrainerCardBackLabels_03                 equ 0x08090B78
+TrainerCardBackLabels_04                 equ 0x08090C16
+TrainerCardBackLabels_05                 equ 0x08090C1C
+TrainerCardBackLabels_06                 equ 0x08090C44
+TrainerCardBackLabels_07                 equ 0x08090CA2
+TrainerCardBackLabels_08                 equ 0x08090CA8
+TrainerCardBackLabels_09                 equ 0x08090CD0
+TrainerCardBackLabels_10                 equ 0x08090D2E
+TrainerCardBackLabels_11                 equ 0x08090D34
+TrainerCardBackLabels_12                 equ 0x08090D54
+TrainerCardBackLabels_13                 equ 0x08090D96
+TrainerCardBackLabels_14                 equ 0x08090D9C
+TrainerCardBackLabels_15                 equ 0x08090DB4
+TrainerCardBackLabels_16                 equ 0x08090DE2
+TrainerCardBackLabels_17                 equ 0x08090DF6
+TrainerCardBackLabels_18                 equ 0x08090DFC
+TrainerCardBackLabels_19                 equ 0x08090E1C
+; patches/trainer_card_back_title.asm
+TrainerCardBackTitle_01                  equ 0x08810000
+TrainerCardBackTitle_02                  equ 0x08090B12
+TrainerCardBackTitle_03                  equ 0x08090B18
+TrainerCardBackTitle_04                  equ 0x08090B46
+TrainerCardBackTitle_05                  equ 0x08090B50
+; patches/trainer_card_front_cn.asm
+TrainerCardFrontCn_01                    equ 0x0838852C
+TrainerCardFrontCn_02                    equ 0x0838A0C0
+TrainerCardFrontCn_03                    equ 0x0838AA20
+; patches/trainer_name.asm
+TrainerName_01                           equ 0x080046D4
+TrainerName_02                           equ 0x0811C684
+; src/bag/hooks_origin.s
+BagHooksOrigin_01                        equ 0x080A0A52
+BagHooksOrigin_02                        equ 0x080A0AF2
+BagHooksOrigin_03                        equ 0x080A0BA8
+BagHooksOrigin_04                        equ 0x0809FEB0
+BagHooksOrigin_05                        equ 0x0809FEB4
+BagHooksOrigin_06                        equ 0x0809FDC0
+BagHooksOrigin_07                        equ 0x08215284
+BagHooksOrigin_08                        equ 0x0809FDEA
+BagHooksOrigin_09                        equ 0x082152A0
+; src/battle/hooks_origin.s
+BattleHooksOrigin_01                     equ 0x08042440
+BattleHooksOrigin_02                     equ 0x081B5060
+BattleHooksOrigin_03                     equ 0x08042536
+BattleHooksOrigin_04                     equ 0x081B5070
+BattleHooksOrigin_05                     equ 0x080425CC
+BattleHooksOrigin_06                     equ 0x081B5080
+BattleHooksOrigin_07                     equ 0x0804264A
+BattleHooksOrigin_08                     equ 0x081B5088
+BattleHooksOrigin_09                     equ 0x0811C776
+BattleHooksOrigin_10                     equ 0x0811C7AA
+BattleHooksOrigin_11                     equ 0x0811C7B0
+BattleHooksOrigin_12                     equ 0x081B50E4
+BattleHooksOrigin_13                     equ 0x08042436
+BattleHooksOrigin_14                     equ 0x081B504C
+BattleHooksOrigin_15                     equ 0x0811C9E2
+BattleHooksOrigin_16                     equ 0x081B5090
+BattleHooksOrigin_17                     equ 0x0811CA82
+BattleHooksOrigin_18                     equ 0x0811CA9A
+BattleHooksOrigin_19                     equ 0x0811CAA0
+BattleHooksOrigin_20                     equ 0x0811CA2A
+BattleHooksOrigin_21                     equ 0x0811D164
+BattleHooksOrigin_22                     equ 0x0811D3B2
+BattleHooksOrigin_23                     equ 0x081B5098
+BattleHooksOrigin_24                     equ 0x081B50C8
+BattleHooksOrigin_25                     equ 0x081B50A8
+BattleHooksOrigin_26                     equ 0x081B50B8
+; src/contest/hooks_origin.s
+ContestHooksOrigin_01                    equ 0x080BE40E
+ContestHooksOrigin_02                    equ 0x081B5068
+ContestHooksOrigin_03                    equ 0x080BE678
+ContestHooksOrigin_04                    equ 0x080BD49C
+ContestHooksOrigin_05                    equ 0x080A9F98
+ContestHooksOrigin_06                    equ 0x080AA028
+ContestHooksOrigin_07                    equ 0x080A80F4
+ContestHooksOrigin_08                    equ 0x080A8896
+ContestHooksOrigin_09                    equ 0x080A89D4
+ContestHooksOrigin_10                    equ 0x080A8B10
+ContestHooksOrigin_11                    equ 0x080A8CC6
+ContestHooksOrigin_12                    equ 0x080A8FD0
+ContestHooksOrigin_13                    equ 0x080A8FDA
+ContestHooksOrigin_14                    equ 0x080A90EE
+ContestHooksOrigin_15                    equ 0x080A9270
+ContestHooksOrigin_16                    equ 0x080A962C
+ContestHooksOrigin_17                    equ 0x080ACDC2
+ContestHooksOrigin_18                    equ 0x080BDC12
+ContestHooksOrigin_19                    equ 0x080BDC20
+ContestHooksOrigin_20                    equ 0x080BF842
+ContestHooksOrigin_21                    equ 0x080BF866
+ContestHooksOrigin_22                    equ 0x080BF93C
+ContestHooksOrigin_23                    equ 0x080BF97C
+ContestHooksOrigin_24                    equ 0x080BFF8E
+ContestHooksOrigin_25                    equ 0x080BFF9C
+ContestHooksOrigin_26                    equ 0x081B5078
+; src/party/hooks_origin.s
+PartyHooksOrigin_01                      equ 0x0806B288
+PartyHooksOrigin_02                      equ 0x0806B28C
+PartyHooksOrigin_03                      equ 0x0806B2AE
+PartyHooksOrigin_04                      equ 0x081B5150
+PartyHooksOrigin_05                      equ 0x081B5100
+; src/pokedex/hooks_origin.s
+PokedexHooksOrigin_01                    equ 0x0808AD44
+PokedexHooksOrigin_02                    equ 0x0808DCBC
+; src/summary/hooks_origin.s
+SummaryHooksOrigin_01                    equ 0x0809C3D6
+SummaryHooksOrigin_02                    equ 0x0809C4A8
+SummaryHooksOrigin_03                    equ 0x0809C4C0
+SummaryHooksOrigin_04                    equ 0x0809C4D4
+SummaryHooksOrigin_05                    equ 0x0809C3A0
+SummaryHooksOrigin_06                    equ 0x081B5110
+SummaryHooksOrigin_07                    equ 0x081B50F0
+SummaryHooksOrigin_08                    equ 0x08077C3E
+SummaryHooksOrigin_09                    equ 0x081B5130
+; src/text/hooks_origin.s
+TextHooksOrigin_01                       equ 0x0806F16C
+TextHooksOrigin_02                       equ 0x08002C6A
+TextHooksOrigin_03                       equ 0x081B5180
+; src/trade/hooks_origin.s
+TradeHooksOrigin_01                      equ 0x0804806C
+TradeHooksOrigin_02                      equ 0x080925BC
+TradeHooksOrigin_03                      equ 0x08047916
+TradeHooksOrigin_04                      equ 0x081B5106
+TradeHooksOrigin_05                      equ 0x080478C8
+TradeHooksOrigin_06                      equ 0x080478CC
+TradeHooksOrigin_07                      equ 0x0804755C
+TradeHooksOrigin_08                      equ 0x081B5148

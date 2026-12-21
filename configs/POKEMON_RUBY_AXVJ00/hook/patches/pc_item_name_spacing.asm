@@ -7,14 +7,14 @@
 ; 跳板槽 0x081B50D8 原为 NickSlot2_Tramp（与 0x081B504C NickSlot_Tramp
 ; 目标相同）；0x0811C7AA 已改为直接 bl NickSlot_Tramp，槽位腾出。
 ; ============================================================================
-.org 0x08135776
+.org PcItemNameSpacing_01
     bl ItemStorage_PrintItemName_Tramp
-.org 0x081357A8
+.org PcItemNameSpacing_02
     bl ItemStorage_PrintItemName_Tramp
-.org 0x081357C8
+.org PcItemNameSpacing_03
     bl ItemStorage_PrintItemName_Tramp
 
-.org 0x081B50D8
+.org PcItemNameSpacing_04
 ItemStorage_PrintItemName_Tramp:
     ldr r3, =(ItemStorage_PrintItemName_C | 1)
     bx r3

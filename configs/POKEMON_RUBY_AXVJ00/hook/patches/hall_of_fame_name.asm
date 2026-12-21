@@ -12,14 +12,14 @@
 ; 目标字面量放 0x081B50EC..50EF（4B 原版全零空洞）。
 ; 0x081B50E4..50EB 为既有 StrEndUnlim_Tramp，0x081B50F0 起为既有跳板，不碰。
 ; =============================================================================
-.org 0x0813DEDE
+.org HallOfFameName_01
     bl HallOfFame_SpeciesLine_Tramp
 
-.org 0x081B50E0
+.org HallOfFameName_02
 HallOfFame_SpeciesLine_Tramp:
     ldr r3, [pc, #8]                ; PC=(0x081B50E4)&~3 + 8 = 0x081B50EC
     bx  r3
-.org 0x081B50EC
+.org HallOfFameName_03
     .word HallOfFame_SpeciesLine_C | 1
 
 ; -----------------------------------------------------------------------------
@@ -29,12 +29,12 @@ HallOfFame_SpeciesLine_Tramp:
 ; 跳板放 0x081B505C..505F（4B 原版全零洞），字面量放 0x081B517C..517F
 ; （4B 原版全零洞）；PC=0x081B5060 + #284 = 0x081B517C。
 ; -----------------------------------------------------------------------------
-.org 0x0813DDDC
+.org HallOfFameName_04
     bl HallOfFame_NickLine_Tramp
 
-.org 0x081B505C
+.org HallOfFameName_05
 HallOfFame_NickLine_Tramp:
     ldr r3, [pc, #284]
     bx  r3
-.org 0x081B517C
+.org HallOfFameName_06
     .word HallOfFame_NickLine_C | 1

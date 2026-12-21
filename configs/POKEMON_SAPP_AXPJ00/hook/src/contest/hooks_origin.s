@@ -10,35 +10,35 @@
 ;   入口整体替换为 ContestResult_PrintRow（C 内复刻原两次打印几何）。
 ; =============================================================================
 
-.org 0x080BE40E
+.org ContestHooksOrigin_01
     bl 0x081B4FF8
 
 ; 8B 跳板：0x081B4FF8 位于原版 355B 全零空洞内、battle 的 0x5060/0x5070
 ; 两个跳板之间，未被其它 .org 占用。直 bl 到 game.bin 超出 ±4MB。
-.org 0x081B4FF8
+.org ContestHooksOrigin_02
 ContestResult_GetCols_Tramp:
     ldr r3, =(ContestResult_GetCols | 1)
     bx r3
     .pool
 
-.org 0x080BE678
+.org ContestHooksOrigin_03
     ldr r3, =(ContestResult_GetBannerX | 1)
     bx r3
     .pool
 
-.org 0x080BD49C
+.org ContestHooksOrigin_04
     ldr r3, =(ContestResult_PrintRow | 1)
     bx r3
     .pool
 
 ; ── 比赛舞台选手卡片名字（2026-12-15）────────────────────────────────────
 ; 0x080A9F98 PrintContestantTrainerNameWithColor / 0x080AA028 MonNameWithColor
-.org 0x080A9F98
+.org ContestHooksOrigin_05
     ldr r3, =(ContestCard_TrainerWithColor | 1)
     bx r3
     .pool
 
-.org 0x080AA028
+.org ContestHooksOrigin_06
     ldr r3, =(ContestCard_MonWithColor | 1)
     bx r3
     .pool
@@ -49,46 +49,46 @@ ContestResult_GetCols_Tramp:
 ; （原 17 处 + 补挂 0x080A8FD0/0x080A8FDA）改为统一走 ContestNameCopy
 ; （按 src 偏移解析 CN 名；玩家未折叠昵称原样放行，交 PlaceholderString_Hook
 ; 按 species 映射）。跳板放 0x081B5008 原版全 0 空洞。
-.org 0x080A80F4
+.org ContestHooksOrigin_07
     bl ContestNameCopy_Tramp
-.org 0x080A8896
+.org ContestHooksOrigin_08
     bl ContestNameCopy_Tramp
-.org 0x080A89D4
+.org ContestHooksOrigin_09
     bl ContestNameCopy_Tramp
-.org 0x080A8B10
+.org ContestHooksOrigin_10
     bl ContestNameCopy_Tramp
-.org 0x080A8CC6
+.org ContestHooksOrigin_11
     bl ContestNameCopy_Tramp
-.org 0x080A8FD0
+.org ContestHooksOrigin_12
     bl ContestNameCopy_Tramp
-.org 0x080A8FDA
+.org ContestHooksOrigin_13
     bl ContestNameCopy_Tramp
-.org 0x080A90EE
+.org ContestHooksOrigin_14
     bl ContestNameCopy_Tramp
-.org 0x080A9270
+.org ContestHooksOrigin_15
     bl ContestNameCopy_Tramp
-.org 0x080A962C
+.org ContestHooksOrigin_16
     bl ContestNameCopy_Tramp
-.org 0x080ACDC2
+.org ContestHooksOrigin_17
     bl ContestNameCopy_Tramp
-.org 0x080BDC12
+.org ContestHooksOrigin_18
     bl ContestNameCopy_Tramp
-.org 0x080BDC20
+.org ContestHooksOrigin_19
     bl ContestNameCopy_Tramp
-.org 0x080BF842
+.org ContestHooksOrigin_20
     bl ContestNameCopy_Tramp
-.org 0x080BF866
+.org ContestHooksOrigin_21
     bl ContestNameCopy_Tramp
-.org 0x080BF93C
+.org ContestHooksOrigin_22
     bl ContestNameCopy_Tramp
-.org 0x080BF97C
+.org ContestHooksOrigin_23
     bl ContestNameCopy_Tramp
-.org 0x080BFF8E
+.org ContestHooksOrigin_24
     bl ContestNameCopy_Tramp
-.org 0x080BFF9C
+.org ContestHooksOrigin_25
     bl ContestNameCopy_Tramp
 
-.org 0x081B5008
+.org ContestHooksOrigin_26
 ContestNameCopy_Tramp:
     ldr r3, =(ContestNameCopy | 1)
     bx r3

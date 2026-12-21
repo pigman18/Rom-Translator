@@ -21,26 +21,26 @@
 ;   详见 src/berry/BerryBlender_PlayerNames_hook.c。
 ; ============================================================================
 
-.org 0x0804BA90
+.org BerryBlenderCn_01
     ldr r3, =(BerryBlender_PlayerNames_C | 1)
     bx r3
     .pool
 
-.org 0x0804F210
+.org BerryBlenderCn_02
     bl BerryBlender_MadeDst_Tramp
 
-.org 0x0804F21C
+.org BerryBlenderCn_03
     bl BerryBlender_PrintPtr_Tramp
 
 ; 跳板位置：原版 0x081B5049 起 355B 全 0 空洞内，当前产物实测空余的
 ; 0x081B50F8..50FF（8B）与 0x081B5128..512F（8B，summary 0x5130 之前）。
-.org 0x081B50F8
+.org BerryBlenderCn_04
 BerryBlender_MadeDst_Tramp:
     ldr r3, =(BerryBlender_MadeDst_C | 1)
     bx r3
     .pool
 
-.org 0x081B5128
+.org BerryBlenderCn_05
 BerryBlender_PrintPtr_Tramp:
     ldr r3, =(BerryBlender_PrintPtr_C | 1)
     bx r3
@@ -55,7 +55,7 @@ BerryBlender_PrintPtr_Tramp:
 ;   F026 bx r3
 ;   F028 .word BerryBlender_ResultName_C | 1
 ; C 参数沿用原 StringCopy 调用前的 r0=stringVar、r1=blendedBerries[place].name。
-.org 0x0804F01C
+.org BerryBlenderCn_06
     bl 0x0804F024
     b 0x0804F02C
     nop

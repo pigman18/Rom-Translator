@@ -19,10 +19,11 @@
  * 这里按中文实际像素宽度换回格数（ceil(px/8)），恢复调用点的几何假设。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define JP_TO_INDEX     0x0803CB78u   /* num -> 表内索引(0=空位)，只读 r0 */
-#define MENU_PRINT_TEXT 0x0806F16Cu
-#define CN_TABLE        0x089CA354u
+#define JP_TO_INDEX     ADDR_POKEDEX_NUM_TO_INDEX   /* num -> 表内索引(0=空位)，只读 r0 */
+#define MENU_PRINT_TEXT ADDR_MENU_PRINT_TEXT
+#define CN_TABLE        ADDR_SPECIES_NAMES_CHS
 #define CN_STRIDE       24u
 #define DASH_CHAR       0xAEu
 #define CJK_ADVANCE_PX  12u

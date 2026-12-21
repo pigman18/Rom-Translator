@@ -11,5 +11,5 @@
 ; 原槽 0x305B（305B），重压 303B，原地写入，指针不变。
 ; 生成脚本：scripts/tiles/dex_info_labels.py
 ; =============================================================================
-.org 0x0837BC5C
+.org DexInfoLabels_01
     .incbin "./assets/dex_info_labels_map.bin"

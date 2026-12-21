@@ -14,14 +14,14 @@
 ;   12px 五字占 x16..76，落在正文区内（末字仅压 2px 浅边框带，不碰深描边）。
 ; 性别位置由 SummaryScreen_NameLayoutTiles_hook 按 GetStringWidth 跟随（NAME_LEFT=2）。
 ; =============================================================================
-.org 0x0809E602
+.org SummaryNamePos_01
     .dh 0x2108          ; movs r1,#8（原 0x2110 = movs r1,#16）
-.org 0x0809D24C
+.org SummaryNamePos_02
     .dh 0x2202          ; movs r2,#2（原 0x2204 = movs r2,#4）
 ; ③ 2026-12-05 仿美版三行布局：球下沉到「球+Lv+性别」底线。
 ;   原 y=120（0x2278）→ 136（0x2288）：紫色面板同时向下延长 2 格（16px），
 ;   与信息页/能力页等左栏共用同一底板。
-.org 0x0809E604
+.org SummaryNamePos_03
     .dh 0x2288          ; movs r2,#136（原 0x2278 = movs r2,#120）
 
 ; -----------------------------------------------------------------------------
@@ -45,20 +45,20 @@
 ;   ② 第一条擦除扩成整个名字/种族区 Erase(1,12,9,15)（x8..79, ty12..15 两行文字），
 ;      换怪时旧昵称/种族不再残留；C 行由 C 钩子的直写清屏循环（tx4..8 = F000）
 ;      在每次重画时清理，数字/性别随后直写。
-.org 0x0809C47A
+.org SummaryNamePos_04
     .dh 0x2103          ; movs r1,#3 → Lv 小字 left=3（x24）
-.org 0x0809C47C
+.org SummaryNamePos_05
     .dh 0x2210          ; movs r2,#0x10 → Lv 小字 top=0x10（y128，C 行）
-.org 0x0809C482
+.org SummaryNamePos_06
     .dh 0x2001          ; movs r0,#1（原 #2：擦除左界 tx2→tx1 = x8）
-.org 0x0809C486
+.org SummaryNamePos_07
     .dh 0x2209          ; movs r2,#9（原 #4：右界 4→9，覆盖到 tx9 = x79）
-.org 0x0809C488
+.org SummaryNamePos_08
     .dh 0x230F          ; movs r3,#0xF（原已是 #0xD；改为覆盖到 ty15 = 名字+种族两行）
-.org 0x0809C49E
+.org SummaryNamePos_09
     .dh 0x46C0          ; nop（原 bl PrintNumber：Lv 数字改到 C 行由钩子统一印，这里打空）
     .dh 0x46C0
-.org 0x0809C4B2
+.org SummaryNamePos_10
     .dh 0x230F          ; 还原原版 #0xF（第二条擦除照旧擦 tx5..9/ty12..15，在昵称印之前，无害）
 
 ; -----------------------------------------------------------------------------
@@ -83,9 +83,9 @@
 ;     PrintName(left=1, top=12)，所以不会伤到蛋名。
 ;   · y1 15→17：清掉 C 行 ty16/17 上一只的 Lv 小字/数字/性别。
 ;     右栏 ty16/17 的文字在其后重绘，实测蛋页右栏完好（见 _probe_sum_ud）。
-.org 0x0809C3C4
+.org SummaryNamePos_11
     .dh 0x2001          ; movs r0,#1（原 0x2003=3；BUG-29 曾改 2）
-.org 0x0809C3CA
+.org SummaryNamePos_12
     .dh 0x2311          ; movs r3,#17（原 0x230F=15；清到 C 行 ty17）
 
 ; -----------------------------------------------------------------------------
@@ -98,7 +98,7 @@
 ; 原版 8px 日文从 col2 起不显眼，汉字就歪了。
 ; 修法：只改对战页命中标签的 left 2→3，与威力对齐；竞速页分支
 ; (0x0809C9A8) 本来就是 power/accuracy 都 left=2，不动。
-.org 0x0809C980
+.org SummaryNamePos_13
     .dh 0x2203          ; movs r2,#2 → #3（命中标签 left）
 
 ; -----------------------------------------------------------------------------
@@ -114,21 +114,21 @@
 ; block1 row17/18 = 0xEC40/0xEC80（第二排由 r6+0x40 算出）。
 ; 三个字面量统一 +0x40，四路目标一起变成 row18/19；否则切到无状态
 ; 怪时只清 row17/18，row19 留下 0017/080B 白色胶囊碎片。
-.org 0x0809D844
+.org SummaryNamePos_14
     .word 0x0600E480    ; 上排 dest row17 → row18
-.org 0x0809D8B0
+.org SummaryNamePos_15
     .word 0x0600E4C0    ; 下排 dest row18 → row19
-.org 0x0809DA20
+.org SummaryNamePos_16
     .dh 0x2312          ; 状态文字打印 top 0x11(17) → 0x12(18)
-.org 0x0809DA4C
+.org SummaryNamePos_17
     .word 0x0600E480    ; 动画 block0 上排 row17 → row18
-.org 0x0809DA50
+.org SummaryNamePos_18
     .word 0x0600EC80    ; 动画 block1 上排 row17 → row18
-.org 0x0809DA54
+.org SummaryNamePos_19
     .word 0x0600ECC0    ; 动画 block1 下排 row18 → row19
-.org 0x0809DA66
+.org SummaryNamePos_20
     .dh 0x2112          ; movs r1,#17 → #18（状态框 erase y0）
-.org 0x0809DA6A
+.org SummaryNamePos_21
     .dh 0x2313          ; movs r3,#18 → #19（状态框 erase y1）
-.org 0x0809E536
+.org SummaryNamePos_22
     .dh 0x2298          ; movs r2,#144 → #152（状态图标 y）

@@ -13,9 +13,9 @@
 ;      （SELECT 说明 / B 退出，全部中文）。
 ; ============================================================================
 
-.org 0x083C8920
+.org SlotsBottomBar_01
 .incbin "./assets/slots_tiles_cn.bin"
 
 ; 0x083C9B28 + 18*30*2 = 0x083C9F60
-.org 0x083C9F60
+.org SlotsBottomBar_02
 .incbin "./assets/slots_help_bar_rows.bin"

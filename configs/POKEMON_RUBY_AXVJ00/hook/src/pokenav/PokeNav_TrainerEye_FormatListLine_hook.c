@@ -18,10 +18,10 @@
 typedef void (*string_fill_t)(uint8_t *dest, uint32_t fill, uint32_t n);
 
 /* 原函数字面量池（入口被钩后池仍在；译管线改表基址） */
-#define LIT_REG_OFF      0x080F22DCu
-#define LIT_TRAINERS     0x080F22E0u
-#define LIT_COUNT_OFF    0x080F22E4u
-#define LIT_CLASSES      0x080F22E8u
+#define LIT_REG_OFF      ADDR_TE_FORMAT_LIT_REG_OFF
+#define LIT_TRAINERS     ADDR_TE_FORMAT_LIT_TRAINERS
+#define LIT_COUNT_OFF    ADDR_TE_FORMAT_LIT_COUNT_OFF
+#define LIT_CLASSES      ADDR_TE_FORMAT_LIT_CLASSES
 
 #define CLASS_STRIDE     0x2Cu
 #define TRAINER_STRIDE   0x20u

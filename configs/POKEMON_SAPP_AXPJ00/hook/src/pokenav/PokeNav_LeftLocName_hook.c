@@ -26,10 +26,9 @@ typedef void (*init_win_t)(uint32_t id);
 typedef void (*menu_print_t)(const uint8_t *str, uint32_t left, uint32_t top);
 typedef void (*str_copy_t)(uint8_t *dst, const uint8_t *src);
 
-#define ADDR_GET_MAP_NAME 0x080F6F1Cu
-#define ADDR_INIT_WIN     0x0806F15Cu
-#define ADDR_MENU_PRINT   0x0806F170u
-#define ADDR_STR_COPY     0x080042E8u
+#define ADDR_INIT_WIN     ADDR_MENU_INIT_WINDOW
+#define ADDR_MENU_PRINT   ADDR_MENU_PRINT_TEXT
+#define ADDR_STR_COPY     ADDR_STRING_COPY
 
 #define OFF_SRC           0x878Cu
 #define OFF_DEST          0xD138u

@@ -8,28 +8,28 @@
 ; 本 patch 把 CN 的两块 LZ77(swap) 数据原样放到 ROM 空闲区，并改这两个指针。
 ; 调色板实测与日版 BG bank1 逐字节相同，无需改。
 ; =============================================================================
-.org 0x08655200
+.org NavTitle_01
 NavTitleTiles:
     .incbin "./assets/nav_title_tiles.bin"
 
-.org 0x08655A00
+.org NavTitle_02
 NavTitleMap:
     .incbin "./assets/nav_title_map.bin"
 
-.org 0x080EA0E0
+.org NavTitle_03
     .word NavTitleTiles
 
-.org 0x080EA0F4
+.org NavTitle_04
     .word NavTitleMap
 
 ; --- [左栏窗模板] 0x081BB7B4 backgroundColor（模板 +6）0x0F -> 0x00 ---
 ; 原版左栏（地点/注册人数/对战次数/数字）字模底色实测索引 0；模板字段是 0x0F，
 ; 中文 grid tm1 按 tpl[6] 着色会画成调色板 15 的粉色底块。
-.org 0x081BB7BA
+.org NavTitle_05
     .byte 0x00
 
 ; --- [左栏地点名] 0x080EC2E0 → C hook：按像素宽度右对齐并覆盖旧列 ---
-.org 0x080EC2E0
+.org NavTitle_06
     ldr r3, =(PokeNav_LeftLocName_Hook | 1)
     bx r3
 .pool

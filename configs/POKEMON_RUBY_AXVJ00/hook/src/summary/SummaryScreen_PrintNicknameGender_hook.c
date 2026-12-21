@@ -33,9 +33,9 @@ typedef uint32_t (*get_mon_gender_t)(void *mon);
 /* B 行斜杠：PCS 单字节 0xBA = '/'（8px，原版字模，PrintNextChar 的 PCS 路径） */
 static const uint8_t s_slash_str[] = { 0xBAu, 0xFFu };
 
-#define PRINT_NAME   ((print_name_t)(0x080F40E0u | 1u))
-#define GET_MON_DATA ((get_mon_data_t)(0x08039F24u | 1u))
-#define GET_GENDER   ((get_mon_gender_t)(0x0803987Cu | 1u))
+#define PRINT_NAME   ((print_name_t)(ADDR_SUMMARY_PRINT_NAME | 1u))
+#define GET_MON_DATA ((get_mon_data_t)(ADDR_GET_MON_DATA | 1u))
+#define GET_GENDER   ((get_mon_gender_t)(ADDR_GET_MON_GENDER | 1u))
 
 #define SLASH_COLOR  0x0Du
 #define LINE_B_TOP   0x0Eu   /* y112：种族名/斜杠行 */
@@ -56,11 +56,11 @@ static const uint8_t s_slash_str[] = { 0xBAu, 0xFFu };
  * ───────────────────────────────────────────────────────────────────── */
 #define BG0_TEXT_MAP   ((volatile uint16_t *)0x0600F000u) /* BG0CNT map base 30 */
 #define VRAM_TILE_ADDR 0x06008000u    /* BG0CNT char base 2 → 0x8000 */
-#define JP_FONT3_ADDR  0x081B6D2Cu    /* GetGlyphTilePointers font3 基址（原版 8x16 4bpp） */
+#define JP_FONT3_ADDR  ADDR_FONT3_JP    /* GetGlyphTilePointers font3 基址（原版 8x16 4bpp） */
 #define POOL_TILE      0x212u         /* 专用 24 格：0x212..0x229 */
 #define STATUS_LABEL_TILE 0x22Au      /* 状态标签专用 6 格：0x22A..0x22F */
 #define STATUS_LABEL_PAL  0x0Du
-#define NORMAL_FONT_ADDR  0x08A00000u /* 中文 Normal 12px 字库 */
+#define NORMAL_FONT_ADDR  ADDR_FONT_CHS_NORMAL /* 中文 Normal 12px 字库 */
 #define LV_FIRST_COL   4u
 #define CLEAR_LAST_COL 8u             /* 清屏右界；性别实际位置 = 等级数字后空一格 */
 
@@ -379,7 +379,7 @@ static void restore_lv_label_if_needed(void)
     if ((lab & 0xF000u) == 0xD000u
         && (lab & 0x03FFu) >= 0x1F0u && (lab & 0x03FFu) <= 0x1F9u)
         return;
-    ((void (*)(uint32_t, uint32_t, uint32_t))(0x0809C348u | 1u))(3u, 3u, 0x10u);
+    ((void (*)(uint32_t, uint32_t, uint32_t))(ADDR_SUMMARY_DRAW_GLYPH | 1u))(3u, 3u, 0x10u);
 }
 
 /* 页面绘制完成后只清自己写的「状态」标签字模；框几何不再在这里补。 */
@@ -399,7 +399,7 @@ void SummaryTask_After(uint32_t record)
      * 任务槽不是固定的：列表页在 0x03004AA0、详情页在 0x03004A78；
      * 只认函数指针，不认槽位。 */
     fn = *(volatile uint32_t *)record & ~1u;
-    if (fn != 0x0809D7E4u && fn != 0x0809DAC0u)
+    if (fn != ADDR_SUMMARY_TASK_INFO_PAGE && fn != ADDR_SUMMARY_TASK_DETAIL_PAGE)
         return;
     SummaryPanel_ExtendBg3();
     SummaryPage_After();

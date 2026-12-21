@@ -4,19 +4,19 @@
 ; 常量唯一来源: game_addrs.asm DEX_NAME_COLUMN（0x16，紧贴编号给长名留宽）
 ; =============================================================================
 
-.org 0x0808AA00
+.org Pokedex_01
     mov r1, DEX_NAME_COLUMN
 
-.org 0x0808AA24
+.org Pokedex_02
     mov r1, DEX_NAME_COLUMN
 
-.org 0x0808AB34
+.org Pokedex_03
     mov r1, DEX_NAME_COLUMN
 
-.org 0x0808ABDA
+.org Pokedex_04
     mov r1, DEX_NAME_COLUMN
 
-.org 0x0808ABFE
+.org Pokedex_05
     mov r1, DEX_NAME_COLUMN
 
 ; =============================================================================

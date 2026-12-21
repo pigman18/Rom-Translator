@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include "game.h"
 
 /*
  * BerryBlender_TextBuf_hook.c — 树果搅拌机完成提示改写到独立大缓冲
@@ -19,7 +20,7 @@
  *   FD31..FDFF 未被引擎/界面 hook 占用），并在 0x0804F21C 的取文本指针处
  *   返回同一缓冲。不改 BerryBlenderData 字段偏移，也不改 BG 寄存器。
  */
-#define BERRY_BLENDER_MADE_STRING 0x0804F274u
+#define BERRY_BLENDER_MADE_STRING ADDR_BERRY_BLENDER_MADE_STRING
 #define BERRY_BLENDER_STRBUF      0x0203FD40u
 
 typedef void (*BerryMadeStringFn)(void *pokeblock, uint8_t *dst);

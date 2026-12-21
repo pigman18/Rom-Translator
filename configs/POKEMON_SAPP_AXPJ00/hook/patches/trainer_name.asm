@@ -15,7 +15,7 @@
 ; 调用方式必须 ARMv4T 合法，且不能破坏 r0（r0 = 占位符 id）：
 ;   - 用 ldr r0 装函数地址会覆盖 id（实测 id 变成 0x0860F0D1）；
 ;   - bx r3 thunk = 0x081B126E（ROM 自带，紧挨 0x081B1264 的 bx r0）。
-.org 0x080046D4
+.org TrainerName_01
     push    {lr}
     ldr     r3, =PlaceholderString_Hook + 1   ; +1 = thumb 位
     bl      0x081B126E                        ; bl thunk(bx r3)，r0=id 原样传给 C
@@ -31,7 +31,7 @@
 ;       读已重定位的基址字面量 0x0811C618 并解引用新表 entry+4），结果放 r4。
 ;   16B 原地重写：684..68F 为指令，690..693 为 C 地址字面量。
 ; -----------------------------------------------------------------------------
-.org 0x0811C684
+.org TrainerName_02
     ldrh    r0, [r2]
     ldr     r3, [pc, #8]                      ; literal at 0x0811C690
     bl      0x081B1270                        ; ROM thunk: bx r3

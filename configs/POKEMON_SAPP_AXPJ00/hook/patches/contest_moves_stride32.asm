@@ -15,12 +15,12 @@
 ;       仅把这 3 处基址字面量改指镜像表；其他按 stride 8 访问的代码仍读原表。
 ; ============================================================================
 
-.org 0x0809CAF4
+.org ContestMovesStride32_01
     .word 0x08900000
-.org 0x0809CBE4
+.org ContestMovesStride32_02
     .word 0x08900000
-.org 0x080A78D0
+.org ContestMovesStride32_03
     .word 0x08900000
 
-.org 0x08900000
+.org ContestMovesStride32_04
     .incbin "./assets/contest_moves_stride32.bin"

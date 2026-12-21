@@ -17,8 +17,8 @@
 ; misc 新流 1030B < 原位槽 1130B，原地覆盖，不改加载指针。
 ; =============================================================================
 
-.org 0x08EC5000
+.org PcStorageZh_01
 .incbin "./assets/pcbox_header_zh.lz"
 
-.org 0x0838C304
+.org PcStorageZh_02
 .incbin "./assets/pc_storage_ui_zh.lz"

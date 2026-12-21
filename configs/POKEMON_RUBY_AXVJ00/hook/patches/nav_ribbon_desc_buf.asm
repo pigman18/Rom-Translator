@@ -26,15 +26,15 @@
 ; =============================================================================
 
 ; 分支 A（普通缎带，unkBC94 <= 2）：第二行 StringCopyN dst
-.org 0x080EC848
+.org NavRibbonDescBuf_01
     .word 0x0003A880
 
 ; 分支 B（gift ribbon）：第二行 StringCopyN dst
-.org 0x080EC8D0
+.org NavRibbonDescBuf_02
     .word 0x0003A880
 
 ; 共用：memset 清零目标 + Menu_PrintText 打印源
-.org 0x080EC914
+.org NavRibbonDescBuf_03
     .word 0x0003A880
 
 ; -----------------------------------------------------------------------------
@@ -45,10 +45,10 @@
 ;   实测（2026-12-08，产物含缓冲迁移）：RIGHT 正常，LEFT 回第一枚时
 ;   第一行残留「多努力」、第二行残留「带」；本清理后应归零。
 ; -----------------------------------------------------------------------------
-.org 0x080E9472
+.org NavRibbonDescBuf_04
     bl NavRibbonClearThenPrint      ; 原：bl 0x080EC7E4
 
-.org 0x08398040
+.org NavRibbonDescBuf_05
 NavRibbonClearThenPrint:
     push {lr}                       ; 0xB500
     mov r0, #12                     ; 0x200C

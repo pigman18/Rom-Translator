@@ -33,9 +33,9 @@ SummaryScreen_NameLayoutTiles_via:
 ;   这里只挂这两个**已知大缓冲**调用点，其余 30+ 个调用者保持原版。
 ; 蛋行的タマゴ由 MonName_ForDisplay 特判换成 0x081B5090 的「蛋」串
 ; （species=0 查不到原名表；只返回指针，不写回存档）。
-.org 0x0809C3D6
+.org SummaryHooksOrigin_01
     bl NickSummary_Tramp
-.org 0x0809C4A8
+.org SummaryHooksOrigin_02
     bl NickSummary_Tramp
 
 ; 昵称行改为独立一行、居左（2026-12-05 仿美版三行布局）：
@@ -44,9 +44,9 @@ SummaryScreen_NameLayoutTiles_via:
 ;     等级<10  : 0x0809C4C0 movs r2,#4 -> #1（x32 -> x8）
 ;     等级>=10 : 0x0809C4D4 movs r2,#5 -> #1（x40 -> x8）
 ;   ★ 只调位置，不缩字号（用户口径：显示优先，不做美观性改动）。
-.org 0x0809C4C0
+.org SummaryHooksOrigin_03
     .dh 0x2201
-.org 0x0809C4D4
+.org SummaryHooksOrigin_04
     .dh 0x2201
 
 ; --- [S06] 紫色面板向下延长 2 格（仿美版三行左栏，2026-12-05）---
@@ -62,9 +62,9 @@ SummaryScreen_NameLayoutTiles_via:
 ;     0x0809C3A2  movs r1, #0x2D
 ;   C 只碰 BG3 map（0x0600E000）、不返回 r0，r0 用 push/pop 保住；r4..r11
 ;   由 AAPCS 保证。
-.org 0x0809C3A0
+.org SummaryHooksOrigin_05
     bl SummaryPanel_Tramp
-.org 0x081B50A0
+.org SummaryHooksOrigin_06
 SummaryPanel_Tramp:
     push {r0, lr}
     ldr r3, =(SummaryPanel_ExtendBg3 | 1)
@@ -81,7 +81,7 @@ SummaryPanel_via:
 ; 跳板放在 0x081B5080（EggNameCopy 已停用后的空闲 8B 槽）。
 ; 0x081B5068 槽已归还：0x0811C7AA 改为直接 bl 0x081B4FDC NickSlot_Tramp
 ; （两处跳板原本目标相同），该 8B 现供 pc_item_name_spacing.asm 使用。
-.org 0x081B5080
+.org SummaryHooksOrigin_07
 NickSummary_Tramp:
     ldr r3, =(GetMonNickname_Hook | 1)
     bx r3
@@ -100,9 +100,9 @@ NickSummary_Tramp:
 ; 刷成棕色 0x0001；任务返回后按 r4 识别记录，补一次 SummaryPanel_ExtendBg3。
 ; 跳板放 0x081B50C0：0x081B50A0 的 SummaryPanel_Tramp（0x18 字节）之后、
 ; 0x081B513C FontType1Map 之前的 0x00 空洞，原版/产物均已确认空。
-.org 0x08077C42
+.org SummaryHooksOrigin_08
     bl SummaryTask_After_Tramp
-.org 0x081B50C0
+.org SummaryHooksOrigin_09
 SummaryTask_After_Tramp:
     push {lr}
     mov r0, r4

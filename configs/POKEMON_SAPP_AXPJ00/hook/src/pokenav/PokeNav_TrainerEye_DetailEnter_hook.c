@@ -23,14 +23,14 @@ typedef void (*u32_fn_t)(uint32_t);
 
 void PokeNav_TrainerEye_PrintTitle_hook_C(uint8_t *str);
 
-#define ADDR_INIT_MENU_WINDOW 0x0806F15Cu
+#define ADDR_INIT_MENU_WINDOW ADDR_MENU_INIT_WINDOW
 #define ADDR_MENU_WINDOW_PTR  0x0202E6E8u
 /* 地点重打（origin 的 PrintLeftStats 真身，反汇编 0x080EC2E0）：
  *   r1 = ldrh [blk + 0xCEEA + sel*8]   地点名索引（训练家记录 +2）
  *   bl  0x080F6F1C                     GetMapNameString(dest, idx, 0) 查译好的地点名表
  *   拼到 blk+0xD138 → init(0x25) → Menu_PrintText(blk+0xD138, 0, 5)
  * 汉化必须每次进详情/切训练家重打；origin 只靠列表页旧字模存活。 */
-#define ADDR_TE_PRINT_LOC_NAME 0x080EC2E0u
+#define ADDR_TE_PRINT_LOC_NAME ADDR_TE_PRINT_LEFT_STATS
 /* 注意：0x080EB9C0 PrintLocation 在 PokeNav 全程 flag=blk[0x87CE]=2 → 直接返回空转
  * （RAM 实测 f113/f131/f173 flag 恒 2），绝不能拿它重打地点。 */
 /* 左栏窗 0x25 的 tilemap screenblock（GDB 实测 模板@0x081BB744 tilemap=0x0600F800）。
@@ -43,7 +43,7 @@ void PokeNav_TrainerEye_PrintTitle_hook_C(uint8_t *str);
 #define OFF_REG       0xCEECu
 #define OFF_STR_SLOTS 0xD110u
 #define OFF_LIST_LINE 0x878Cu
-#define DESC_TABLE    0x083B8DF4u
+#define DESC_TABLE    ADDR_TE_DESC_TABLE
 
 #define LIST_WIN  0x2Fu
 #define LEFT_WIN  0x25u

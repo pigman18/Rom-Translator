@@ -12,7 +12,7 @@
 
 .loadtable "./patches/unit_charmap.txt"
 
-.org 0x081DA780
+.org StartMenu_01
 .align 2
 SuffixZhi:
     .strn "只$"
@@ -50,21 +50,21 @@ AppendZhi_R4:
     .pool
 
 ; --- dex: three sites append Zhi ---
-.org 0x08090EF0
+.org StartMenu_02
     bl      AppendZhi_R0
     nop
     nop
     nop
     nop
 
-.org 0x08090F3C
+.org StartMenu_03
     bl      AppendZhi_R0
     nop
     nop
     nop
     nop
 
-.org 0x08090FAA
+.org StartMenu_04
     bl      AppendZhi_R4
     nop
     nop
@@ -72,9 +72,9 @@ AppendZhi_R4:
     nop
 
 ; --- badge: point to Ge; clear old ko ---
-.org 0x080077A0
+.org StartMenu_05
     .word   SuffixGe
 
-.org 0x081BC164
+.org StartMenu_06
     .byte   0xFF
     .byte   0xFF

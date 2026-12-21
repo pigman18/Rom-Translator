@@ -14,9 +14,9 @@
 ; ============================================================================
 
 ; 加载目标：LZDecompressVram(gStatusGfx_Icons, 0x06006A40) -> 0x06007180
-.org 0x0806AA00
+.org PartyStatusIcons_01
 .word 0x06007180
 
 ; PartyMenuPutStatusTilemap：tile = 0x152 + 4*status -> 0x18C + 4*status
-.org 0x0806B3B4
+.org PartyStatusIcons_02
 mov r0, 0xC6

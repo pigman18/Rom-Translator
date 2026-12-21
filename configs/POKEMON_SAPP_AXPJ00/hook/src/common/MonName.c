@@ -16,16 +16,17 @@
  * 铁律：本文件只读，绝不调用任何 Set/写回；存档昵称永远保持日文。
  */
 #include <stdint.h>
+#include "game.h"
 
-#define JP_TABLE  0x081CA2E4u
-#define CN_TABLE  0x089CA354u
+#define JP_TABLE  ADDR_SPECIES_NAMES_JP
+#define CN_TABLE  ADDR_SPECIES_NAMES_CHS
 #define NAME_COUNT 412u
 #define JP_STRIDE  6u
 #define CN_STRIDE  24u
 
 /* 蛋 = charmap 0x02EE，串在 party hooks_origin.s 的 0x081B5090。
  * 中文「蛋」= F7 00 02 EE FF。反查时对 タマゴ(60 6f 8b ff) 特判返回它。 */
-#define EGG_NAME_ADDR 0x081B5090u
+#define EGG_NAME_ADDR ADDR_EGG_NAME
 
 /* 逐字节比较两串，直到 FF（含 FF 也算相等）。safe_n 上限防越界。 */
 static int MonName_EqUntilFF(const uint8_t *a, const uint8_t *b)
@@ -150,7 +151,7 @@ const uint8_t *MonName_ReverseLookupJpPrefix(const uint8_t *p,
  *   只读，绝不写回 mon/存档。
  * ───────────────────────────────────────────────────────────────────── */
 typedef uint32_t (*MonName_GetMonDataFn)(void *mon, int32_t field, void *data);
-#define MONNAME_GETMONDATA ((MonName_GetMonDataFn)0x08039F25u)  /* Thumb |1 */
+#define MONNAME_GETMONDATA ((MonName_GetMonDataFn)(ADDR_GET_MON_DATA | 1u))  /* Thumb |1 */
 
 void GetMonNickname_Hook(uint32_t mon, uint8_t *dst)
 {
@@ -234,7 +235,7 @@ uint8_t *MonName_HealthboxCopy(uint8_t *dst, uint32_t mon)
  *       F7 字串，保留原斜杠、性别字节与位置参数。无匹配时回退原串。
  * ───────────────────────────────────────────────────────────────────── */
 typedef void (*MenuPrintTextFn)(const uint8_t *str, uint32_t x, uint32_t y);
-#define MENU_PRINT_TEXT_ADDR 0x0806F171u
+#define MENU_PRINT_TEXT_ADDR (ADDR_MENU_PRINT_TEXT | 1u)
 
 /* HallOfFame 名字行协作状态（单字节，0x0203FD31；实证恒零区
  * 0x0203FC00..0x0203FDFF 内 FD31..FD3F 未被其它 hook 占用）：
