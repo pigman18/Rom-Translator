@@ -53,6 +53,9 @@ FLASH = 131072
 
 
 def find_mgba() -> Path:
+    single = ROOT / "emus" / "mGBA" / "mGBA.exe"
+    if single.is_file():
+        return single
     cands = sorted((ROOT / "tools/mgba_dev").glob("mGBA-build-*/mGBA.exe"))
     if not cands:
         raise SystemExit("[ERR] mGBA dev build not found")

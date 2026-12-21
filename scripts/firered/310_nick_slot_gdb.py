@@ -43,6 +43,9 @@ TARGETS = {
 
 
 def find_mgba() -> Path:
+    single = ROOT / "emus" / "mGBA" / "mGBA.exe"
+    if single.is_file():
+        return single
     base = ROOT / "tools" / "mgba_dev"
     if base.is_dir():
         c = sorted(base.glob("mGBA-build-*/mGBA.exe"))

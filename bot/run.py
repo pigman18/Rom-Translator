@@ -89,6 +89,10 @@ def shoots_root(game: str) -> Path:
 
 
 def find_mgba() -> Path | None:
+    # 0) 仓库内单文件（首选，dev 版带 Lua 脚本支持）
+    single = ROOT / "emus" / "mGBA" / "mGBA.exe"
+    if single.is_file():
+        return single
     # 1) 开发版（bot 首选，带 Lua 脚本支持）
     search_roots = [
         ROOT / "tools" / "mgba_dev",
@@ -461,7 +465,7 @@ def main() -> int:
     if not entry.is_file():
         raise SystemExit(f"[ERR] 入口不存在: {entry}")
     if mgba is None or not mgba.is_file():
-        raise SystemExit("[ERR] 未找到 mGBA.exe（tools/mgba_dev/mGBA-build-*/）")
+        raise SystemExit("[ERR] 未找到 mGBA.exe（emus/mGBA/mGBA.exe 或 tools/mgba_dev/mGBA-build-*/）")
 
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S_%f")
     run_dir = shoots_root(game) / scene / stamp
