@@ -11,7 +11,11 @@
     "trainer_card.sav": "复制自 Ruby 场景 trainer_card.sav（2026-12-20），用于 Sapphire 训练家卡正面/背面场景对照；背面六行统计另用同目录 all_trainer_card.sav（--save 指定）。",
     "all_trainer_card.sav": "复制自 Ruby 场景 all_trainer_card.sav（SHA 8db19d12…，六项背面统计全部非 0），用于 Sapphire 训练家卡背面六行标签逐帧验收。",
     "contest_all_allowed.sav": "复制自 Ruby 场景 saves/contest_all_allowed.sav（SHA；Lilycove 华丽大赛大厅 13:4 (6,4)，slot0 五项缎带=3）；用于 Sapphire 选美 multichoice 菜单译文/窗口宽度验收。",
-    "summary_status_icons.sav": "复制自 Ruby 场景 saves/summary_status_icons.sav（SHA d920fb69…，Route118 68:7，6 只队伍）；用于 Sapphire 战斗内队伍菜单相关场景 battle_already_out。"
+    "summary_status_icons.sav": "复制自 Ruby 场景 saves/summary_status_icons.sav（SHA d920fb69…，Route118 68:7，6 只队伍）；用于 Sapphire 战斗内队伍菜单相关场景 battle_already_out。",
+    "intro_story_to_truck.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/intro_story_to_truck.sav（131072B 全 FF 空档，SHA b5a41c37…），用于 Sapphire 开场剧情到卡车场景。",
+    "dex_search.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/all_nav_te.sav（SHA d17b1920…，全国图鉴 386/386、训练家之眼 69/69），用于 Sapphire 图鉴搜索场景。",
+    "nav_trainer_eye_all.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/all_nav_te.sav（SHA d17b1920…，训练家之眼 69/69 全解锁），用于 Sapphire 训练家之眼全列表场景。",
+    "naming_keyboard.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/intro_story_to_truck.sav（与 Sapphire blank_128k.bin 逐字节一致，131072B 全 FF 空档，SHA b5a41c37…），用于 Sapphire 命名键盘场景。"
   },
   "scenes": {
     "start_menu": "rocs_sapphire.sav",
@@ -26,6 +30,10 @@
     "pc_item_storage": "pc_item_storage.sav",
     "trainer_card": "trainer_card.sav",
     "contest_multichoice": "contest_all_allowed.sav",
-    "battle_already_out": "summary_status_icons.sav"
+    "battle_already_out": "summary_status_icons.sav",
+    "intro_story_to_truck": "intro_story_to_truck.sav",
+    "dex_search": "dex_search.sav",
+    "nav_trainer_eye_all": "nav_trainer_eye_all.sav",
+    "naming_keyboard": "naming_keyboard.sav"
   }
 }
