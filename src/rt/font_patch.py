@@ -20,48 +20,6 @@ from .config_loader import (
 _GAME_BIN_MAX = 0x10000  # 不得超过 PhraseOffsets @ 0x08810000（StyleLeft 已移除）
 _GAME_BIN_VMA = 0x08800000
 _ROM_LOAD_ADDR = 0x08000000
-_HOOK_MASTER_GAME = "POKEMON_RUBY_AXVJ00"
-_HOOK_PORT_SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "port" / "rs_hook_port.py"
-
-
-def _stage_hook_tree(src_dir: Path, build_dir: Path, game_id: str) -> None:
-    """把游戏 hook 树放入 staging 目录。
-
-    - 完整源码包（hook/ 下有 ``main.asm``）直接整树复制。
-    - 派生包（hook/ 只保留本游戏覆盖文件 + 预编 ``out/``）：先复制母版 hook
-      (``POKEMON_RUBY_AXVJ00``)，用 ``scripts/port/rs_hook_port.py`` 重映射地址，
-      再覆盖本游戏 ``hook/`` 下的文件。
-    """
-    if (src_dir / "main.asm").is_file():
-        shutil.copytree(src_dir, build_dir)
-        return
-    master = get_game_patch_dir(_HOOK_MASTER_GAME)
-    if not (master / "main.asm").is_file():
-        shutil.copytree(src_dir, build_dir)
-        return
-    shutil.copytree(master, build_dir)
-    out_dir = build_dir / "out"
-    if out_dir.exists():
-        shutil.rmtree(out_dir)
-    if not _HOOK_PORT_SCRIPT.is_file():
-        raise RuntimeError(f"hook port script missing: {_HOOK_PORT_SCRIPT}")
-    res = subprocess.run(
-        [
-            sys.executable,
-            str(_HOOK_PORT_SCRIPT),
-            "--src", str(master),
-            "--dst", str(build_dir),
-        ],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
-    if res.returncode != 0:
-        raise RuntimeError(f"hook port failed:\n{res.stderr}\n{res.stdout}")
-    if "miss=0" not in (res.stdout or ""):
-        raise RuntimeError(f"hook port has unmapped addresses:\n{res.stdout}")
-    shutil.copytree(src_dir, build_dir, dirs_exist_ok=True)
 
 
 def _verify_game_bin_embedded(rom_path: Path, game_bin: Path, vma: int = _GAME_BIN_VMA) -> None:
@@ -811,7 +769,8 @@ def apply_font_patch(
 
     if build_dir.exists():
         shutil.rmtree(build_dir)
-    _stage_hook_tree(src_dir, build_dir, game_id)
+    # 每个游戏的 hook/ 是完整独立包；这里只原样 staging 当前游戏目录，不做跨游戏派生/重映射。
+    shutil.copytree(src_dir, build_dir)
 
     # Shared charmap: configs/<game>/charmap.txt (beside game.json).
     # Stage a copy next to main.asm — work/build cwd is flat (loadtable ./).

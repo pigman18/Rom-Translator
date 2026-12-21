@@ -1,0 +1,828 @@
+; =============================================================================
+; gStringVar1/2/3 扩容重定位（20B -> 256B，修复中文名越界覆盖）
+; -----------------------------------------------------------------------------
+; 根因（GDB watch + 反汇编实证）：
+;   JP 版 GetExpandedPlaceholder(0x080046D4) 的 2/3/4 号返回 0x020231F0/
+;   0x02023204/0x02023218，三块各仅 0x14(20B)。中文 F7 4B/字，道具名
+;   「PP多项全补剂」= 2 + 5*4 + FF = 23B，CopyItemName/StringCopy 写入
+;   gStringVar1 时溢出 3B 到 gStringVar2 起始；随后 ConvertIntToDecimalStringN
+;   写数量到 gStringVar2，覆盖末字「剂」的 F7 00 05 AC。基线 GDB watch
+;   0x02023204 实测：CopyItemName 写完后 ConvertInt(PC=0x08004452,
+;   LR=0x08004412，调用点 0x080A2C50 / 0x081353CA / 0x08135464) 覆盖。
+;
+; 修法：三块整体迁到 EWRAM 恒零区，各给 0x100 字节（256B，与 EN 版容量一致）：
+;   gStringVar1 0x020231F0 -> 0x0203F800
+;   gStringVar2 0x02023204 -> 0x0203F900
+;   gStringVar3 0x02023218 -> 0x0203FA00
+;   新址 0x0203F800..0x0203FAFF 在本工程全部历史采集（8093 份 ram.bin）中均恒零、两版 origin
+;   ROM 无任何字面量引用，且避开 0x0203FC00+ 文本引擎注册表。
+;   本表由 origin ROM 中 4 字节对齐字面量全量扫描生成：403 处（var1=244、
+;   var2=117、var3=42；排除 0x082A6064 脚本文本数据偶合）；Sapphire 同址
+;   403/403 原字节一致，可随 rs_hook_port 自动映射。
+; =============================================================================
+.org 0x08004640
+    .word 0x0203F800
+.org 0x08004648
+    .word 0x0203F900
+.org 0x08004650
+    .word 0x0203FA00
+.org 0x0803CF24
+    .word 0x0203F800
+.org 0x0803E8DC
+    .word 0x0203F800
+.org 0x0803E9BC
+    .word 0x0203F800
+.org 0x0803E9C0
+    .word 0x0203F900
+.org 0x0803EA04
+    .word 0x0203F800
+.org 0x0803EA08
+    .word 0x0203F900
+.org 0x0803F578
+    .word 0x0203F800
+.org 0x0803F57C
+    .word 0x0203FA00
+.org 0x0803F580
+    .word 0x0203F900
+.org 0x0803F5B8
+    .word 0x0203F800
+.org 0x0803FCE8
+    .word 0x0203F800
+.org 0x0803FD70
+    .word 0x0203F800
+.org 0x0803FD74
+    .word 0x0203F900
+.org 0x0803FD78
+    .word 0x0203FA00
+.org 0x080401D0
+    .word 0x0203FA00
+.org 0x08040374
+    .word 0x0203F800
+.org 0x080403CC
+    .word 0x0203F800
+.org 0x0804049C
+    .word 0x0203FA00
+.org 0x08049498
+    .word 0x0203F800
+.org 0x080494A8
+    .word 0x0203FA00
+.org 0x080494B0
+    .word 0x0203F900
+.org 0x08049500
+    .word 0x0203F800
+.org 0x08049504
+    .word 0x0203FA00
+.org 0x08049510
+    .word 0x0203F900
+.org 0x0804AB24
+    .word 0x0203F800
+.org 0x0804AB2C
+    .word 0x0203F900
+.org 0x0804AB88
+    .word 0x0203F800
+.org 0x0804AB8C
+    .word 0x0203F900
+.org 0x08067B68
+    .word 0x0203F800
+.org 0x0806B674
+    .word 0x0203F800
+.org 0x0806BD14
+    .word 0x0203F800
+.org 0x0806BD18
+    .word 0x0203F900
+.org 0x0806BE30
+    .word 0x0203F800
+.org 0x0806BF14
+    .word 0x0203F800
+.org 0x0806BF18
+    .word 0x0203F900
+.org 0x0806C0D8
+    .word 0x0203F800
+.org 0x0806C0DC
+    .word 0x0203F900
+.org 0x0806C3F8
+    .word 0x0203F800
+.org 0x0806C3FC
+    .word 0x0203F900
+.org 0x0806C514
+    .word 0x0203F900
+.org 0x0806C804
+    .word 0x0203F800
+.org 0x0806C808
+    .word 0x0203F900
+.org 0x0806C8D8
+    .word 0x0203F900
+.org 0x0806C93C
+    .word 0x0203F900
+.org 0x0806C9EC
+    .word 0x0203F800
+.org 0x0806C9F0
+    .word 0x0203F900
+.org 0x0806CA70
+    .word 0x0203F800
+.org 0x0806CA74
+    .word 0x0203F900
+.org 0x0806CC1C
+    .word 0x0203F800
+.org 0x0806CC20
+    .word 0x0203F900
+.org 0x0806D024
+    .word 0x0203F900
+.org 0x0806D034
+    .word 0x0203F900
+.org 0x0806D044
+    .word 0x0203F900
+.org 0x0806D054
+    .word 0x0203F900
+.org 0x0806D064
+    .word 0x0203F900
+.org 0x0806D080
+    .word 0x0203F900
+.org 0x0806D358
+    .word 0x0203F800
+.org 0x0806D934
+    .word 0x0203F800
+.org 0x0806DAB0
+    .word 0x0203F800
+.org 0x0806DAB4
+    .word 0x0203F900
+.org 0x0806DC3C
+    .word 0x0203F800
+.org 0x0806DCF8
+    .word 0x0203F800
+.org 0x0806DF20
+    .word 0x0203F800
+.org 0x0806DF24
+    .word 0x0203F900
+.org 0x0806DF98
+    .word 0x0203F800
+.org 0x0806DF9C
+    .word 0x0203F900
+.org 0x0806E064
+    .word 0x0203F800
+.org 0x0806E068
+    .word 0x0203F900
+.org 0x0806E0CC
+    .word 0x0203F800
+.org 0x0806E0D0
+    .word 0x0203F900
+.org 0x0806E460
+    .word 0x0203F800
+.org 0x0807FC08
+    .word 0x0203F800
+.org 0x0807FCA8
+    .word 0x0203F800
+.org 0x0807FF9C
+    .word 0x0203F800
+.org 0x08080A20
+    .word 0x0203F800
+.org 0x08080A28
+    .word 0x0203F900
+.org 0x08086BC0
+    .word 0x0203F800
+.org 0x08086D08
+    .word 0x0203F800
+.org 0x08091D80
+    .word 0x0203F800
+.org 0x08091F5C
+    .word 0x0203F800
+.org 0x08092178
+    .word 0x0203F800
+.org 0x080921D0
+    .word 0x0203F800
+.org 0x080922CC
+    .word 0x0203F800
+.org 0x0809236C
+    .word 0x0203F800
+.org 0x080923B8
+    .word 0x0203F800
+.org 0x0809C3F4
+    .word 0x0203F800
+.org 0x0809C4CC
+    .word 0x0203F800
+.org 0x0809C634
+    .word 0x0203F800
+.org 0x0809CE94
+    .word 0x0203F800
+.org 0x0809CEC0
+    .word 0x0203F800
+.org 0x0809CF08
+    .word 0x0203F900
+.org 0x0809CF0C
+    .word 0x0203F800
+.org 0x0809D160
+    .word 0x0203F800
+.org 0x0809D18C
+    .word 0x0203F800
+.org 0x0809D228
+    .word 0x0203F800
+.org 0x0809D420
+    .word 0x0203F800
+.org 0x0809D44C
+    .word 0x0203F800
+.org 0x0809D48C
+    .word 0x0203F800
+.org 0x080A075C
+    .word 0x0203F800
+.org 0x080A07BC
+    .word 0x0203F800
+.org 0x080A0B1C
+    .word 0x0203F800
+.org 0x080A0B44
+    .word 0x0203F900
+.org 0x080A1EA4
+    .word 0x0203F800
+.org 0x080A1EA8
+    .word 0x0203F900
+.org 0x080A1ED4
+    .word 0x0203F900
+.org 0x080A2218
+    .word 0x0203F800
+.org 0x080A23EC
+    .word 0x0203F800
+.org 0x080A2520
+    .word 0x0203F900
+.org 0x080A277C
+    .word 0x0203F900
+.org 0x080A28A0
+    .word 0x0203F800
+.org 0x080A29E0
+    .word 0x0203F800
+.org 0x080A2C8C
+    .word 0x0203F800
+.org 0x080A2C90
+    .word 0x0203F900
+.org 0x080A5FF4
+    .word 0x0203F800
+.org 0x080A8110
+    .word 0x0203F800
+.org 0x080A8118
+    .word 0x0203F900
+.org 0x080A8160
+    .word 0x0203F900
+.org 0x080A88CC
+    .word 0x0203F800
+.org 0x080A8A10
+    .word 0x0203F800
+.org 0x080A8B50
+    .word 0x0203F800
+.org 0x080A8C7C
+    .word 0x0203FA00
+.org 0x080A8CF0
+    .word 0x0203FA00
+.org 0x080A8D00
+    .word 0x0203F800
+.org 0x080A9024
+    .word 0x0203FA00
+.org 0x080A9030
+    .word 0x0203F800
+.org 0x080A9034
+    .word 0x0203F900
+.org 0x080A9134
+    .word 0x0203F800
+.org 0x080A913C
+    .word 0x0203F900
+.org 0x080A92A4
+    .word 0x0203F800
+.org 0x080A9670
+    .word 0x0203F800
+.org 0x080ACE08
+    .word 0x0203F800
+.org 0x080ACE10
+    .word 0x0203F900
+.org 0x080ACE20
+    .word 0x0203FA00
+.org 0x080ACE38
+    .word 0x0203FA00
+.org 0x080ACE50
+    .word 0x0203FA00
+.org 0x080ACE68
+    .word 0x0203FA00
+.org 0x080ACEA8
+    .word 0x0203FA00
+.org 0x080AF15C
+    .word 0x0203F800
+.org 0x080AF1B8
+    .word 0x0203F800
+.org 0x080AF6A0
+    .word 0x0203F800
+.org 0x080AF6A4
+    .word 0x0203F900
+.org 0x080AF6A8
+    .word 0x0203FA00
+.org 0x080AF8E8
+    .word 0x0203F800
+.org 0x080AF990
+    .word 0x0203F800
+.org 0x080AF994
+    .word 0x0203F900
+.org 0x080B0554
+    .word 0x0203F800
+.org 0x080B2B10
+    .word 0x0203F800
+.org 0x080B2EF8
+    .word 0x0203F800
+.org 0x080B2FF0
+    .word 0x0203F800
+.org 0x080B4B68
+    .word 0x0203F800
+.org 0x080B53B4
+    .word 0x0203F800
+.org 0x080B53FC
+    .word 0x0203F800
+.org 0x080B7634
+    .word 0x0203F800
+.org 0x080B7B70
+    .word 0x0203F800
+.org 0x080B7E84
+    .word 0x0203F800
+.org 0x080B90A8
+    .word 0x0203F800
+.org 0x080B98A0
+    .word 0x0203F800
+.org 0x080BA094
+    .word 0x0203F800
+.org 0x080BA694
+    .word 0x0203F800
+.org 0x080BA758
+    .word 0x0203F800
+.org 0x080BA764
+    .word 0x0203F900
+.org 0x080BA83C
+    .word 0x0203F800
+.org 0x080BAAF0
+    .word 0x0203FA00
+.org 0x080BACF4
+    .word 0x0203F800
+.org 0x080BACF8
+    .word 0x0203FA00
+.org 0x080BADB4
+    .word 0x0203FA00
+.org 0x080BADB8
+    .word 0x0203F900
+.org 0x080BADE8
+    .word 0x0203F900
+.org 0x080BAE18
+    .word 0x0203F800
+.org 0x080BAF54
+    .word 0x0203F800
+.org 0x080BAFC0
+    .word 0x0203F800
+.org 0x080BAFD8
+    .word 0x0203F800
+.org 0x080BB004
+    .word 0x0203F800
+.org 0x080BB024
+    .word 0x0203F800
+.org 0x080BBCAC
+    .word 0x0203F800
+.org 0x080BBCF0
+    .word 0x0203F800
+.org 0x080BBCF8
+    .word 0x0203F900
+.org 0x080BBD18
+    .word 0x0203F800
+.org 0x080BBD54
+    .word 0x0203F800
+.org 0x080BBD58
+    .word 0x0203F900
+.org 0x080BBD88
+    .word 0x0203F800
+.org 0x080BBD8C
+    .word 0x0203F900
+.org 0x080BBDC0
+    .word 0x0203F800
+.org 0x080BBDC4
+    .word 0x0203FA00
+.org 0x080BBE08
+    .word 0x0203F800
+.org 0x080BBE10
+    .word 0x0203F900
+.org 0x080BBE18
+    .word 0x0203FA00
+.org 0x080BBE44
+    .word 0x0203F800
+.org 0x080BBE48
+    .word 0x0203F900
+.org 0x080BBE7C
+    .word 0x0203F800
+.org 0x080BBF30
+    .word 0x0203F800
+.org 0x080BBF34
+    .word 0x0203F900
+.org 0x080BBF98
+    .word 0x0203F800
+.org 0x080BBFBC
+    .word 0x0203F800
+.org 0x080BBFC0
+    .word 0x0203F900
+.org 0x080BBFF4
+    .word 0x0203F800
+.org 0x080BBFF8
+    .word 0x0203F900
+.org 0x080BC018
+    .word 0x0203F800
+.org 0x080BC024
+    .word 0x0203F800
+.org 0x080BC040
+    .word 0x0203F800
+.org 0x080BC060
+    .word 0x0203F800
+.org 0x080BC098
+    .word 0x0203F800
+.org 0x080BC09C
+    .word 0x0203F900
+.org 0x080BC0A0
+    .word 0x0203FA00
+.org 0x080BC0D8
+    .word 0x0203F800
+.org 0x080BC0DC
+    .word 0x0203F900
+.org 0x080BC180
+    .word 0x0203F800
+.org 0x080BC184
+    .word 0x0203F900
+.org 0x080BC1D4
+    .word 0x0203F800
+.org 0x080BC1D8
+    .word 0x0203F900
+.org 0x080BC244
+    .word 0x0203F900
+.org 0x080BC274
+    .word 0x0203F900
+.org 0x080BC2D0
+    .word 0x0203F800
+.org 0x080BC2D4
+    .word 0x0203F900
+.org 0x080BC308
+    .word 0x0203F800
+.org 0x080BC3D4
+    .word 0x0203F800
+.org 0x080BC3D8
+    .word 0x0203F900
+.org 0x080BC3E0
+    .word 0x0203FA00
+.org 0x080BC424
+    .word 0x0203F800
+.org 0x080BC484
+    .word 0x0203F800
+.org 0x080BC4D4
+    .word 0x0203F800
+.org 0x080BC538
+    .word 0x0203F900
+.org 0x080BC5B0
+    .word 0x0203F900
+.org 0x080BC5DC
+    .word 0x0203F800
+.org 0x080BC688
+    .word 0x0203F800
+.org 0x080BC68C
+    .word 0x0203F900
+.org 0x080BC694
+    .word 0x0203FA00
+.org 0x080BC6D4
+    .word 0x0203F900
+.org 0x080BC710
+    .word 0x0203F800
+.org 0x080BC714
+    .word 0x0203F900
+.org 0x080BC71C
+    .word 0x0203FA00
+.org 0x080BC74C
+    .word 0x0203F800
+.org 0x080BC750
+    .word 0x0203F900
+.org 0x080BC798
+    .word 0x0203F800
+.org 0x080BC79C
+    .word 0x0203F900
+.org 0x080BC7A4
+    .word 0x0203FA00
+.org 0x080BC7D0
+    .word 0x0203F800
+.org 0x080BC7D8
+    .word 0x0203F900
+.org 0x080BC800
+    .word 0x0203F800
+.org 0x080BC808
+    .word 0x0203F900
+.org 0x080BC8AC
+    .word 0x0203F800
+.org 0x080BC8B0
+    .word 0x0203F900
+.org 0x080BC8F0
+    .word 0x0203F800
+.org 0x080BC8F4
+    .word 0x0203F900
+.org 0x080BC8F8
+    .word 0x0203FA00
+.org 0x080BC940
+    .word 0x0203F800
+.org 0x080BC968
+    .word 0x0203F800
+.org 0x080BCAC0
+    .word 0x0203F800
+.org 0x080BCAC4
+    .word 0x0203F900
+.org 0x080BCCD4
+    .word 0x0203F800
+.org 0x080BCDA8
+    .word 0x0203F800
+.org 0x080BCDAC
+    .word 0x0203F900
+.org 0x080BCDB4
+    .word 0x0203FA00
+.org 0x080BCDE0
+    .word 0x0203F800
+.org 0x080BCDE4
+    .word 0x0203F900
+.org 0x080BCDEC
+    .word 0x0203FA00
+.org 0x080BCE18
+    .word 0x0203F800
+.org 0x080BCE1C
+    .word 0x0203FA00
+.org 0x080BCE7C
+    .word 0x0203F800
+.org 0x080BCE80
+    .word 0x0203F900
+.org 0x080BCF04
+    .word 0x0203F800
+.org 0x080BCFC0
+    .word 0x0203F800
+.org 0x080BCFD0
+    .word 0x0203F900
+.org 0x080BCFDC
+    .word 0x0203FA00
+.org 0x080BD048
+    .word 0x0203F800
+.org 0x080BD054
+    .word 0x0203F900
+.org 0x080BD060
+    .word 0x0203FA00
+.org 0x080BD0EC
+    .word 0x0203F800
+.org 0x080BD0F0
+    .word 0x0203F900
+.org 0x080BD134
+    .word 0x0203F800
+.org 0x080BD138
+    .word 0x0203F900
+.org 0x080BD1A4
+    .word 0x0203F800
+.org 0x080BD1C0
+    .word 0x0203F800
+.org 0x080BD204
+    .word 0x0203F800
+.org 0x080BD208
+    .word 0x0203F900
+.org 0x080BD20C
+    .word 0x0203FA00
+.org 0x080BDC60
+    .word 0x0203F800
+.org 0x080BDC68
+    .word 0x0203F900
+.org 0x080BF84C
+    .word 0x0203F800
+.org 0x080BF870
+    .word 0x0203FA00
+.org 0x080BF94C
+    .word 0x0203FA00
+.org 0x080BF98C
+    .word 0x0203F800
+.org 0x080BFFBC
+    .word 0x0203F800
+.org 0x080BFFC4
+    .word 0x0203F900
+.org 0x080C05B0
+    .word 0x0203F800
+.org 0x080C0808
+    .word 0x0203F800
+.org 0x080C0BBC
+    .word 0x0203F900
+.org 0x080C0C0C
+    .word 0x0203FA00
+.org 0x080C0C10
+    .word 0x0203F800
+.org 0x080C0C18
+    .word 0x0203F900
+.org 0x080C0C30
+    .word 0x0203F900
+.org 0x080C2054
+    .word 0x0203F800
+.org 0x080C2058
+    .word 0x0203F900
+.org 0x080C2080
+    .word 0x0203F800
+.org 0x080C2084
+    .word 0x0203F900
+.org 0x080C3408
+    .word 0x0203F800
+.org 0x080C3620
+    .word 0x0203F900
+.org 0x080C4B18
+    .word 0x0203F800
+.org 0x080C4EF0
+    .word 0x0203F800
+.org 0x080C4F90
+    .word 0x0203F900
+.org 0x080C501C
+    .word 0x0203F900
+.org 0x080C5424
+    .word 0x0203F800
+.org 0x080E3178
+    .word 0x0203F900
+.org 0x080E6B38
+    .word 0x0203F900
+.org 0x080F2EC8
+    .word 0x0203F800
+.org 0x080F35DC
+    .word 0x0203F800
+.org 0x080F35E0
+    .word 0x0203F900
+.org 0x080F3734
+    .word 0x0203F800
+.org 0x080F3738
+    .word 0x0203F900
+.org 0x080F373C
+    .word 0x0203FA00
+.org 0x080F419C
+    .word 0x0203F800
+.org 0x080F4F38
+    .word 0x0203F800
+.org 0x080F4F3C
+    .word 0x0203F900
+.org 0x080F5548
+    .word 0x0203F800
+.org 0x080FA574
+    .word 0x0203F800
+.org 0x080FC70C
+    .word 0x0203F800
+.org 0x08104BA0
+    .word 0x0203F800
+.org 0x08104C74
+    .word 0x0203F900
+.org 0x08104D08
+    .word 0x0203FA00
+.org 0x08104D14
+    .word 0x0203F900
+.org 0x08106C18
+    .word 0x0203F800
+.org 0x08106EE4
+    .word 0x0203F800
+.org 0x081075AC
+    .word 0x0203F800
+.org 0x081078B8
+    .word 0x0203F800
+.org 0x0810876C
+    .word 0x0203F800
+.org 0x081087C8
+    .word 0x0203F800
+.org 0x081087D4
+    .word 0x0203F900
+.org 0x081087F0
+    .word 0x0203F900
+.org 0x081092AC
+    .word 0x0203F800
+.org 0x081092C0
+    .word 0x0203F800
+.org 0x081092E0
+    .word 0x0203F800
+.org 0x081092F4
+    .word 0x0203F800
+.org 0x0810A3B0
+    .word 0x0203F800
+.org 0x0810A3D4
+    .word 0x0203F800
+.org 0x0810A3F8
+    .word 0x0203F800
+.org 0x0810A974
+    .word 0x0203F800
+.org 0x0810A9B4
+    .word 0x0203F800
+.org 0x0810A9C8
+    .word 0x0203F800
+.org 0x0810A9F8
+    .word 0x0203F800
+.org 0x0810AA28
+    .word 0x0203F800
+.org 0x0810AE3C
+    .word 0x0203F800
+.org 0x0810AE50
+    .word 0x0203F800
+.org 0x0810AE64
+    .word 0x0203F800
+.org 0x0810AE78
+    .word 0x0203F800
+.org 0x0810AE8C
+    .word 0x0203F800
+.org 0x0810AEA0
+    .word 0x0203F800
+.org 0x0810AEBC
+    .word 0x0203F800
+.org 0x0810B28C
+    .word 0x0203F800
+.org 0x0810B290
+    .word 0x0203F900
+.org 0x0810B294
+    .word 0x0203FA00
+.org 0x0810B34C
+    .word 0x0203F800
+.org 0x0810B444
+    .word 0x0203F800
+.org 0x0810CB54
+    .word 0x0203F800
+.org 0x0810CB58
+    .word 0x0203F900
+.org 0x0810D12C
+    .word 0x0203F800
+.org 0x0810D130
+    .word 0x0203F900
+.org 0x08111750
+    .word 0x0203F800
+.org 0x081125FC
+    .word 0x0203F800
+.org 0x081126C0
+    .word 0x0203F800
+.org 0x0811573C
+    .word 0x0203F800
+.org 0x081159B0
+    .word 0x0203F800
+.org 0x0811BF94
+    .word 0x0203F800
+.org 0x0811BFB4
+    .word 0x0203F900
+.org 0x0811D184
+    .word 0x0203F800
+.org 0x0811D3D8
+    .word 0x0203F800
+.org 0x0811D9B8
+    .word 0x0203F800
+.org 0x0811DCCC
+    .word 0x0203F800
+.org 0x0811DE38
+    .word 0x0203F800
+.org 0x081212C0
+    .word 0x0203F800
+.org 0x081212C8
+    .word 0x0203F900
+.org 0x0812148C
+    .word 0x0203F800
+.org 0x081214B4
+    .word 0x0203F800
+.org 0x0812DCFC
+    .word 0x0203FA00
+.org 0x0812DD08
+    .word 0x0203F900
+.org 0x0812E378
+    .word 0x0203F800
+.org 0x0812E4A4
+    .word 0x0203F900
+.org 0x0812FE64
+    .word 0x0203F800
+.org 0x0812FE94
+    .word 0x0203F800
+.org 0x0812FEAC
+    .word 0x0203F800
+.org 0x0813007C
+    .word 0x0203F800
+.org 0x081304A4
+    .word 0x0203F800
+.org 0x08130B00
+    .word 0x0203F800
+.org 0x081353E4
+    .word 0x0203F800
+.org 0x081353E8
+    .word 0x0203F900
+.org 0x08135484
+    .word 0x0203F800
+.org 0x08135488
+    .word 0x0203F900
+.org 0x08135794
+    .word 0x0203F800
+.org 0x08135ED4
+    .word 0x0203F800
+.org 0x08140910
+    .word 0x0203F800
+.org 0x08140958
+    .word 0x0203F800
+.org 0x08141298
+    .word 0x0203F800
+.org 0x081412A0
+    .word 0x0203F900
+.org 0x08142B5C
+    .word 0x0203F800
+.org 0x08142B60
+    .word 0x0203F900
+.org 0x0834FEF0
+    .word 0x0203F800
+.org 0x0834FEF4
+    .word 0x0203F900
+.org 0x0834FEF8
+    .word 0x0203FA00
+.org 0x083A691C
+    .word 0x0203F800
+.org 0x083A6920
+    .word 0x0203F900
+.org 0x083A6924
+    .word 0x0203FA00
