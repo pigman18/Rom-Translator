@@ -641,3 +641,16 @@ SafariMenu_LeftConst                   equ 0x0812699E
 BattleCursorClear                      equ 0x0802B828
 BattleCursorDraw                       equ 0x0802B7F0
 BattleTypeFlags                        equ 0x02023758  ; C: ADDR_BATTLE_TYPE_FLAGS
+SafariSpritesBase                       equ 0x02020004  ; C: ADDR_SAFARI_SPRITES_BASE
+DisplayedStringBattle                   equ 0x0202362C  ; C: ADDR_DISPLAYED_STRING_BATTLE
+NumSafariBalls                          equ 0x02038504  ; C: ADDR_NUM_SAFARI_BALLS
+SafariBallsPtrSite                      equ 0x08042B80  ; C: ADDR_SAFARI_BALLS_PTR_SITE
+SafariBallsLeftPtrSite                  equ 0x08042CE8  ; C: ADDR_SAFARI_BALLS_LEFT_PTR_SITE
+SafariSuffixPtrSite                     equ 0x08042CF0  ; C: ADDR_SAFARI_SUFFIX_PTR_SITE
+RenderTextHandleBold                    equ 0x08002CC0  ; C: ADDR_RENDER_TEXT_HANDLE_BOLD
+StringAppendLow                         equ 0x08004308  ; C: ADDR_STRING_APPEND_LOW
+ConvertIntLow                           equ 0x080043DC  ; C: ADDR_CONVERT_INT_LOW
+GetHealthboxElementGfxPtr               equ 0x08040EF8  ; C: ADDR_GET_HEALTHBOX_ELEMENT_GFX_PTR
+ObjVram0                                equ 0x06010000  ; C: ADDR_OBJ_VRAM0
+SafariInfo_Line1Entry                   equ 0x08042B14
+SafariInfo_Line2Entry                   equ 0x08042C44

@@ -16,7 +16,8 @@
     "dex_search.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/all_nav_te.sav（SHA d17b1920…，全国图鉴 386/386、训练家之眼 69/69），用于 Sapphire 图鉴搜索场景。",
     "nav_trainer_eye_all.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/all_nav_te.sav（SHA d17b1920…，训练家之眼 69/69 全解锁），用于 Sapphire 训练家之眼全列表场景。",
     "naming_keyboard.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/intro_story_to_truck.sav（与 Sapphire blank_128k.bin 逐字节一致，131072B 全 FF 空档，SHA b5a41c37…），用于 Sapphire 命名键盘场景。",
-    "safari_zone": "2026-12-21 新增狩猎地带（沙湖乐园）验收场景：复用 story_sync_pc_warp.sav（复制自 Ruby pc_warp.sav，SHA 5cd78d50…，Route118 68:7，队伍 #1 带传送术）；运行期补 PokeblockCase(273)，api.warp 到 23:0 踩 (8,4) 付款进入；Sapphire 26:3 遇敌表地址 0x083791F4 由 pokecart 固定走路草 Lv25，投球前钉 JP gRngValue(0x03004748)=0x000001C9。"
+    "safari_zone": "2026-12-21 新增狩猎地带（沙湖乐园）验收场景：复用 story_sync_pc_warp.sav（复制自 Ruby pc_warp.sav，SHA 5cd78d50…，Route118 68:7，队伍 #1 带传送术）；运行期补 PokeblockCase(273)，api.warp 到 23:0 踩 (8,4) 付款进入；Sapphire 26:3 遇敌表地址 0x083791F4 由 pokecart 固定走路草 Lv25，投球前钉 JP gRngValue(0x03004748)=0x000001C9。",
+    "safari_zone.sav": "2026-12-21 由用户 all 存档（SHA256 444c0e37…，与 Ruby 通用）原样复制；位于 Route121_SafariZoneEntrance 23:0 (9,4) 付费口前，队伍 6 只、第 6 只带甜甜香气。"
   },
   "scenes": {
     "start_menu": "rocs_sapphire.sav",
@@ -36,6 +37,6 @@
     "dex_search": "dex_search.sav",
     "nav_trainer_eye_all": "nav_trainer_eye_all.sav",
     "naming_keyboard": "naming_keyboard.sav",
-    "safari_zone": "story_sync_pc_warp.sav"
+    "safari_zone": "safari_zone.sav"
   }
 }

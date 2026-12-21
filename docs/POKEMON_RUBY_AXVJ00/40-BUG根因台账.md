@@ -4536,3 +4536,63 @@ page2「威力/命中」框已在 col0（x0），两页不一致。用户要求�
   `1c6b8b29…`。详见 `docs/POKEMON_RUBY_AXVJ00/126-战斗主菜单四列对齐修复-20261221.md`。
 - 边界：未改 Safari 战斗菜单同类空格对齐；未逐个光标位置抓图；未实机；
   未重跑其他历史场景。
+
+---
+
+## 八十五、Safari 狩猎地带四格菜单错位与狩猎球信息框截断（2026-12-21/22，排版+渲染修复）
+
+- 现象：Safari 战斗四格菜单「精灵球/树果块/靠近/逃跑」右列上下相差 4px，
+  左列光标压在窗口左边框上，右列光标变成文字右侧的翻转 ◀；狩猎球信息框
+  行 1「狩猎球」、行 2「剩余30个」顶部被裁、行 1 绿色底图透出、行 2 后缀
+  误为「子」。
+- 根因（反汇编 + GDB 写监视 + 第三方 0.6 参考）：
+  - 菜单：上一版补丁把菜单 left 19→18（`0x0812699E`），且
+    `SafariMenu_Cursor*_C` 硬编码 Safari 光标列 17/28/26；GDB 写监视实测
+    `0x0600C8E2`（row35 col17 边框 `1015`）被 `PC=0x088069F4` 写成 `0001`，
+    `0x0600C8F8`（col28）被 `PC=0x08806A0E` 写成翻转 `0401`；文字打印只在
+    `0x0600C8E4`/`0x0600C8F0`（`PC=0x080036F8`）。
+  - 信息框：原行 1 `0x08042B14` 写 7 列边框 + 仅复制 cell `rows0..7` 到
+    border、`rows8..15` 到文字；原行 2 `0x08042C44` 只复制 `rows8..15`。
+    我方小号中文墨迹占 `rows6..15`，顶部 2 行被边框/丢弃；固定 7 列带入
+    scratch 残留；行 1 译文缺 `FC 02 02` 透明背景前缀；后缀条目
+    `\CC0202こ` 译文误为 `\CC0202子`。第三方 0.6 参考
+    （SHA256 `f2a4ea06…`）在 `0x08042B14`/`0x08042C44` 跳
+    `0x08A129C4`/`0x08A12B34`，先填米白底，实测行 1「狩猎球」
+    x150–178 y80–89，行 2「剩余30个」x158–202 y94–103。
+- 美版汉化参考：`宝可梦红宝石美版汉化.gba` `0x400d31` 解码为
+  `\CC0505\CC040D0E0F扔球\FC13\x2E宝可块\n靠近\FC13\x2E逃走`；
+  两行右列均从 x=190 起，选中项为红框。
+- 修法：
+  - 两版 `texts_translated.json` + `lexicon/短语.json` 四格改为
+    `\CC0505\CC040D0E0F扔球  宝可块\n靠近  逃走`（每行 2 个 8px 空格，
+    两行右列从 x=192 起）；后缀 `\CC0202こ` 译文改为 `\CC0202个`。
+  - 删除 `patches/safari_menu.asm` 的 `SafariMenu_LeftConst` 补丁（恢复原版
+    left=19）；`SafariMenuCursor_hook.c` Safari 光标列改为 18/23、行 35/37，
+    统一原版 ▶（不翻转），清格 `0x1016`；非 Safari 逻辑不变。
+  - 信息框两行入口 `0x08042B14`/`0x08042C44` 跳 C
+    `SafariInfo_Line1_Draw_C`/`SafariInfo_Line2_Draw_C`：本地 7×64B canvas
+    填 `0x22` 米白底 + `RenderTextHandleBold`；行 1 边框 tile 用 OAM 元素
+    `0x2B`，文字 tile 写 canvas `rows6..13`，间隙 tile 写 `rows14..15`；
+    行 2 重建 `剩余 + 数量 + 个` 串，间隙 tile 写 `rows6..7`，文字 tile 写
+    `rows8..15`；行 1 本地补 `FC 02 02` 前缀。未改共享 `PrintNextChar`。
+  - 场景 `safari_zone.lua` 换成 all 存档（`safari_zone.sav`，SHA `444c0e37…`）
+    真实付费进入 + 草地甜甜香气流程；Ruby/Sapphire 同步，文档 `129`/Sapphire
+    `12` 与说明图 `safari_zone_20261222.png` 已更新。
+- 验收（纯视觉关键帧，用户 2026-12-22 视觉验收通过）：
+  - 两版 hook `out/game.bin` 29,468 B；Ruby SHA `99adb361…`，Sapphire SHA
+    `fbe378fc…`；导出 `SafariMenu_CursorClear_C 0x08806a0c`、
+    `SafariMenu_CursorDraw_C 0x08806aa0`、`SafariInfo_Line1_Draw_C 0x08806b4c`、
+    `SafariInfo_Line2_Draw_C 0x08806b58`。
+  - Ruby 产物 SHA `8d7f0f153bfc9917445b37f170900a86305c5524e93b3187eba5a7c6ca29bcb4`，
+    `safari_zone/20261222T013414_762212` 98 对帧、两侧 PROVE OK、exit 0；
+    Sapphire 产物 SHA `d297234805c52d75a83560822d92eb32dd1f24271083d3bf56adc664595ebed3`，
+    `safari_zone/20261222T013428_514316` 98 对帧、两侧 PROVE OK、exit 0；
+    普通战斗回归 `battle_already_out/20261222T013441_251377` 165 对帧、
+    两侧 PROVE OK、exit 0。
+  - 关键帧 002/007/009/020/048/057–061/098 逐帧裁图查看：四格逐格光标正常、
+    文本上排 x152–174 / x192–226、下排 x152–174 / x192–214；tilemap col17
+    保持 `1015`，光标 `(35,18)/(35,23)/(37,23)/(37,18)` 写 `0001`、清格 `1016`；
+    信息框行 1「狩猎球」x150–178 y80–89、行 2「剩余30个」x158–202 y94–103，
+    米白底、无截断/残留；098 投球后「剩余29个」。
+- 边界：未实机；未逐张查看全部 98 对帧；未实际执行「宝可块/靠近/逃走」
+  动作本身；未验证其他 Safari 地图遭遇。

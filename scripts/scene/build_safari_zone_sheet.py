@@ -4,7 +4,7 @@
 Usage:
     python scripts/scene/build_safari_zone_sheet.py \
         --run work/POKEMON_RUBY_AXVJ00/bot/safari_zone/<run> \
-        --out images/POKEMON_RUBY_AXVJ00/safari_zone_20261221.png
+        --out images/POKEMON_RUBY_AXVJ00/safari_zone_20261222.png
 
 Rows (top -> bottom): key states listed in FRAMES; columns: origin / translated.
 """
@@ -16,17 +16,17 @@ from pathlib import Path
 from PIL import Image
 
 FRAMES = (
-    ("002.png", "sv_entrance"),
-    ("009.png", "sv_safari_in"),
-    ("027.png", "sv_battle_in"),
-    ("036.png", "sv_menu_ball"),
-    ("037.png", "sv_menu_pokeblock"),
-    ("038.png", "sv_menu_run"),
-    ("039.png", "sv_menu_go_near"),
-    ("040.png", "sv_menu_ball_back"),
-    ("083.png", "sv_caught"),
-    ("085.png", "sv_nick_prompt"),
-    ("104.png", "sv_end"),
+    ("002.png", "sv_counter"),
+    ("007.png", "sv_safari_in"),
+    ("009.png", "sv_grass_in"),
+    ("020.png", "sv_action_menu"),
+    ("048.png", "sv_battle_in"),
+    ("057.png", "sv_menu_ball"),
+    ("058.png", "sv_menu_pokeblock"),
+    ("059.png", "sv_menu_run"),
+    ("060.png", "sv_menu_go_near"),
+    ("061.png", "sv_menu_ball_back"),
+    ("098.png", "sv_throw_end"),
 )
 SCALE = 2
 GAP = 8
