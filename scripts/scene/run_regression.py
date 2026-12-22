@@ -20,18 +20,9 @@ GAME = "POKEMON_RUBY_AXVJ00"
 SAVE = r"bot\scenes\POKEMON_RUBY_AXVJ00\saves\pc_warp.sav"
 
 DEFAULT_SCENES = [
-    "start_menu",
-    "save",
-    "pokemon_menu",
-    "bag",
-    "bag_pockets",
     "pc_storage",
-    "battle_dialog",
-    "dex",
     "shop",
-    "page_sweep",
     "ui_sweep",
-    "options_sweep",
 ]
 
 

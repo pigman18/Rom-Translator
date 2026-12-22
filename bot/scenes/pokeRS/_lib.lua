@@ -400,6 +400,53 @@ function M.define_scene(meta)
     return meta
 end
 
+-- 给已有 api 套一个只改截图名的代理：合并多个子流程时避免 shot/burst 重名。
+function M.prefix_api(api, prefix)
+    local wrapper = {}
+    setmetatable(wrapper, {
+        __index = function(_, k)
+            if k == "S" then return api.S end
+            local v = api[k]
+            if type(v) ~= "function" then return v end
+            if k == "shot" then
+                return function(name)
+                    api.shot(prefix .. name)
+                    return wrapper
+                end
+            elseif k == "burst" then
+                return function(name, n, every, nosettle)
+                    api.burst(prefix .. name, n, every, nosettle)
+                    return wrapper
+                end
+            end
+            return function(...)
+                local r = v(...)
+                if r == api then return wrapper end
+                return r
+            end
+        end,
+    })
+    return wrapper
+end
+
+-- 复合场景的一段“make_scene”：不含 preamble，在当前 api 上完成
+-- 开菜单→进入→body→退回野外，供合并场景连续调用。
+function M.make_scene_part(api, index, prefix, body, opts)
+    opts = opts or {}
+    M.open_menu_at(api, index)
+    api.shot(prefix .. "_on_item")
+    api.tap("A", 4, 60)
+    api.shot(prefix .. "_enter")
+    if body then body(api) end
+    -- 子界面 B 返回开始菜单后，把光标从本项移回顶项再关菜单：
+    -- sStartMenuCursorPos 跨开闭保留，且菜单光标循环；不重置会选错下一段菜单。
+    api.tap("B", 4, 45)
+    for _ = 1, index - 1 do api.tap("UP", 4, 10) end
+    api.tap("B", 4, 45)
+    api.wait(60)
+    api.shot(prefix .. "_closed")
+end
+
 function M.browse_start_menu(api, prefix)
     M.open_menu_at(api, 1)
     api.shot(prefix .. "_top")

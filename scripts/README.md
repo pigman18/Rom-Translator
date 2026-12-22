@@ -38,12 +38,13 @@
 | `build_master_ball_catch_pc_sheet.py` | 大师球捕获送电脑场景关键状态说明图（origin/translated 2x NEAREST） |
 | `build_master_ball_catch_pc_4ver_sheet.py` | 大师球捕获送电脑场景四版本文本提示对比图（日/我方/美版/第三方，裁文本框 2x NEAREST） |
 | `build_master_ball_bag_close_sheet.py` | 战斗/普通背包「关闭背包」说明四版本对照图（日/我方 Ruby/美版汉化/我方 Sapphire，支持 `--ruby-frame/--us-frame/--sapp-frame`，整帧 2x NEAREST） |
-| `build_battle_already_out_sheet.py` | battle_already_out 场景说明图 |
+| `build_pokeRS_merged_sheet.py` | 合并后 `all_save_sweep`/`overworld_sweep`/`ui_sweep`/`newgame_sweep` 关键状态 origin/translated 双列说明图（2x NEAREST） |
+| `build_battle_already_out_sheet.py` | battle_already_out 场景说明图（历史采集专用） |
 | `build_contest_multichoice_sheet.py` | contest_multichoice 场景说明图 |
-| `build_dex_search_sheet.py` | dex_search 场景说明图 |
-| `build_naming_keyboard_sheet.py` | naming_keyboard 场景说明图 |
+| `build_dex_search_sheet.py` | dex_search 场景说明图（历史采集专用） |
+| `build_naming_keyboard_sheet.py` | naming_keyboard 场景说明图（历史采集专用） |
 | `build_trainer_card_back_sheet.py` | trainer_card 场景说明图 |
-| `build_trainer_eye_sheet.py` | 训练家之眼全列表场景说明图 |
+| `build_trainer_eye_sheet.py` | 训练家之眼全列表场景说明图（历史采集专用） |
 | `build_ruby_fixed_table_sheet.py` | 固定表译文同步验收说明图 |
 | `build_ruby_story_pilot_sheet.py` | 剧情文本同步试点说明图 |
 | `build_ruby_story_sync_sheet.py` | 剧情文本全量同步说明图 |

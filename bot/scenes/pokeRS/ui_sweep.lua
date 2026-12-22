@@ -57,16 +57,72 @@ api.wait(20)
 api.tap("B", 4, 45)
 to_overworld("ui_menu")
 
+-- ── ①b 存档确认（取消）────────────────────────────────────────────────────
+L.open_menu_at(api, L.MENU.SAVE)
+api.shot("ui_save_on_item")
+api.tap("A", 4, 90)
+api.burst("ui_save_enter_f", 16, 8)
+api.shot("ui_save_enter")
+api.wait(40)
+api.shot("ui_save_confirm")
+api.tap("DOWN", 4, 30)
+api.shot("ui_save_on_no")
+api.tap("A", 4, 60)
+api.burst("ui_save_cancel_f", 10, 6)
+api.shot("ui_save_cancelled")
+-- 取消保存后回到开始菜单（光标停在 SAVE）：先回顶再关菜单
+for _ = 1, L.MENU.SAVE - 1 do api.tap("UP", 4, 10) end
+to_overworld("ui_save")
+
+-- ── ①d 设置界面逐项翻页 + 改值行 ──────────────────────────────────────────
+L.open_menu_at(api, L.MENU.OPTION)
+api.shot("ui_opt_on_item")
+api.tap("A", 4, 60)
+api.burst("ui_opt_enter_f", 12, 6)
+api.shot("ui_opt_enter")
+api.wait(40)
+api.shot("ui_opt_open")
+api.shot("ui_opt_sweep_00_top")
+for i = 1, 8 do
+    api.tap("DOWN", 4, 35)
+    api.shot(string.format("ui_opt_sweep_%02d_down", i))
+end
+for i = 1, 8 do
+    api.tap("UP", 4, 25)
+    api.shot(string.format("ui_opt_sweep_%02d_up", i))
+end
+api.shot("ui_opt_sweep_99_back_top")
+for i = 1, 5 do
+    api.tap("RIGHT", 4, 25)
+    api.burst(string.format("ui_opt_row%d_right_f", i), 6, 5)
+    api.shot(string.format("ui_opt_row%d_right", i))
+    api.tap("DOWN", 4, 25)
+    api.burst(string.format("ui_opt_row%d_f", i + 1), 6, 5)
+    api.shot(string.format("ui_opt_row%d", i + 1))
+end
+for _ = 1, 5 do api.tap("UP", 4, 12) end
+api.wait(30)
+api.shot("ui_opt_back_top")
+for i = 1, 3 do
+    api.tap("LEFT", 4, 25)
+    api.shot(string.format("ui_opt_left%d", i))
+end
+-- B 退出设置回到开始菜单（光标停在 OPTION）：回顶再关菜单
+api.tap("B", 4, 45)
+api.wait(200)
+for _ = 1, L.MENU.OPTION - 1 do api.tap("UP", 4, 10) end
+to_overworld("ui_options")
+
 -- ── ② 图鉴列表：滚动 + 左右翻 ─────────────────────────────────────────────
 menu_enter(L.MENU.DEX)
 api.await{ dispcnt = DEX_LIST, timeout = 800, tag = "dex_list" }
 api.burst("ui_dexlist_open_f", 10, 8)
 api.shot("ui_dexlist")
-for i = 1, 4 do
+for i = 1, 6 do
     api.tap("DOWN", 4, 40)
     api.shot(string.format("ui_dexlist_dn%d", i))
 end
-for _ = 1, 4 do api.tap("UP", 4, 40) end
+for _ = 1, 6 do api.tap("UP", 4, 40) end
 api.wait(20)
 api.shot("ui_dexlist_top")
 for i = 1, 2 do
@@ -254,5 +310,25 @@ to_overworld("ui_nav")
 -- ── ⑤ 结束 ────────────────────────────────────────────────────────────────
 api.await{ dispcnt = OW, timeout = 800, tag = "ui_end" }
 api.shot("ui_end")
+
+-- 领航员段关闭后开始菜单光标记忆在 NAV 项；重开菜单回顶再关，保证下一段选中 TRAINER
+api.tap("START", 4, 60)
+for _ = 1, L.MENU.NAV - 1 do api.tap("UP", 4, 10) end
+api.tap("B", 4, 45)
+api.wait(60)
+
+-- ── ①c 训练家卡正/反面 ─────────────────────────────────────────────────────
+L.open_menu_at(api, L.MENU.TRAINER)
+api.shot("ui_card_on_item")
+api.tap("A", 4, 60)
+api.burst("ui_card_enter_f", 12, 6)
+api.shot("ui_card")
+api.tap("A", 4, 50)
+api.burst("ui_card_back_f", 10, 6)
+api.shot("ui_card_back")
+api.tap("A", 4, 50)
+api.burst("ui_card_front_f", 10, 6)
+api.shot("ui_card_front")
+to_overworld("ui_card")
 
 return api.S
