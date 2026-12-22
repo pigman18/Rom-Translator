@@ -23,17 +23,19 @@
 --
 -- 流程：
 --   读档 → 遇敌表金手指 → 宝可梦菜单选第 6 只甜甜香气 → 遇敌 → 写敌方 BattleMon
---   → 战斗背包 → 精灵球口袋第 1 格 大师球 → 投球捕获 → 昵称询问按 B（不改名）
+--   → 战斗背包（滚到底拍「关闭背包」说明）→ 精灵球口袋第 1 格 大师球 → 投球捕获
+--   → 昵称询问按 B（不改名）
 --   → 队伍 6 只已满，游戏自动把新捕获送往电脑 → 回野外
 -- ============================================================================
 local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")
                  .. "/scenes/" .. os.getenv("BOT_GAME_ID") .. "/_lib.lua")
 local api = L.new()
 
-local WILD = 0x08378BD0
+local IS_US = os.getenv("BOT_ROM_IS_US") == "1"
+local WILD = IS_US and 0x0839CD38 or 0x08378BD0
 local SPECIES = 25
 local LEVEL = 50
-local ENEMY_BM = 0x020247E0 + 0x58
+local ENEMY_BM = (IS_US and 0x02024A80 or 0x020247E0) + 0x58
 local ENEMY_MOVES = ENEMY_BM + 0x0C
 local ENEMY_PP = ENEMY_BM + 0x24
 local ENEMY_PERSONALITY = ENEMY_BM + 0x48
@@ -117,6 +119,14 @@ api.shot("mb_on_bag")
 api.tap("A", 4, 60)
 api.burst("mb_bag_in", 8, 6)
 api.shot("mb_bag")
+
+-- ⑤补：道具口袋滚到最底「关闭背包」并拍说明框（BUG 取证）
+api.tap("UP", 4, 20)
+for _ = 1, 40 do api.tap("DOWN", 4, 8) end
+api.burst("mb_bag_close_f", 8, 4)
+api.shot("mb_bag_close")
+for _ = 1, 40 do api.tap("UP", 4, 8) end
+api.shot("mb_bag_top")
 
 -- ⑥ 背包：どうぐ → RIGHT 一次切到 ボール 口袋
 api.tap("RIGHT", 4, 45)

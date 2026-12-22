@@ -24,13 +24,21 @@ python -m rt panel
 
 ---
 
+## 发布包
+
+- 本地构建并打包：`python -X utf8 scripts/release/package_release.py --version v2026.12.22`
+- 输出在 `dist/release/<version>/`（git 忽略，不提交二进制 ROM）：每游戏一个 zip，内含流水线原始 ROM、`README.txt`、`BUILD-INFO.json`、`SHA256SUMS.txt`，并生成顶层 `SHA256SUMS.txt` 与 `release-manifest.json`。
+- 当前版本仅在 bot / mGBA 自动化采集中验证，未在真机、烧录卡上验证；使用前请确认设备支持 16MB ROM 并备份存档。
+
+---
+
 ## 宝可梦 红宝石日版（POKEMON_RUBY_AXVJ00）
 
 | 项 | 值 |
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_RUBY_AXVJ00.gba`（日版红宝石 3.0，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_RUBY_AXVJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `8d7f0f153bfc9917445b37f170900a86305c5524e93b3187eba5a7c6ca29bcb4` |
+| 当前 SHA256 | `33588ad362440b6d01fcee085edd099f9a33a98cceeedef5750333ab1ac0ddba` |
 | 配置目录 | `configs/POKEMON_RUBY_AXVJ00/` |
 | 说明与验收 | `docs/POKEMON_RUBY_AXVJ00/` |
 | 效果图库 | `images/POKEMON_RUBY_AXVJ00/` |
@@ -73,7 +81,7 @@ python -m rt panel
 
 ![宝可梦导航器](images/POKEMON_RUBY_AXVJ00/effect_navigator_20261217.png)
 
-![训练家之眼全列表](images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261218.png)
+![训练家之眼全列表](images/POKEMON_RUBY_AXVJ00/trainer_eye_all_20261221.png)
 
 ![查找详情与标记确认弹窗](images/POKEMON_RUBY_AXVJ00/nav_search_menu_20261218.png)
 
@@ -127,7 +135,7 @@ python -m rt panel
 | --- | --- |
 | 原版 ROM | `roms/origin/POKEMON_SAPP_AXPJ00.gba`（日版蓝宝石，8 MB） |
 | 汉化产物 | `roms/outputs/POKEMON_SAPP_AXPJ00_translated.gba`（16 MB） |
-| 当前 SHA256 | `d297234805c52d75a83560822d92eb32dd1f24271083d3bf56adc664595ebed3` |
+| 当前 SHA256 | `1a5e8e2d3eee8568f4f4e7974e24d95366e78c59b6d92364db16a2199473dc46` |
 | 配置目录 | `configs/POKEMON_SAPP_AXPJ00/` |
 | 说明与验收 | `docs/POKEMON_SAPP_AXPJ00/` |
 | 效果图库 | `images/POKEMON_SAPP_AXPJ00/` |

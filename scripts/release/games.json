@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "games": [
+    {
+      "game_id": "POKEMON_RUBY_AXVJ00",
+      "title": "宝可梦 红宝石 日版",
+      "origin_rom": "roms/origin/POKEMON_RUBY_AXVJ00.gba",
+      "origin_sha256": "e911caa1ffbf8704cd45bbe064ade40e24efa50dfdce82adf4b2899b5f733852",
+      "output_rom": "roms/outputs/POKEMON_RUBY_AXVJ00_translated.gba",
+      "output_size": 16777216,
+      "asset_prefix": "POKEMON_RUBY_AXVJ00_zh-Hans",
+      "hook_build": "configs/POKEMON_RUBY_AXVJ00/hook/build.bat",
+      "baseline_doc": "docs/POKEMON_RUBY_AXVJ00/00-总览.md",
+      "smoke_scenes": ["master_ball_catch_pc", "move_use_texts"]
+    },
+    {
+      "game_id": "POKEMON_SAPP_AXPJ00",
+      "title": "宝可梦 蓝宝石 日版",
+      "origin_rom": "roms/origin/POKEMON_SAPP_AXPJ00.gba",
+      "origin_sha256": "6a5ff7656531ab41d1ea9cd8f2d045ab6228405b43f3ee09ea3ff5077c0f60c9",
+      "output_rom": "roms/outputs/POKEMON_SAPP_AXPJ00_translated.gba",
+      "output_size": 16777216,
+      "asset_prefix": "POKEMON_SAPP_AXPJ00_zh-Hans",
+      "hook_build": "configs/POKEMON_SAPP_AXPJ00/hook/build.bat",
+      "baseline_doc": "docs/POKEMON_SAPP_AXPJ00/00-总览.md",
+      "smoke_scenes": ["master_ball_catch_pc", "move_use_texts"]
+    }
+  ]
+}

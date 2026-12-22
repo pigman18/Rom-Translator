@@ -24847,7 +24847,7 @@
   {
     "status": 200,
     "original": "せんとうへ",
-    "translated": "去战斗"
+    "translated": "回到\\n对战中。"
   },
   {
     "status": 404,
@@ -40200,7 +40200,7 @@
   {
     "status": 200,
     "original": "もどります",
-    "translated": "回去"
+    "translated": ""
   },
   {
     "status": 200,
@@ -60742,7 +60742,7 @@
   {
     "status": 200,
     "original": "フィールドへ",
-    "translated": "返回野外"
+    "translated": "回到\\n外面。"
   },
   {
     "status": 200,

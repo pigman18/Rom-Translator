@@ -508,6 +508,18 @@
       },
       "start": "0x0",
       "end": "0x0"
+    },
+    "返回位置说明": {
+      "label": "UI·返回位置说明",
+      "group": "界面",
+      "default": true,
+      "description": "返回地点说明定长表（7 条×9B；0x080A0D04 以 基址+索引*9 读取；整表 stride 改写，勿按单串 relocate）",
+      "start": "0x3E9B24",
+      "end": "0x3E9B62",
+      "type": "stride",
+      "read": {
+        "stride": 9
+      }
     }
   },
   "count": 11156,
@@ -62579,7 +62591,7 @@
     },
     {
       "id": "axpj_980af836c5d7",
-      "module": "UI界面",
+      "module": "返回位置说明",
       "address": "0x083E9B24",
       "byte_length": 7,
       "original": "フィールドへ",
@@ -62595,7 +62607,7 @@
     },
     {
       "id": "axpj_1e40fa56edc2",
-      "module": "UI界面",
+      "module": "返回位置说明",
       "address": "0x083E9B36",
       "byte_length": 9,
       "original": "ポケモンリストへ",
@@ -62607,7 +62619,7 @@
     },
     {
       "id": "axpj_94a66b292519",
-      "module": "UI界面",
+      "module": "返回位置说明",
       "address": "0x083E9B48",
       "byte_length": 7,
       "original": "フィールドへ",
@@ -62619,7 +62631,7 @@
     },
     {
       "id": "axpj_d7941f0c5beb",
-      "module": "UI界面",
+      "module": "返回位置说明",
       "address": "0x083E9B51",
       "byte_length": 7,
       "original": "フィールドへ",
@@ -160528,7 +160540,7 @@
     },
     {
       "id": "axpj_3c002b5919aa",
-      "module": "剧情",
+      "module": "返回位置说明",
       "address": "0x083E9B2D",
       "byte_length": 6,
       "original": "せんとうへ",
@@ -160540,7 +160552,7 @@
     },
     {
       "id": "axpj_e0841b777eab",
-      "module": "剧情",
+      "module": "返回位置说明",
       "address": "0x083E9B3F",
       "byte_length": 6,
       "original": "ショップへ",
@@ -160552,7 +160564,7 @@
     },
     {
       "id": "axpj_82fba699b601",
-      "module": "剧情",
+      "module": "返回位置说明",
       "address": "0x083E9B5A",
       "byte_length": 6,
       "original": "パソコンへ",

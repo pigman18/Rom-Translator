@@ -22,12 +22,15 @@ FRAMES = (
     ("013.png", "mb_action_menu"),
     ("080.png", "mb_menu"),
     ("090.png", "mb_bag"),
-    ("106.png", "mb_master_use"),
-    ("205.png", "mb_throw_prompt"),
-    ("417.png", "mb_caught"),
-    ("428.png", "mb_nick"),
-    ("437.png", "mb_sent_pc_typing"),
-    ("445.png", "mb_sent_pc"),
+    ("099.png", "mb_bag_close"),
+    ("100.png", "mb_bag_top"),
+    ("107.png", "mb_balls"),
+    ("116.png", "mb_master_use"),
+    ("215.png", "mb_throw_prompt"),
+    ("427.png", "mb_caught"),
+    ("438.png", "mb_nick"),
+    ("447.png", "mb_sent_pc_typing"),
+    ("455.png", "mb_sent_pc"),
 )
 SCALE = 2
 GAP = 8

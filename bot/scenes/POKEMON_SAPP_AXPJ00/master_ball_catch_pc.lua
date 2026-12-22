@@ -23,7 +23,8 @@ local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")
                  .. "/scenes/" .. os.getenv("BOT_GAME_ID") .. "/_lib.lua")
 local api = L.new()
 
-local WILD = 0x08378BC8
+local IS_US = os.getenv("BOT_ROM_IS_US") == "1"
+local WILD = IS_US and 0x0839CB80 or 0x08378BC8
 local SPECIES = 25
 local LEVEL = 50
 
@@ -82,6 +83,14 @@ api.shot("mb_on_bag")
 api.tap("A", 4, 60)
 api.burst("mb_bag_in", 8, 6)
 api.shot("mb_bag")
+
+-- ⑤补：道具口袋滚到最底「关闭背包」并拍说明框（BUG 取证）
+api.tap("UP", 4, 20)
+for _ = 1, 40 do api.tap("DOWN", 4, 8) end
+api.burst("mb_bag_close_f", 8, 4)
+api.shot("mb_bag_close")
+for _ = 1, 40 do api.tap("UP", 4, 8) end
+api.shot("mb_bag_top")
 
 -- ⑥ 背包：どうぐ → RIGHT 一次切到 ボール 口袋
 api.tap("RIGHT", 4, 45)
