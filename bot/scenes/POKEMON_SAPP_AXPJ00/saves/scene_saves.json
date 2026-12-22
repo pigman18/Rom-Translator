@@ -40,6 +40,18 @@
     "naming_keyboard": "naming_keyboard.sav",
     "safari_zone": "safari_zone.sav",
     "master_ball_catch_pc": "master_ball_catch_pc.sav",
-    "move_use_texts": "master_ball_catch_pc.sav"
+    "move_use_texts": "master_ball_catch_pc.sav",
+    "bag_pockets": "summary_status_icons.sav",
+    "dex_list_5char": "dex_search.sav",
+    "options_sweep": "trainer_card.sav",
+    "ui_sweep": "trainer_card.sav",
+    "mauville_city_boy": "story_sync_pc_warp.sav",
+    "story_sync_school": "story_sync_pc_warp.sav",
+    "pc_storage": "story_sync_pc_warp.sav",
+    "summary_pokerus": "summary_status_icons.sav",
+    "dex_tabs": "summary_status_icons.sav",
+    "gamecorner_slots": "story_sync_pc_warp.sav",
+    "summary_type_icons": "summary_status_icons.sav",
+    "contest_status_roundtrip": "summary_status_icons.sav"
   }
 }

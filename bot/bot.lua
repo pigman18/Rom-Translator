@@ -121,10 +121,49 @@ local function stop(code, message)
 end
 
 -- ---- 载入场景步骤 ----------------------------------------------------------
-local scene_path = ROOT .. "scenes/" .. game .. "/" .. scene .. ".lua"
-local ok, STEPS = pcall(dofile, scene_path)
-if not ok or type(STEPS) ~= "table" then
-    stop(1, "[ERR] scene load failed: " .. tostring(STEPS))
+-- 普通场景可直接返回步骤数组（默认全部 profile 支持）；需要按美日红蓝宝石
+-- 配置的场景返回 L.define_scene({ games = {...}, build = function(api, cfg) ... end })。
+local scene_path = os.getenv("BOT_SCENE_PATH")
+if not scene_path or scene_path == "" then
+    local common = ROOT .. "scenes/pokeRS/" .. scene .. ".lua"
+    local f = io.open(common, "r")
+    if f then
+        f:close()
+        scene_path = common
+    else
+        scene_path = ROOT .. "scenes/" .. game .. "/" .. scene .. ".lua"
+    end
+end
+local profile_key = os.getenv("BOT_PROFILE") or ""
+local ok, SCENE_DEF = pcall(dofile, scene_path)
+if not ok or type(SCENE_DEF) ~= "table" then
+    stop(1, "[ERR] scene load failed: " .. tostring(SCENE_DEF))
+end
+
+local STEPS
+if type(SCENE_DEF.build) == "function" then
+    local games = SCENE_DEF.games or { all = true }
+    local cfg = games[profile_key]
+    if cfg == nil and games.all ~= nil then
+        cfg = games.all
+    end
+    if cfg == nil then
+        stop(1, "[ERR] scene '" .. scene .. "' does not support profile '"
+            .. profile_key .. "' (" .. scene_path .. ")")
+    end
+    local lib_ok, L = pcall(dofile, ROOT .. "scenes/pokeRS/_lib.lua")
+    if not lib_ok or type(L) ~= "table" then
+        stop(1, "[ERR] pokeRS/_lib.lua load failed: " .. tostring(L))
+    end
+    local api = L.new()
+    local build_ok, built = pcall(SCENE_DEF.build, api, cfg, profile_key)
+    if not build_ok or type(built) ~= "table" then
+        stop(1, "[ERR] scene build failed (" .. profile_key .. "): "
+            .. tostring(built))
+    end
+    STEPS = built
+else
+    STEPS = SCENE_DEF
 end
 
 local KEYBIT = { A=0, B=1, SELECT=2, START=3, RIGHT=4, LEFT=5, UP=6, DOWN=7, R=8, L=9 }
@@ -1159,7 +1198,8 @@ end
 --   Gen3 的标题/菜单需要**新的按下沿**，一直按住会被当成一次长按而忽略；
 --   松开太少又可能被当成抖动。两条都遵守才有稳定的按键响应。
 -- ============================================================================
-log("scene=" .. scene .. " side=" .. side .. " steps=" .. #STEPS)
+log("scene=" .. scene .. " side=" .. side .. " steps=" .. #STEPS
+    .. " profile=" .. profile_key)
 log("scene.lua=" .. scene_path)
 log(string.format("settle: need=%d timeout=%d", SETTLE_NEED, SETTLE_TIMEOUT))
 local title = emu:readRange(0x080000A0, 12)

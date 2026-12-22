@@ -2,7 +2,8 @@
 """bot/run.py — 双 ROM 场景采集驱动（从零重写 2026-10-06）
 
 契约（用户口径）：
-  1) 场景脚本 bot/scenes/{gameId}/{scene}.lua，经 main.lua 执行
+  1) 场景脚本 bot/scenes/pokeRS/{scene}.lua 优先，缺失回落 bot/scenes/{gameId}/{scene}.lua，
+     经 pokeRS/main.lua 执行；按侧 ROM 传入 BOT_PROFILE（ruby_jp/ruby_us/sapphire_jp/sapphire_us）
   2) 截图落 work/{gameId}/bot/{scene}/{时间}/{origin|translated}/{number}.png
   3) 两侧使用**同一份 .sav**，且**不是即时存档**（savestate 基于内存，
      会让 hook 改动不被加载，验收失真）
@@ -131,6 +132,39 @@ def scene_default_save(game: str, scene: str):
         return None
     q = p.parent / fn
     return q if q.is_file() else None
+
+
+def detect_region(src: Path) -> str:
+    """按真实源 ROM 文件名判断地区；美版汉化/RSC/英文 US 统一走 us。"""
+    return "us" if any(k in src.name for k in ("美版", "RSC", "US")) else "jp"
+
+
+def profile_for(game: str, src: Path, override: str | None = None) -> str:
+    """返回该侧 ROM 使用的 profile key：ruby_jp/ruby_us/sapphire_jp/sapphire_us。"""
+    if override:
+        return override
+    region = detect_region(src)
+    if game == "POKEMON_RUBY_AXVJ00":
+        return f"ruby_{region}"
+    if game == "POKEMON_SAPP_AXPJ00":
+        return f"sapphire_{region}"
+    return ""
+
+
+def resolve_scene_script(game: str, scene: str):
+    """公共场景优先，其次游戏目录旧场景/特例覆盖。返回 (path, scope)。"""
+    common = BOT / "scenes" / "pokeRS" / f"{scene}.lua"
+    if common.is_file():
+        return common, "pokeRS"
+    own = BOT / "scenes" / game / f"{scene}.lua"
+    return own, "game"
+
+
+def resolve_entry(game: str) -> Path:
+    common = BOT / "scenes" / "pokeRS" / "main.lua"
+    if common.is_file():
+        return common
+    return BOT / "scenes" / game / "main.lua"
 
 
 def resolve_shared_save(args, original: Path, translated: Path):
@@ -267,6 +301,7 @@ def _wait_with_watchdogs(proc, side, output_dir, timeout, probe=None):
 
 def run_side(side, source, output_dir, scene, game, mgba,
              ident_hex=None, pos_desc=None, timeout=900, rom_is_us=False,
+             profile="", scene_path=None, entry_path=None,
              gdb_points=None, gdb_port=2345, gdb_timeout=90.0, gdb_watch=None,
              gdb_rwatch=None):
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -282,10 +317,16 @@ def run_side(side, source, output_dir, scene, game, mgba,
         # Windows mGBA(Lua) 的 os.getenv 下走 ANSI 代码页；由 Python 侧按原始
         # ROM 名算好 ASCII 标记传入。
         BOT_ROM_IS_US=("1" if rom_is_us else "0"),
+        BOT_PROFILE=profile or "",
+        BOT_SCENE_PATH=str(scene_path) if scene_path else "",
         BOT_SAV_PROOF=ident_hex or "",
         BOT_SAV_POS=pos_desc or "",
     )
-    entry = BOT / "scenes" / game / "main.lua"
+    entry = entry_path if entry_path is not None else (
+        BOT / "scenes" / "pokeRS" / "main.lua"
+        if (BOT / "scenes" / "pokeRS" / "main.lua").is_file()
+        else BOT / "scenes" / game / "main.lua"
+    )
     # 静音：命令行覆盖优先于 config.ini。volume=0 是兜底 —— 个别版本 mute 只在
     # 音频设备初始化时读一次，被 -C 覆盖后仍会按 volume 出声。
     command = [str(mgba), "--script", str(entry),
@@ -417,6 +458,10 @@ def main() -> int:
     ap.add_argument("--origin")
     ap.add_argument("--translated")
     ap.add_argument("--save", help="两侧共用的 .sav 路径（非即时存档）")
+    ap.add_argument("--origin-profile", default=None,
+                    help="显式指定 origin 侧 profile（ruby_jp/ruby_us/sapphire_jp/sapphire_us）")
+    ap.add_argument("--translated-profile", default=None,
+                    help="显式指定 translated 侧 profile（同上）")
     ap.add_argument("--variant", default=None, metavar="NAME",
                     help="输出分目录（如 our / us / third）："
                          "work/{gameId}/bot/{scene}/{variant}/{stamp}/，"
@@ -464,8 +509,8 @@ def main() -> int:
         translated = (
             max(cands, key=lambda p: p.stat().st_mtime) if cands else primary
         )
-    scene_script = BOT / "scenes" / game / f"{scene}.lua"
-    entry = BOT / "scenes" / game / "main.lua"
+    scene_script, scene_scope = resolve_scene_script(game, scene)
+    entry = resolve_entry(game)
     mgba = Path(args.mgba) if args.mgba else find_mgba()
 
     if not original.is_file():
@@ -473,7 +518,9 @@ def main() -> int:
     if not translated.is_file():
         raise SystemExit(f"[ERR] translated ROM 不存在: {translated}")
     if not scene_script.is_file():
-        raise SystemExit(f"[ERR] 场景脚本不存在: {scene_script}")
+        raise SystemExit(
+            f"[ERR] 场景脚本不存在: 已查 {BOT / 'scenes' / 'pokeRS' / (scene + '.lua')} "
+            f"与 {BOT / 'scenes' / game / (scene + '.lua')}")
     if not entry.is_file():
         raise SystemExit(f"[ERR] 入口不存在: {entry}")
     if mgba is None or not mgba.is_file():
@@ -512,6 +559,7 @@ def main() -> int:
         "timestamp": stamp,
         "variant": variant,
         "scene_script": str(scene_script),
+        "scene_scope": scene_scope,
         "contract": {
             "root": str(shoots_root(game)),
             "pattern": "work/{gameId}/bot/{scene}[/{variant}]/{YYYYmmddTHHMMSS_ffffff}"
@@ -555,9 +603,16 @@ def main() -> int:
         tmp.mkdir(parents=True, exist_ok=True)
         try:
             staged, save_sha = prepare_rom(src, tmp, shared_save)
-            rom_is_us = any(k in src.name for k in ("美版", "RSC", "US"))
+            override = args.origin_profile if side == "origin" else args.translated_profile
+            profile = profile_for(game, src, override)
+            rom_is_us = profile.endswith("_us") if profile else any(
+                k in src.name for k in ("美版", "RSC", "US"))
+            print(f"[bot] {side} profile: {profile or '(legacy)'}")
             run_side(side, staged, side_dir, scene, game, mgba,
                      rom_is_us=rom_is_us,
+                     profile=profile,
+                     scene_path=scene_script,
+                     entry_path=entry,
                      ident_hex=None if args.no_prove else ident_hex,
                      pos_desc=pos_desc,
                      timeout=args.timeout,
@@ -574,6 +629,8 @@ def main() -> int:
             manifest["roms"][side] = {
                 "path": str(src), "sha256": file_hash(src),
                 "save_sha256": save_sha,
+                "profile": profile,
+                "rom_is_us": bool(rom_is_us),
             }
             # ★ 新游戏流程的产物：游戏内存档后 mGBA 把 flash 写回 stage/run.sav。
             #   stage 目录在 finally 里会被删，所以想留档必须在这里拷出来。

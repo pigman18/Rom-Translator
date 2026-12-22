@@ -206,7 +206,7 @@ def main() -> int:
         canvas = bigger
         d = ImageDraw.Draw(canvas)
     d.text((margin, y + 8),
-           "场景 bot/scenes/POKEMON_RUBY_AXVJ00/intro_story_to_truck.lua ｜ 2x NEAREST ｜ "
+           "场景 bot/scenes/pokeRS/intro_story_to_truck.lua ｜ 2x NEAREST ｜ "
            "左上角黄字为采集帧号（manifest 序号）",
            fill=(160, 160, 160), font=font_small)
     y += 40

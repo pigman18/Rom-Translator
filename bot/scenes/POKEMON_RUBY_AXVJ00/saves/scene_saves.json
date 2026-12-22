@@ -396,7 +396,10 @@
     "contest_multichoice": "contest_all_allowed.sav",
     "safari_zone": "safari_zone.sav",
     "master_ball_catch_pc": "master_ball_catch_pc.sav",
-    "move_use_texts": "master_ball_catch_pc.sav"
+    "move_use_texts": "master_ball_catch_pc.sav",
+    "naming_keyboard": "intro_story_to_truck.sav",
+    "story_sync_mauville_boy": "pc_warp.sav",
+    "dex_tabs": "Route118_68-7.sav"
   },
   "mauville_city_boy": "mauville_city_boy.sav",
   "mauville_maniac": "mauville_maniac.sav"
