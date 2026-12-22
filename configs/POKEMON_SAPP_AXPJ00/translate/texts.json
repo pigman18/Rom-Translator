@@ -152850,7 +152850,7 @@
       "byte_length": 20,
       "original": "しかし \\0Cの\nこうげきは はずれた！",
       "original_hex": "0c 06 0c 00 fd 0c 19 fe 0a 03 3a 07 1a 00 1a 3e 2a 10 ab ff",
-      "translated": "",
+      "translated": "但是，\\0C的\n攻击没有命中！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC280"
@@ -153670,7 +153670,7 @@
       "byte_length": 22,
       "original": "\\0Cの まわりで\nくうきが うずを まく！",
       "original_hex": "fd 0c 19 00 1f 2c 28 44 fe 08 03 07 37 00 03 3e 2d 00 1f 08 ab ff",
-      "translated": "",
+      "translated": "\\0C\n周围的空气产生了旋涡！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC374"
@@ -153702,7 +153702,7 @@
       "byte_length": 15,
       "original": "\\0Cは\nくびを ひっこめた！",
       "original_hex": "fd 0c 1a fe 08 47 2d 00 1b 50 0a 22 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n把头缩了进去！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC37C"
@@ -153718,7 +153718,7 @@
       "byte_length": 19,
       "original": "\\0Cを\nはげしい ひかりが つつむ！",
       "original_hex": "fd 0c 2d fe 1a 3a 0c 02 00 1b 06 28 37 00 12 12 21 ab ff",
-      "translated": "",
+      "translated": "\\0C\n正在发出强光！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC380"
@@ -153734,7 +153734,7 @@
       "byte_length": 18,
       "original": "\\0Cは\nそらたかく とびあがった！",
       "original_hex": "fd 0c 1a fe 0f 27 10 06 08 00 14 47 01 37 50 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n飞向了高空！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC384"
@@ -153750,7 +153750,7 @@
       "byte_length": 23,
       "original": "\\0Cは\nあなをほって ちちゅうに もぐった！",
       "original_hex": "fd 0c 1a fe 01 15 2d 1e 50 13 00 11 11 35 03 16 00 23 39 50 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n挖了一个洞！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC388"
@@ -153766,7 +153766,7 @@
       "byte_length": 19,
       "original": "\\0Cは\nすいちゅうに みをひそめた！",
       "original_hex": "fd 0c 1a fe 0d 02 11 35 03 16 00 20 2d 1b 0f 22 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n潜入了水中！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC718"
@@ -153782,7 +153782,7 @@
       "byte_length": 11,
       "original": "\\0Cは\nとびはねた！",
       "original_hex": "fd 0c 1a fe 14 47 1a 18 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n高高地跳了起来！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC71C"
@@ -153944,7 +153944,7 @@
       "byte_length": 21,
       "original": "\\0Cは こうげきの\nはんどうを うけた！",
       "original_hex": "fd 0c 1a 00 0a 03 3a 07 19 fe 1a 2e 45 03 2d 00 03 09 10 ab ff",
-      "translated": "",
+      "translated": "\\0C受到了\n反作用力造成的伤害！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC3B4"
@@ -154104,7 +154104,7 @@
       "byte_length": 12,
       "original": "\\0Cは さわぎだした！",
       "original_hex": "fd 0c 1a 00 0b 2c 38 41 0c 10 ab ff",
-      "translated": "",
+      "translated": "\\0C吵闹了起来！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC3E0"
@@ -154120,7 +154120,7 @@
       "byte_length": 12,
       "original": "\\0Cは さわいでいる！",
       "original_hex": "fd 0c 1a 00 0b 2c 02 44 02 29 ab ff",
-      "translated": "",
+      "translated": "\\0C吵闹个不停！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC3E4"
@@ -154232,7 +154232,7 @@
       "byte_length": 12,
       "original": "\\0Cは がまんしている",
       "original_hex": "fd 0c 1a 00 37 1f 2e 0c 13 02 29 ff",
-      "translated": "",
+      "translated": "\\0C\n正在忍耐。",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC404"
@@ -154248,7 +154248,7 @@
       "byte_length": 15,
       "original": "\\0Cの\nがまんが とかれた！",
       "original_hex": "fd 0c 19 fe 37 1f 2e 37 00 14 06 2a 10 ab ff",
-      "translated": "",
+      "translated": "\\0C的\n忍耐被解除了！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC408"
@@ -154264,7 +154264,7 @@
       "byte_length": 19,
       "original": "\\0Cは\nつかれはてて こんらんした！",
       "original_hex": "fd 0c 1a fe 12 06 2a 1a 13 13 00 0a 2e 27 2e 0c 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n因筋疲力尽而混乱了！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC40C"
@@ -154312,7 +154312,7 @@
       "byte_length": 16,
       "original": "\\0Cは\n\\00に へんしんした！",
       "original_hex": "fd 0c 1a fe fd 00 16 00 1d 2e 0c 2e 0c 10 ab ff",
-      "translated": "",
+      "translated": "\\0C变身成了\n\\00！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC418"
@@ -154392,7 +154392,7 @@
       "byte_length": 23,
       "original": "こうげきの はんどうで\n\\0Cは うごけない！",
       "original_hex": "0a 03 3a 07 19 00 1a 2e 45 03 44 fe fd 0c 1a 00 03 3b 09 15 02 ab ff",
-      "translated": "",
+      "translated": "\\0C因攻击的反作用力\n而无法动弹！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC42C"
@@ -154665,7 +154665,7 @@
       "byte_length": 22,
       "original": "\\0Cは \\0Dの\nしょうたいを みやぶった！",
       "original_hex": "fd 0c 1a 00 fd 0d 19 fe 0c 36 03 10 02 2d 00 20 24 48 50 10 ab ff",
-      "translated": "",
+      "translated": "\\0C识破了\n\\0D的原形！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC47C"
@@ -154681,7 +154681,7 @@
       "byte_length": 23,
       "original": "\\0Cの ほろびの\nカウントが \\00になった！",
       "original_hex": "fd 0c 19 00 1e 2b 47 19 fe 56 53 7e 64 37 00 fd 00 16 15 50 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n的灭亡计时变成\\00了！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC480"
@@ -154825,7 +154825,7 @@
       "byte_length": 18,
       "original": "\\0Cは せんとうから\nりだつした！",
       "original_hex": "fd 0c 1a 00 0e 2e 14 03 06 27 fe 28 41 12 0c 10 ab ff",
-      "translated": "",
+      "translated": "\\0C\n脱离了战斗！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC4A4"
@@ -154986,7 +154986,7 @@
       "byte_length": 23,
       "original": "\\0Cは\nしゅうちゅうりょくを たかめている！",
       "original_hex": "fd 0c 1a fe 0c 35 03 11 35 03 28 36 08 2d 00 10 06 22 13 02 29 ab ff",
-      "translated": "",
+      "translated": "\\0C\n聚精会神了起来！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC4D0"
@@ -155390,7 +155390,7 @@
       "byte_length": 32,
       "original": "\\0Cは しゅうちゅうりょくが\nとぎれて わざが だせなかった！",
       "original_hex": "fd 0c 1a 00 0c 35 03 11 35 03 28 36 08 37 fe 14 38 2a 13 00 2c 3c 37 00 41 0e 15 06 50 10 ab ff",
-      "translated": "",
+      "translated": "\\0C失去了目标，\n没能使出招式！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC764"
@@ -155748,7 +155748,7 @@
       "byte_length": 6,
       "original": "あがった！",
       "original_hex": "01 37 50 10 ab ff",
-      "translated": "",
+      "translated": "提高了！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0803C6E8",
@@ -155798,7 +155798,7 @@
       "byte_length": 11,
       "original": "\\0Cの\n\\00が \\01",
       "original_hex": "fd 0c 19 fe fd 00 37 00 fd 01 ff",
-      "translated": "",
+      "translated": "\\0C的\\00\n\\01",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC578"
@@ -155814,7 +155814,7 @@
       "byte_length": 11,
       "original": "\\0Dの\n\\00が \\01",
       "original_hex": "fd 0d 19 fe fd 00 37 00 fd 01 ff",
-      "translated": "",
+      "translated": "\\0D的\\00\n\\01",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0803C6EC",
@@ -155832,7 +155832,7 @@
       "byte_length": 11,
       "original": "\\0Cの\n\\00が \\01",
       "original_hex": "fd 0c 19 fe fd 00 37 00 fd 01 ff",
-      "translated": "",
+      "translated": "\\0C的\\00\n\\01",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC580"
@@ -155848,7 +155848,7 @@
       "byte_length": 11,
       "original": "\\0Dの\n\\00が \\01",
       "original_hex": "fd 0d 19 fe fd 00 37 00 fd 01 ff",
-      "translated": "",
+      "translated": "\\0D的\\00\n\\01",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC584"
@@ -156056,7 +156056,7 @@
       "byte_length": 17,
       "original": "しかし うまく きまらなかった！",
       "original_hex": "0c 06 0c 00 03 1f 08 00 07 1f 27 15 06 50 10 ab ff",
-      "translated": "",
+      "translated": "但是，招式失败了！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC5B8"
@@ -156456,7 +156456,7 @@
       "byte_length": 27,
       "original": "おたがいのポケモンは\n３ターンごに ほろびてしまう！",
       "original_hex": "05 10 37 02 19 9f 59 73 7e 1a fe a4 60 ae 7e 3b 16 00 1e 2b 47 13 0c 1f 03 ab ff",
-      "translated": "",
+      "translated": "听过终焉之歌的宝可梦\n会在3回合后步向终焉！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC61C"
@@ -157114,7 +157114,7 @@
       "byte_length": 8,
       "original": "を つかった！",
       "original_hex": "2d 00 12 06 50 10 ab ff",
-      "translated": "",
+      "translated": "！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0811CC38"
@@ -157130,7 +157130,7 @@
       "byte_length": 6,
       "original": "を した！",
       "original_hex": "2d 00 0c 10 ab ff",
-      "translated": "",
+      "translated": "！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0811CC48"
@@ -169795,7 +169795,7 @@
       "byte_length": 22,
       "original": "\\0Dの \\16で\n\\0Cは \\11が できない！",
       "original_hex": "fd 0d 19 00 fd 16 44 fe fd 0c 1a 00 fd 11 37 00 44 07 15 02 ab ff",
-      "translated": "",
+      "translated": "\\0D的\\16\n防止了\\0C使用\\11！",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x083DC534"
@@ -170147,7 +170147,7 @@
       "byte_length": 8,
       "original": "\\0C\\00\n\\01",
       "original_hex": "fd 0c fd 00 fe fd 01 ff",
-      "translated": "",
+      "translated": "\\0C使出了\n\\01",
       "is_pointer_based": true,
       "pointer_sources": [
         "0x0811BD48"
@@ -173887,6 +173887,38 @@
       ],
       "pointer_addresses": [
         "0x083B8F38"
+      ]
+    },
+    {
+      "id": "axpj_e73ef27ef570",
+      "module": "补漏剧情",
+      "address": "0x083DBEBE",
+      "byte_length": 4,
+      "original": "した！",
+      "original_hex": "0c 10 ab ff",
+      "translated": "！",
+      "is_pointer_based": true,
+      "pointer_sources": [
+        "0x0811CC40"
+      ],
+      "pointer_addresses": [
+        "0x0811CC40"
+      ]
+    },
+    {
+      "id": "axpj_5ae4e543527f",
+      "module": "补漏剧情",
+      "address": "0x083DBECF",
+      "byte_length": 2,
+      "original": "！",
+      "original_hex": "ab ff",
+      "translated": "！",
+      "is_pointer_based": true,
+      "pointer_sources": [
+        "0x0811CC6C"
+      ],
+      "pointer_addresses": [
+        "0x0811CC6C"
       ]
     }
   ]

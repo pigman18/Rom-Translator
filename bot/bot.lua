@@ -391,6 +391,26 @@ for i, st in ipairs(STEPS) do
             stop(1, string.format("[ERR] press_until step %d bad timeout n", i))
         end
         total_frames = total_frames + st.n
+    elseif st.act == "capture_until" then
+        -- ★ 逐条消息截图直到内存条件：按窗口 state/textIndex 判「新消息」，
+        --   消息显示完整时截 PNG（不带 dumps），支持 A 推进等待按键/翻页提示。
+        --   字段：name, n(timeout), addr/value(stop u16), win/state_off/idx_off/gstr,
+        --         gap, hold, max_shots。
+        if type(st.name) ~= "string" or not safe_id(st.name) then
+            stop(1, string.format("[ERR] capture_until step %d bad name", i))
+        end
+        if type(st.addr) ~= "number" or type(st.value) ~= "number" then
+            stop(1, string.format("[ERR] capture_until step %d needs addr/value", i))
+        end
+        if type(st.win) ~= "number" or type(st.gstr) ~= "number" then
+            stop(1, string.format("[ERR] capture_until step %d needs win/gstr", i))
+        end
+        if type(st.n) ~= "number" or st.n < 1 then
+            stop(1, string.format("[ERR] capture_until step %d bad timeout n", i))
+        end
+        total_frames = total_frames + st.n
+        shots = shots + 1
+        burst_prefix[st.name] = true
     elseif st.act == "roam" then
         -- ★★ 跨图漫游（2026-11-03 新增，为覆盖道馆/大赛）。
         --   为什么需要：实测「换地图改 .sav」无效，但**走位跨图有效**
@@ -1656,6 +1676,133 @@ local function press_until_step(fr)
     return true
 end
 
+-- ── 逐条消息截图（capture_until）运行态 ─────────────────────────────────────
+local CAP_ACTIVE = false
+local CAP_NAME = ""
+local CAP_ADDR, CAP_VAL = 0, 0
+local CAP_WIN, CAP_SOFF, CAP_IOFF, CAP_GSTR = 0, 0x16, 0x1E, 0
+local CAP_T0, CAP_TO = 0, 6000
+local CAP_GAP, CAP_HOLD, CAP_MAX = 24, 4, 48
+local CAP_COUNT = 0
+local CAP_PENDING = false
+local CAP_LAST_SIG = ""
+local CAP_STABLE = 0
+local CAP_PRESS_LEFT = 0
+local CAP_NEXT_PRESS = 0
+local CAP_PRESSES = 0
+local CAP_RNG_ADDR, CAP_RNG_VAL = nil, nil
+
+local function cap_read_sig()
+    local s = emu:readRange(CAP_GSTR, 256)
+    if not s then return "" end
+    local p = s:find("\255", 1, true)
+    if p then s = s:sub(1, p - 1) end
+    return s
+end
+
+local function capture_until_begin(st, fr)
+    CAP_ACTIVE = true
+    CAP_NAME = st.name
+    CAP_ADDR, CAP_VAL = st.addr, st.value
+    CAP_WIN = st.win
+    CAP_SOFF = st.state_off or 0x16
+    CAP_IOFF = st.idx_off or 0x1E
+    CAP_GSTR = st.gstr
+    CAP_T0 = fr
+    CAP_TO = st.n or 6000
+    CAP_GAP = st.gap or 24
+    CAP_HOLD = st.hold or 4
+    CAP_MAX = st.max_shots or 48
+    CAP_COUNT = 0
+    CAP_PENDING = false
+    CAP_LAST_SIG = cap_read_sig()
+    CAP_STABLE = 0
+    CAP_PRESS_LEFT = 0
+    CAP_NEXT_PRESS = fr
+    CAP_PRESSES = 0
+    CAP_RNG_ADDR = st.rng_addr
+    CAP_RNG_VAL = st.rng_value
+    log(string.format(
+        "[CAP] start f=%d name=%s until 0x%04X@0x%08X timeout=%d",
+        fr, CAP_NAME, CAP_VAL, CAP_ADDR, CAP_TO))
+end
+
+local function capture_until_step(fr)
+    if not CAP_ACTIVE then return false end
+
+    if CAP_RNG_ADDR ~= nil then emu:write32(CAP_RNG_ADDR, CAP_RNG_VAL) end
+    local cur = emu:read16(CAP_ADDR)
+    if cur == CAP_VAL then
+        CAP_STABLE = CAP_STABLE + 1
+        emu:setKeys(0)
+        if CAP_STABLE >= 4 then
+            CAP_ACTIVE = false
+            log(string.format(
+                "[CAP] hit f=%d name=%s shots=%d presses=%d span=%d 0x%04X@0x%08X",
+                fr, CAP_NAME, CAP_COUNT, CAP_PRESSES, fr - CAP_T0, cur, CAP_ADDR))
+            advance(fr)
+        end
+        return true
+    end
+    CAP_STABLE = 0
+
+    if fr - CAP_T0 > CAP_TO then
+        emu:setKeys(0)
+        CAP_ACTIVE = false
+        stop(1, string.format(
+            "[ERR] capture_until 超时 f=%d step=%d name=%s：%d 帧仍未到达 "
+            .. "0x%04X@0x%08X，已拍 %d 张",
+            fr, IDX, CAP_NAME, CAP_TO, CAP_VAL, CAP_ADDR, CAP_COUNT))
+        return true
+    end
+
+    if CAP_PRESS_LEFT > 0 then
+        CAP_PRESS_LEFT = CAP_PRESS_LEFT - 1
+        if CAP_PRESS_LEFT <= 0 then emu:setKeys(0) end
+        return true
+    end
+
+    local state = emu:read16(CAP_WIN + CAP_SOFF)
+    local idx = emu:read16(CAP_WIN + CAP_IOFF)
+    local ready = (state == 0 or state == 5 or state == 8 or state == 9)
+
+    if not ready then
+        if idx <= 1 then CAP_PENDING = true end
+        return true
+    end
+
+    local sig = cap_read_sig()
+    if sig ~= "" and sig ~= CAP_LAST_SIG then CAP_PENDING = true end
+
+    if CAP_PENDING then
+        if CAP_COUNT < CAP_MAX then
+            CAP_COUNT = CAP_COUNT + 1
+            local nm = string.format("%s_%02d", CAP_NAME, CAP_COUNT)
+            snapshot(fr, { name = CAP_NAME }, 6, true, nm, false)
+            log(string.format("[CAP] f=%d name=%s state=%d idx=%d txt=%s",
+                              fr, nm, state, idx, hexs(sig, #sig)))
+        else
+            log(string.format("[CAP] WARN f=%d name=%s max_shots=%d reached",
+                              fr, CAP_NAME, CAP_MAX))
+        end
+        CAP_PENDING = false
+        CAP_LAST_SIG = sig
+        CAP_NEXT_PRESS = fr + 4
+        return true
+    end
+
+    if (state == 5 or state == 8 or state == 9) and fr >= CAP_NEXT_PRESS then
+        CAP_PRESSES = CAP_PRESSES + 1
+        CAP_PRESS_LEFT = CAP_HOLD
+        CAP_NEXT_PRESS = fr + CAP_GAP + CAP_HOLD
+        emu:setKeys(1 << KEYBIT["A"])
+        log(string.format("[CAP] press A f=%d name=%s state=%d idx=%d",
+                          fr, CAP_NAME, state, idx))
+        return true
+    end
+    return true
+end
+
 -- ── 跨图漫游（roam）运行态 ─────────────────────────────────────────────────
 -- 只按方向推进，不用绝对坐标：换图会重置坐标，绝对坐标会立刻判"到位"。
 local ROAM_ACTIVE = false
@@ -2036,6 +2183,9 @@ advance = function(fr)
     elseif st.act == "press_until" then
         -- press_until 自己逐帧读内存并按键，不需要 settle
         press_until_begin(st, fr)
+    elseif st.act == "capture_until" then
+        -- capture_until 自己逐帧读窗口状态、推进提示并截图，不需要 settle
+        capture_until_begin(st, fr)
     elseif st.act == "tap_if" then
         -- 条件按键也要先等画面稳定，否则可能在上一个界面的过渡帧里判条件
         settle_begin("tap_if", fr)
@@ -2103,6 +2253,9 @@ local cb_keys = function()
 
     -- ①'a 循环按键直到内存条件进行中
     if press_until_step(fr) then return end
+
+    -- ①'a2 逐条战斗消息截图直到内存条件进行中
+    if capture_until_step(fr) then return end
 
     -- ①'' 跨图漫游进行中：只按方向推进，不依赖绝对坐标
     if roam_step(fr) then return end

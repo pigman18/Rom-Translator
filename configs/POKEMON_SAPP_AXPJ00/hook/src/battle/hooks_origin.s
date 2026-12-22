@@ -507,6 +507,16 @@ NickCopy_Tramp2:
     bx  r3
 .pool
 
+; B_BUFF_SPECIES(FD 06) 战斗文本物种名改用中文表
+.org BattleHooksOrigin_27
+    bl SpeciesBuff_Tramp
+
+.org BattleHooksOrigin_28
+SpeciesBuff_Tramp:
+    ldr r3, =(SpeciesBuff_Hook | 1)
+    bx  r3
+.pool
+
 
 ; =====================================================================
 ; [已停用 2026-12-05 BUG-30] GetMonNickname 入口改写（0x0806B368）

@@ -95,11 +95,6 @@
   },
   {
     "status": 200,
-    "original": " こうげき！",
-    "translated": " 攻击了！"
-  },
-  {
-    "status": 200,
     "original": " すべてのポケモンを くわしく しらべます ",
     "translated": " 详细调查所有的宝可梦"
   },
@@ -2726,12 +2721,12 @@
   {
     "status": 200,
     "original": "\\0C\\00\n\\01",
-    "translated": "\\0C使出了\\01"
+    "translated": "\\0C使出了\n\\01"
   },
   {
     "status": 200,
     "original": "\\0Cの\n\\00が \\01",
-    "translated": "\\0C的\\n\\00\\01"
+    "translated": "\\0C的\\00\n\\01"
   },
   {
     "status": 200,
@@ -2746,7 +2741,7 @@
   {
     "status": 200,
     "original": "\\0Cの\nがまんが とかれた！",
-    "translated": "\\0C的\\n忍耐解除了!"
+    "translated": "\\0C的\n忍耐被解除了！"
   },
   {
     "status": 200,
@@ -2801,12 +2796,12 @@
   {
     "status": 200,
     "original": "\\0Cの ほろびの\nカウントが \\00になった！",
-    "translated": "\\0C的灭亡之歌计数变成了\\00!"
+    "translated": "\\0C\n的灭亡计时变成\\00了！"
   },
   {
     "status": 200,
     "original": "\\0Cの まわりで\nくうきが うずを まく！",
-    "translated": "\\0C的周围\\n空气形成了漩涡!"
+    "translated": "\\0C\n周围的空气产生了旋涡！"
   },
   {
     "status": 200,
@@ -2816,7 +2811,7 @@
   {
     "status": 200,
     "original": "\\0Cは\n\\00に へんしんした！",
-    "translated": "\\0C变身成了\\00!"
+    "translated": "\\0C变身成了\n\\00！"
   },
   {
     "status": 200,
@@ -2856,7 +2851,7 @@
   {
     "status": 200,
     "original": "\\0Cは\nあなをほって ちちゅうに もぐった！",
-    "translated": "\\0C\\n挖洞钻入了地下!"
+    "translated": "\\0C\n挖了一个洞！"
   },
   {
     "status": 200,
@@ -2871,7 +2866,7 @@
   {
     "status": 200,
     "original": "\\0Cは\nくびを ひっこめた！",
-    "translated": "\\0C\\n缩回了脖子!"
+    "translated": "\\0C\n把头缩了进去！"
   },
   {
     "status": 200,
@@ -2896,7 +2891,7 @@
   {
     "status": 200,
     "original": "\\0Cは\nしゅうちゅうりょくを たかめている！",
-    "translated": "\\0C正在\\n集中精神!"
+    "translated": "\\0C\n聚精会神了起来！"
   },
   {
     "status": 200,
@@ -2906,12 +2901,12 @@
   {
     "status": 200,
     "original": "\\0Cは\nすいちゅうに みをひそめた！",
-    "translated": "\\0C潜入了\\n水中!"
+    "translated": "\\0C\n潜入了水中！"
   },
   {
     "status": 200,
     "original": "\\0Cは\nそらたかく とびあがった！",
-    "translated": "\\0C\\n高高地飞向了空中!"
+    "translated": "\\0C\n飞向了高空！"
   },
   {
     "status": 200,
@@ -2921,12 +2916,12 @@
   {
     "status": 200,
     "original": "\\0Cは\nつかれはてて こんらんした！",
-    "translated": "\\0C因为筋疲力尽而混乱了!"
+    "translated": "\\0C\n因筋疲力尽而混乱了！"
   },
   {
     "status": 200,
     "original": "\\0Cは\nとびはねた！",
-    "translated": "\\0C跳了\\n起来!"
+    "translated": "\\0C\n高高地跳了起来！"
   },
   {
     "status": 200,
@@ -3021,7 +3016,7 @@
   {
     "status": 200,
     "original": "\\0Cは \\0Dの\nしょうたいを みやぶった！",
-    "translated": "\\0C看穿了\\0D的真实身份!"
+    "translated": "\\0C识破了\n\\0D的原形！"
   },
   {
     "status": 200,
@@ -3086,12 +3081,12 @@
   {
     "status": 200,
     "original": "\\0Cは がまんしている",
-    "translated": "\\0C正在忍耐"
+    "translated": "\\0C\n正在忍耐。"
   },
   {
     "status": 200,
     "original": "\\0Cは こうげきの\nはんどうを うけた！",
-    "translated": "\\0C受到了攻击的\n反作用力!"
+    "translated": "\\0C受到了\n反作用力造成的伤害！"
   },
   {
     "status": 200,
@@ -3101,7 +3096,7 @@
   {
     "status": 200,
     "original": "\\0Cは さわいでいる！",
-    "translated": "\\0C正在大闹!"
+    "translated": "\\0C吵闹个不停！"
   },
   {
     "status": 200,
@@ -3111,12 +3106,12 @@
   {
     "status": 200,
     "original": "\\0Cは さわぎだした！",
-    "translated": "\\0C开始大闹起来!"
+    "translated": "\\0C吵闹了起来！"
   },
   {
     "status": 200,
     "original": "\\0Cは しゅうちゅうりょくが\nとぎれて わざが だせなかった！",
-    "translated": "\\0C的集中力\\n中断了,无法使出招式!"
+    "translated": "\\0C失去了目标，\n没能使出招式！"
   },
   {
     "status": 200,
@@ -3136,7 +3131,7 @@
   {
     "status": 200,
     "original": "\\0Cは せんとうから\nりだつした！",
-    "translated": "\\0C脱离了战斗!"
+    "translated": "\\0C\n脱离了战斗！"
   },
   {
     "status": 200,
@@ -3221,7 +3216,7 @@
   {
     "status": 200,
     "original": "\\0Cを\nはげしい ひかりが つつむ！",
-    "translated": "\\0C\\n被强烈的光芒包围了!"
+    "translated": "\\0C\n正在发出强光！"
   },
   {
     "status": 200,
@@ -3256,7 +3251,7 @@
   {
     "status": 200,
     "original": "\\0Dの\n\\00が \\01",
-    "translated": "\\0D的\\n\\00\\01"
+    "translated": "\\0D的\\00\n\\01"
   },
   {
     "status": 200,
@@ -3291,7 +3286,7 @@
   {
     "status": 200,
     "original": "\\0Dの \\16で\n\\0Cは \\11が できない！",
-    "translated": "\\0D的\\16让\\0C无法\\11!"
+    "translated": "\\0D的\\16\n防止了\\0C使用\\11！"
   },
   {
     "status": 200,
@@ -6236,7 +6231,7 @@
   {
     "status": 200,
     "original": "あがった！",
-    "translated": "上钩了!"
+    "translated": "提高了！"
   },
   {
     "status": 200,
@@ -12526,7 +12521,7 @@
   {
     "status": 200,
     "original": "おたがいのポケモンは\n３ターンごに ほろびてしまう！",
-    "translated": "双方的宝可梦\\n每3回合就会灭亡!"
+    "translated": "听过终焉之歌的宝可梦\n会在3回合后步向终焉！"
   },
   {
     "status": 200,
@@ -18791,7 +18786,7 @@
   {
     "status": 200,
     "original": "こうげきの はんどうで\n\\0Cは うごけない！",
-    "translated": "由于攻击的反作用力\n\\0C无法行动!"
+    "translated": "\\0C因攻击的反作用力\n而无法动弹！"
   },
   {
     "status": 200,
@@ -21804,7 +21799,7 @@
   {
     "status": 200,
     "original": "しかし \\0Cの\nこうげきは はずれた！",
-    "translated": "但是\\0C的\\n攻击没有命中!"
+    "translated": "但是，\\0C的\n攻击没有命中！"
   },
   {
     "status": 200,
@@ -21839,7 +21834,7 @@
   {
     "status": 200,
     "original": "しかし うまく きまらなかった！",
-    "translated": "但是没能成功!"
+    "translated": "但是，招式失败了！"
   },
   {
     "status": 200,
@@ -43179,18 +43174,8 @@
   },
   {
     "status": 200,
-    "original": "を した！",
-    "translated": "使出了！"
-  },
-  {
-    "status": 200,
     "original": "を そとに にがしてあげた",
     "translated": "把它放生到外面了"
-  },
-  {
-    "status": 200,
-    "original": "を つかった！",
-    "translated": "使用了！"
   },
   {
     "status": 200,

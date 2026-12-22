@@ -576,6 +576,8 @@ BattleHooksOrigin_23                     equ 0x081B5028
 BattleHooksOrigin_24                     equ 0x081B5058
 BattleHooksOrigin_25                     equ 0x081B5038
 BattleHooksOrigin_26                     equ 0x081B5048
+BattleHooksOrigin_27                     equ 0x0811CA60
+BattleHooksOrigin_28                     equ 0x081B53E8
 ; src/contest/hooks_origin.s
 ContestHooksOrigin_01                    equ 0x080BE40E
 ContestHooksOrigin_02                    equ 0x081B4FF8

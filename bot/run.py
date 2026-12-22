@@ -266,7 +266,7 @@ def _wait_with_watchdogs(proc, side, output_dir, timeout, probe=None):
 
 
 def run_side(side, source, output_dir, scene, game, mgba,
-             ident_hex=None, pos_desc=None, timeout=900,
+             ident_hex=None, pos_desc=None, timeout=900, rom_is_us=False,
              gdb_points=None, gdb_port=2345, gdb_timeout=90.0, gdb_watch=None,
              gdb_rwatch=None):
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -277,6 +277,11 @@ def run_side(side, source, output_dir, scene, game, mgba,
         BOT_SCENE=scene,
         BOT_SIDE=side,
         BOT_OUTPUT=str(output_dir),
+        BOT_ROM=str(source),
+        # 美版/英文参考 ROM 标记：staged 路径固定是 run.gba，且中文文件名在
+        # Windows mGBA(Lua) 的 os.getenv 下走 ANSI 代码页；由 Python 侧按原始
+        # ROM 名算好 ASCII 标记传入。
+        BOT_ROM_IS_US=("1" if rom_is_us else "0"),
         BOT_SAV_PROOF=ident_hex or "",
         BOT_SAV_POS=pos_desc or "",
     )
@@ -550,7 +555,9 @@ def main() -> int:
         tmp.mkdir(parents=True, exist_ok=True)
         try:
             staged, save_sha = prepare_rom(src, tmp, shared_save)
+            rom_is_us = any(k in src.name for k in ("美版", "RSC", "US"))
             run_side(side, staged, side_dir, scene, game, mgba,
+                     rom_is_us=rom_is_us,
                      ident_hex=None if args.no_prove else ident_hex,
                      pos_desc=pos_desc,
                      timeout=args.timeout,
