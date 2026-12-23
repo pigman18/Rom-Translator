@@ -205,25 +205,52 @@ static uint16_t grid_tile_of(TextPrinter *win, unsigned band, unsigned col)
                       + band * GRID_SEG_TILES + 2u * col);
 }
 
-static unsigned grid_store_col(TextPrinter *win, unsigned row, unsigned col)
+/* ARCH: 根因=text_tile.c 12px 字跨两列时只检查/翻转首列，第二列(t0+2)落进其它行同 band 的 tile 槽被后写覆盖；已修根因=按 ncols 整段检查占槽并统一翻半区 */
+static int grid_span_claims_tile(TextPrinter *win, unsigned row, unsigned col,
+                                 unsigned ncols)
 {
     unsigned band = row & (GRID_SEG_COUNT - 1u);
+    unsigned c;
 
-    if (!grid_col_claims_tile(win, row, col, grid_tile_of(win, band, col)))
+    for (c = 0u; c < ncols; ++c) {
+        unsigned cc = col + c;
+
+        if (cc >= GRID_COLS_PER_SEG)
+            return 1;
+        if (grid_col_claims_tile(win, row, cc,
+                                 grid_tile_of(win, band, cc)))
+            return 1;
+    }
+    return 0;
+}
+
+static unsigned grid_store_col_n(TextPrinter *win, unsigned row, unsigned col,
+                                 unsigned ncols)
+{
+    if (!grid_span_claims_tile(win, row, col, ncols))
         return col;
-    if (!grid_col_claims_tile(win, row, col ^ 16u,
-                              grid_tile_of(win, band, col ^ 16u)))
+    if (!grid_span_claims_tile(win, row, col ^ 16u, ncols))
         return col ^ 16u;
     return col;
 }
 
-static uint16_t grid_tile(TextPrinter *win, unsigned col)
+static unsigned grid_store_col(TextPrinter *win, unsigned row, unsigned col)
+{
+    return grid_store_col_n(win, row, col, 1u);
+}
+
+static uint16_t grid_tile_cols(TextPrinter *win, unsigned col, unsigned ncols)
 {
     unsigned row = grid_row(win);
 
     return (uint16_t)((unsigned)win_u16(win, WIN_TILE_BASE) + 2u
             + (row & (GRID_SEG_COUNT - 1u)) * GRID_SEG_TILES
-            + 2u * grid_store_col(win, row, col));
+            + 2u * grid_store_col_n(win, row, col, ncols));
+}
+
+static uint16_t grid_tile(TextPrinter *win, unsigned col)
+{
+    return grid_tile_cols(win, col, 1u);
 }
 
 /* =====================================================================
@@ -465,7 +492,7 @@ uint16_t TextTile_Resolve(TextPrinter *win, unsigned col, unsigned ncols)
         return it;
     }
 
-    t0 = grid_tile(win, col);
+    t0 = grid_tile_cols(win, col, ncols);
     /* ncols>1（12px 跨列 / phase=4 共享列）不迁移：共享列左 4px 属于前一个字。 */
     if (ncols != 1u || win_u8(win, WIN_TEXTMODE) == 2u)
         return t0;
