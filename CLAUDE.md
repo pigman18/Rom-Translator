@@ -56,6 +56,23 @@ You are a helpful software engineer assistant. We need to follow this style for 
    不得复用旧运行截图作为验收图。**不再为单个场景新建独立说明文档**。
 3. 提交前确认说明图与《场景清单》均已入库；缺图/缺登记不得提交场景。
 
+## 场景采集来源与合图规范（2026-12-23 用户明确，优先级最高）
+
+1. **来源 id 归一化，固定目录层级**：调用场景时传入 `--sources`（如
+   `jp-orig,jp-zh-ours,us-zh-cn,jp-zh-chr5122`），一次采集输出固定为
+   `work/{gameId}/bot/{scene}/{stamp}/{source_id}/`，`manifest.json` 位于
+   `work/{gameId}/bot/{scene}/{stamp}/manifest.json` 并记录 `source_ids` / `sources`；
+   `source_id` 必须由 `bot/source_ids.py` 的 ROM 映射产生。当前标准：`jp-orig`、
+   `jp-zh-ours`、`us-zh-cn`、`jp-zh-chr5122`（原 `jp-zh-ref072`，已改名）、
+   `jp-zh-rsc`、`us-en`。
+2. **严禁自定义子级文件夹**：禁止再出现 `us/`、`our/`、`release/` 等临时 `--variant`
+   子目录；`bot/run.py` 已移除 `--variant`，所有来源必须通过 `--sources` 一次传入。
+3. **合图只允许调用统一脚本**：多来源对照图必须调用
+   `scripts/scene/build_multisource_sheet.py --source ...`，由脚本按帧号对齐、按全来源帧
+   hash 联合去重；**严禁自写挑帧/拼图脚本或人工挑选代表帧合图**；表头统一用 `source_id`
+   （从 manifest 读取，脚本自动适配字号），不得手填 ROM 文件名或 origin/translated。
+4. 新场景、回归报告、发布 smoke 等凡涉及多来源截图汇总的，一律复用上述脚本与目录规范。
+
 ## 文档写作门槛与冲突规则（2026-12-21 用户明确，优先级最高）
 
 1. **默认不新建独立文档**：一次 BUG 修复收尾只更新三处——

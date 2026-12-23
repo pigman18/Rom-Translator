@@ -1,4 +1,4 @@
-/* TextSource_hook.c — 文本源指针映射（只读；绝不改写任何缓冲）
+/* Menu_PrintText_hook.c — 文本源指针映射（只读；绝不改写任何缓冲）
  *
  * 目标：save 场景玩家名（SaveBlock2 @0x02024C04 = 75 53 57 FF「ユウキ」）
  * 显示成 pin 区中文「祐树」（0x08EC0000 = F7 00 1E 91 F7 00 0C 3C FF）。
@@ -38,7 +38,7 @@ static int TextSource_ReadableRegion(const uint8_t *p)
         || (a >= IWRAM_LO && a < IWRAM_HI);
 }
 
-const uint8_t *TextSource_MapText(const uint8_t *text)
+const uint8_t *Menu_PrintText_MapText(const uint8_t *text)
 {
     const uint8_t *mapped;
 

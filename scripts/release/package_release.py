@@ -291,8 +291,7 @@ def run_smoke(game: dict, scenes: list[str], output_sha: str, timeout: int) -> l
         log(f"[SMOKE] {game['game_id']} / {scene} ...")
         cmd = [
             sys.executable, "-X", "utf8", str(ROOT / "bot" / "run.py"),
-            game["game_id"], scene, "--variant", "release",
-            "--timeout", str(timeout),
+            game["game_id"], scene, "--timeout", str(timeout),
         ]
         r = subprocess.run(cmd, cwd=str(ROOT), env=tool_env(),
                            capture_output=True, text=True, encoding="utf-8",
@@ -303,11 +302,24 @@ def run_smoke(game: dict, scenes: list[str], output_sha: str, timeout: int) -> l
             if r.stderr:
                 print(r.stderr[-3000:], file=sys.stderr)
             die(f"smoke 场景失败: {game['game_id']} / {scene}")
-        base = ROOT / "work" / game["game_id"] / "bot" / scene / "release"
-        dirs = sorted([p for p in base.iterdir() if p.is_dir()]) if base.is_dir() else []
-        if not dirs:
-            die(f"smoke 场景未产生输出目录: {game['game_id']} / {scene}")
-        run_dir = dirs[-1]
+        run_dir = None
+        for line in (r.stdout or "").splitlines():
+            if "frame-aligned pairs:" in line:
+                rest = line.split("frame-aligned pairs:", 1)[1].strip()
+                if rest.endswith("manifest.json"):
+                    rest = rest[: -len("manifest.json")]
+                run_dir = Path(rest.strip())
+        if run_dir is None:
+            base = ROOT / "work" / game["game_id"] / "bot" / scene
+            dirs = []
+            if base.is_dir():
+                for src_id in base.iterdir():
+                    if src_id.is_dir():
+                        dirs.extend(x for x in src_id.iterdir()
+                                    if x.is_dir() and (x / "manifest.json").is_file())
+            if not dirs:
+                die(f"smoke 场景未产生输出目录: {game['game_id']} / {scene}")
+            run_dir = max(dirs, key=lambda p: p.name)
         mp = run_dir / "manifest.json"
         if not mp.is_file():
             die(f"smoke 场景缺少 manifest.json: {game['game_id']} / {scene}")

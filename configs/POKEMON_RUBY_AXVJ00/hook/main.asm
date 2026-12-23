@@ -27,6 +27,7 @@
 
 ; ---- 复杂钩子订址桩（JMP 类） ----
 .include "./src/text/hooks_origin.s"
+.include "./src/menu/hooks_origin.s"
 .include "./src/map_name_popup/hooks_origin.s"
 .include "./src/battle/hooks_origin.s"
 .include "./src/pokedex/hooks_origin.s"

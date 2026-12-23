@@ -28,7 +28,7 @@
 -- 运行（默认 all 354 招）：
 --   python bot/run.py POKEMON_RUBY_AXVJ00 move_use_texts --timeout 1800
 --   python bot/run.py POKEMON_RUBY_AXVJ00 move_use_texts \
---     --translated "roms/translated/宝可梦红宝石美版汉化.gba" --variant us --timeout 1800
+--     --translated "roms/translated/宝可梦红宝石美版汉化.gba" --timeout 1800
 -- 调试可设 BOT_MOVES=19,37,63 只跑指定招式。
 -- ============================================================================
 local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")

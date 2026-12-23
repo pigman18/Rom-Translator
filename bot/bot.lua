@@ -135,6 +135,7 @@ if not scene_path or scene_path == "" then
     end
 end
 local profile_key = os.getenv("BOT_PROFILE") or ""
+local IS_US_LAYOUT = profile_key:match("_us$") ~= nil
 local ok, SCENE_DEF = pcall(dofile, scene_path)
 if not ok or type(SCENE_DEF) ~= "table" then
     stop(1, "[ERR] scene load failed: " .. tostring(SCENE_DEF))
@@ -563,11 +564,12 @@ end
 --   ⇒ 0x06000000 + 2*0x4000 = 0x06008000 ✓
 --   ⇒ 0x06000000 + 31*0x800 = 0x0600F800 ✓
 local function win_is_real(w)
-    local page = emu:readRange(w.tpl, 0x14)
-    if not page or #page < 0x14 then return false end
+    local tpl_len = IS_US_LAYOUT and 0x18 or 0x14
+    local page = emu:readRange(w.tpl, tpl_len)
+    if not page or #page < tpl_len then return false end
     local cb  = u8(page, 1)
-    local td  = u32(page, 0x0C)
-    local tm  = u32(page, 0x10)
+    local td  = u32(page, IS_US_LAYOUT and 0x10 or 0x0C)
+    local tm  = u32(page, IS_US_LAYOUT and 0x14 or 0x10)
     local layers = bg_layers()
     for _, L in ipairs(layers) do
         local want_td = 0x06000000 + cb * (L.bpp8 and 0x8000 or 0x4000)
@@ -591,26 +593,49 @@ local function scan_wins(real_only)
         local blob = emu:readRange(r[1], r[2])
         if blob and #blob >= r[2] then
             local o = 0
-            while o + 0x1E <= r[2] do
-                local tpl = u32(blob, o)
+            local win_size = IS_US_LAYOUT and 0x30 or 0x1E
+            while o + win_size <= r[2] do
+                local tpl = IS_US_LAYOUT and u32(blob, o + 0x2C)
+                            or u32(blob, o)
                 if tpl >= 0x08000000 and tpl < 0x0A000000 then
-                    local txt = u32(blob, o + 0x10)
+                    local txt, tm, fn, st, idx, tb, tof, cx, ctx, cy, cty
+                    if IS_US_LAYOUT then
+                        -- pokeruby struct Window：template@+0x2C, text@+0x20,
+                        -- state@+0x16, textIndex@+0x1E, startOff@+0x1A,
+                        -- tileOff@+0x1C, curX@+0x10, curY@+0x11
+                        txt = u32(blob, o + 0x20)
+                        tm  = u8(blob, o + 0x00)
+                        fn  = u8(blob, o + 0x01)
+                        st  = u16(blob, o + 0x16)
+                        idx = u16(blob, o + 0x1E)
+                        tb  = u16(blob, o + 0x1A)
+                        tof = u16(blob, o + 0x1C)
+                        cx  = u8(blob, o + 0x10)
+                        ctx = 0
+                        cy  = u8(blob, o + 0x11)
+                        cty = 0
+                    else
+                        txt = u32(blob, o + 0x10)
+                        tm  = u8(blob, o + 0x0A)
+                        fn  = u8(blob, o + 0x0B)
+                        st  = u16(blob, o + 0x04)
+                        idx = u16(blob, o + 0x14)
+                        tb  = u16(blob, o + 0x16)
+                        tof = u16(blob, o + 0x18)
+                        cx  = u8(blob, o + 0x1A)
+                        ctx = u8(blob, o + 0x1B)
+                        cy  = u8(blob, o + 0x1C)
+                        cty = u8(blob, o + 0x1D)
+                    end
                     local okp = (txt >= 0x08000000 and txt < 0x0A000000)
                              or (txt >= 0x02000000 and txt < 0x02040000)
                              or (txt >= 0x03000000 and txt < 0x03008000)
-                    local tm  = u8(blob, o + 0x0A)
-                    local fn  = u8(blob, o + 0x0B)
-                    local st  = u16(blob, o + 0x04)
-                    local idx = u16(blob, o + 0x14)
-                    local tb  = u16(blob, o + 0x16)
                     if okp and tm <= 7 and fn <= 7 and st < 0x10
                        and idx < 0x400 and tb < 0x400 then
                         local w = {
                             addr = r[1] + o, tpl = tpl, txt = txt,
                             tm = tm, fn = fn, st = st, idx = idx, tb = tb,
-                            tof = u16(blob, o + 0x18),
-                            cx  = u8(blob, o + 0x1A), ctx = u8(blob, o + 0x1B),
-                            cy  = u8(blob, o + 0x1C), cty = u8(blob, o + 0x1D),
+                            tof = tof, cx = cx, ctx = ctx, cy = cy, cty = cty,
                         }
                         if real_only then
                             w.real, w.bg = win_is_real(w)
@@ -659,11 +684,14 @@ local function dump_win(w)
             end
         end
     end
-    local t = emu:readRange(w.tpl, 0x14)
-    if t and #t >= 0x14 then
+    local tlen = IS_US_LAYOUT and 0x18 or 0x14
+    local t = emu:readRange(w.tpl, tlen)
+    if t and #t >= tlen then
+        local tdo = IS_US_LAYOUT and 0x10 or 0x0C
+        local tmo = IS_US_LAYOUT and 0x14 or 0x10
         lines[#lines + 1] = string.format(
             "  tpl@0x%08X: charBase=%d tileData=0x%08X tilemap=0x%08X",
-            w.tpl, u8(t, 1), u32(t, 0x0C), u32(t, 0x10))
+            w.tpl, u8(t, 1), u32(t, tdo), u32(t, tmo))
     end
     if w.txt then
         local b = emu:readRange(w.txt + (w.idx > 8 and w.idx - 8 or 0), 24)

@@ -8,7 +8,7 @@
 ;   - 引擎改为纯函数 tile 网格：F7 00 统一协议、零运行时分配；
 ;     相关桩（P02/P04/P05/P24 等）早已移除，此处不再有第二处订址。
 ;
-; 全 ROM 只此一处 hook：PrintNextChar@0x080032F8 整函数接管。
+; 本域订址桩：P01 PrintNextChar 接管 + P01c InitTextPrinter 初始化。
 ; 只盖 8B（ldr + bx + pool）；0x08003300 起的原指令保持原样，
 ; entry.s 的 PrintNextChar_Origin 回放序言后可续跑（当前引擎不调用，见设计 §5.1 D）。
 ; =============================================================================
@@ -24,18 +24,7 @@
     bx r1
 .pool
 
-; --- [P01b] 文本源映射：Menu_PrintText @0x0806F16C 入口 ---
-; save 场景玩家名经 Menu_PrintText 打印。本槽只做纯指针替换：
-; r1 命中预设名表项地址或整串日文名时换成 pin 区中文串，其余原样返回。
-; 绝不调用 TrainerName_RewriteInPlace（会改共享 EWRAM 缓冲，实测全屏损坏）。
-; 原版前 8B: push {r4,r5,lr} / sub sp,#4 / adds r5,r0,#0 / adds r3,r1,#0
-; 桩重放前 4 条并回 0x0806F174；回滚: 删除本节即恢复原版。
-.org TextHooksOrigin_01
-    ldr r3, =(TextSource_MenuPrintText_Entry | 1)
-    bx r3
-.pool
-
-; --- [P01c] 活跃窗口登记：InitTextPrinter @0x08002C68 ---
+; --- [P01c] InitTextPrinter @0x08002C68：行游标自定义字段初始化 ---
 ; 只改 0x08002C6A 的 4B（原 mov r6,r9 / mov r5,r8）为 bl 到跳板；
 ; 0x08002C68 的 push {r4,r5,r6,lr} 保持原样，调用者返回地址先入栈。
 ; 不能改 0x08002C68：那里 r1=text / r2=tileData / r3=left 都是活入参，
@@ -51,7 +40,7 @@
 .org TextHooksOrigin_03
 TextTile_Hook_Tramp:
     push {r0, r1, r2, r3}
-    ldr  r3, =(TextTile_Register | 1)
+    ldr  r3, =(TextEngine_Init | 1)
     bl   0x081B12DE
     pop  {r0, r1, r2, r3}
     mov  r6, r9

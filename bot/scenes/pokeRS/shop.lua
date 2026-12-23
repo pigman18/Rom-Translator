@@ -43,9 +43,29 @@ for i = 2, 4 do
     api.shot(string.format("shop_item%d", i))
 end
 
--- 退出：购买列表 -> 商店菜单 -> 告别 -> 关闭
+-- 退出购买列表到主菜单，改选「来卖东西」
 api.tap("B", 4, 45)
 api.shot("shop_menu_back")
+api.tap("DOWN", 4, 30)
+api.shot("shop_menu_sell_sel")
+api.tap("A", 4, 60)
+api.shot("shop_sell_list")
+
+-- 卖第 1 个道具（伤药）1 个：数量 -> 确认 -> 是 -> 成交文本 -> 回到列表
+api.tap("A", 4, 80)
+api.shot("shop_sell_qty")
+api.tap("A", 4, 80)
+api.shot("shop_sell_confirm")
+api.tap("A", 4, 80)
+api.shot("shop_sell_done")
+api.tap("A", 4, 80)
+api.shot("shop_sell_back")
+api.tap("A", 4, 80)
+api.shot("shop_sell_back2")
+
+-- 退出：卖出列表 -> 商店菜单 -> 告别 -> 关闭
+api.tap("B", 4, 45)
+api.shot("shop_menu_after_sell")
 api.tap("B", 4, 45)
 api.shot("shop_farewell")
 api.tap("A", 4, 45)

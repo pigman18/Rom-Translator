@@ -62,9 +62,11 @@ def scene_list(include_probe: bool, include_tools: bool = False):
     return out
 
 
-def run_one(scene: str, translated: Path, timeout: int):
+def run_one(scene: str, translated: Path, timeout: int, sources: str | None = None):
     t0 = time.time()
     cmd = [PY, str(ROOT / "bot" / "run.py"), GAME, scene]
+    if sources:
+        cmd += ["--sources", sources]
     try:
         p = subprocess.run(
             cmd, cwd=ROOT, capture_output=True, text=True,
@@ -108,6 +110,8 @@ def main() -> int:
     ap.add_argument("--include-probe", action="store_true")
     ap.add_argument("--include-tools", action="store_true")
     ap.add_argument("--skip-done", action="store_true")
+    ap.add_argument("--sources", default=None, metavar="SOURCE_IDS",
+                    help="传给 bot/run.py --sources，如 jp-orig,jp-zh-ours,us-zh-cn,jp-zh-chr5122")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -132,7 +136,7 @@ def main() -> int:
     results = dict(done)
     t_start = time.time()
     with cf.ThreadPoolExecutor(max_workers=args.jobs) as ex:
-        futs = {ex.submit(run_one, s, translated, args.timeout): s for s in todo}
+        futs = {ex.submit(run_one, s, translated, args.timeout, args.sources): s for s in todo}
         for fut in cf.as_completed(futs):
             s = futs[fut]
             try:
