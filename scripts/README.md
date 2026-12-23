@@ -34,7 +34,8 @@
 | `build_effect_sheets.py` | 全场景翻译效果图（去重 review + 交付） |
 | `build_intro_story_4ver_sheet.py` | 开场剧情四版本对比（日 / 我方 / 美版汉化 / 第三方汉化） |
 | `build_intro_story_pair_sheet.py` | 开场剧情到卡车 origin/translated 对照说明图 |
-| `build_safari_zone_sheet.py` | 狩猎地带场景关键状态说明图 |
+| `build_safari_zone_sheet.py` | 狩猎地带场景关键状态说明图（按 manifest 标签取帧，含付费扣 500 后金额帧） |
+| `build_shop_sheet.py` | 商店购买流程关键状态说明图（列表/数量/确认/扣款后钱包/返回/退出） |
 | `build_master_ball_catch_pc_sheet.py` | 大师球捕获送电脑场景关键状态说明图（origin/translated 2x NEAREST） |
 | `build_master_ball_catch_pc_4ver_sheet.py` | 大师球捕获送电脑场景四版本文本提示对比图（日/我方/美版/第三方，裁文本框 2x NEAREST） |
 | `build_master_ball_bag_close_sheet.py` | 战斗/普通背包「关闭背包」说明四版本对照图（日/我方 Ruby/美版汉化/我方 Sapphire，支持 `--ruby-frame/--us-frame/--sapp-frame`，整帧 2x NEAREST） |

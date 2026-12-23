@@ -109,15 +109,12 @@ Bag_PrintTMName                       equ 0x080A0770  ; TM/浆果名 Print helpe
 ; 多 8px，避免顶破列表右缘。编号末位与名首相邻；抢 tile 由 grid_tile_resolved 防。
 DEX_NAME_COLUMN                        equ 0x15  ; C: ADDR_DEX_NAME_COLUMN
 
-; --- 商店金钱框文字左移（BUG-17）---
-; 0x080B3050 原版 `adds r1, r6`（r1 = x = 金额打印的 left 入参）。
-; 改成 movs r1,#0xFF(-1)：0x080B2FF8 内部按 (x + 0xC0) & 0xFF 折算，
-; 于是 left 从 192 变成 191，只让文字列起点左移 1 格；
-; 窗口边框在 0x080B304A 用 r6 原值绘制，完全不受影响。
-SHOP_MONEY_TEXT_LEFT                   equ 0xFF
-
-; 窗口边框（0x080B304A）仍用原始 x，完全不受影响。
-; 左移后 12px 的「元」落在 c11+c12 白底，不再压 c13 边框（黑带消失）。
+; --- 商店金钱框文字左移（BUG-17；2026-12-23 改到 UpdateMoneyWindow 根因）---
+; UpdateMoneyWindow(0x080B2FF8) 内 0x080B3002 `movs r1,#0xC0` → `movs r1,#0xA0`：
+; 原立即数 0xC0 左移 19 = 6<<24，折算后 left=(x+6)&0xFF；改 0xA0 后 +5 列。
+; OpenMoneyWindow / updatemoneybox / 商店购买都走这一个函数，统一左移 1 列；
+; 0x080B3050 恢复原版 adds r1,r6，不再只修打开路径而导致后续更新错位。
+MoneyWindowXOffset                     equ 0xA0
 
 
 
@@ -452,7 +449,7 @@ SearchDetailTail_02                      equ 0x081B519C
 ; patches/search_row_tail.asm
 SearchRowTail_01                         equ 0x080EBD08
 ; patches/shop_money_shift.asm
-ShopMoneyShift_01                        equ 0x080B3050
+MoneyWindowXOffset_01                    equ 0x080B3002
 ; patches/shop_price_shift.asm
 ShopPriceShift_01                        equ 0x080AF1AA
 ; patches/slots_bottom_bar.asm

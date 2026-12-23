@@ -18,12 +18,14 @@
     "naming_keyboard.sav": "2026-12-21 新增：复制自 Ruby 场景 saves/intro_story_to_truck.sav（与 Sapphire blank_128k.bin 逐字节一致，131072B 全 FF 空档，SHA b5a41c37…），用于 Sapphire 命名键盘场景。",
     "safari_zone": "2026-12-22 修正：同步 Ruby 改用独立 safari_zone.sav（从用户 all 存档复制），走真实付费入园→草地→甜甜香气遇敌，不再使用 story_sync_pc_warp / api.warp / pokecart / gRngValue 钉值。",
     "safari_zone.sav": "2026-12-21 由用户 all 存档（SHA256 444c0e37…，与 Ruby 通用）原样复制；位于 Route121_SafariZoneEntrance 23:0 (9,4) 付费口前，队伍 6 只、第 6 只带甜甜香气。",
+    "MauvilleCity_Mart_3-3.sav": "2026-12-23 复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/MauvilleCity_Mart_3-3.sav（SHA befadb7c…，10:7 (3,3) 紫堇市商店真商店档）；用于共享 shop 场景的 Sapphire 购买流程对照。",
     "master_ball_catch_pc.sav": "2026-12-22 复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/master_ball_catch_pc.sav（用户 all 存档副本，SHA256 ee8536489bded7ecf2632732a77d70636b24c72ee583b948e086793846967267；Route121 0:36 (42,12) 草地，队伍 6 只第 6 只 Lv13 带甜甜香气，背包精灵球口袋第 1 格为大师球）；蓝宝石版场景不写敌方 BattleMon，只固定遇敌表物种/等级。"
   },
   "scenes": {
     "story_sync_mauville_boy": "story_sync_pc_warp.sav",
     "pc_item_storage": "pc_item_storage.sav",
     "contest_multichoice": "contest_all_allowed.sav",
+    "shop": "MauvilleCity_Mart_3-3.sav",
     "safari_zone": "safari_zone.sav",
     "master_ball_catch_pc": "master_ball_catch_pc.sav",
     "move_use_texts": "master_ball_catch_pc.sav",

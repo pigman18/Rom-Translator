@@ -19,6 +19,16 @@ api.shot("shop_menu")
 api.tap("A", 4, 50)
 api.shot("shop_buylist")
 
+-- 购买第 1 项（精灵球 200 元）1 个：数量选择 → 确认购买 → 扣款后钱包重绘 → 返回列表
+api.tap("A", 4, 80)
+api.shot("shop_buy_qty")
+api.tap("A", 4, 80)
+api.shot("shop_buy_confirm")
+api.tap("A", 4, 80)
+api.shot("shop_buy_done")
+api.tap("A", 4, 80)
+api.shot("shop_buy_back")
+
 -- 逐项下移（购买列表每项重绘）
 for i = 2, 4 do
     api.tap("DOWN", 4, 30)

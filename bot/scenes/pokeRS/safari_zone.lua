@@ -26,11 +26,12 @@ api.shot("sv_start")
 api.walk("LEFT", 8, 4, 240, false, 10)
 api.wait(30)
 api.shot("sv_counter")
+api.shot("sv_pay_prompt")
 
--- 付款对话：确认，进入 26:3
+-- 付款对话：确认扣 500，逐次截图覆盖 showmoneybox → removemoney → updatemoneybox
 for i = 1, 10 do
     api.tap("A", 4, 100)
-    if i <= 4 then api.shot(string.format("sv_pay_%d", i)) end
+    api.shot(string.format("sv_pay_%d", i))
 end
 api.wait(240)
 api.shot("sv_safari_in")
