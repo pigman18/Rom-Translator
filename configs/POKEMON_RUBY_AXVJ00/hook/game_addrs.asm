@@ -462,6 +462,10 @@ StartMenu_03                             equ 0x08090F3C
 StartMenu_04                             equ 0x08090FAA
 StartMenu_05                             equ 0x080077A0
 StartMenu_06                             equ 0x081BC164
+; 开始菜单扩宽 1 列容纳「宝可导航」（窗口 left 22→21 / 文本 left 24→23 / 光标 left 23→22）
+StartMenu_Width_01                       equ 0x0806E518
+StartMenu_Width_02                       equ 0x0806E490
+StartMenu_Width_03                       equ 0x0806E556
 ; patches/summary_contest_box.asm
 SummaryContestBox_01                     equ 0x0809DD02
 SummaryContestBox_02                     equ 0x0809DD1E

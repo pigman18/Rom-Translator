@@ -78,3 +78,16 @@ AppendZhi_R4:
 .org StartMenu_06
     .byte   0xFF
     .byte   0xFF
+
+; --- [start menu width] 扩宽 1 列，刚好容纳 4 字「宝可导航」 ---
+; 原窗口 left=22,right=29（8 列），文字 left=24，光标 left=23；
+; 宝可导航 4 字=48px 需 6 列文字区：窗口 left 22→21（right 29 不变，9 列，
+; 贴齐屏幕右缘），光标 23→22，文字 left 24→23（占 col23..28，右框 col29）。
+.org StartMenu_Width_01
+    mov     r0, #21
+
+.org StartMenu_Width_02
+    mov     r1, #23
+
+.org StartMenu_Width_03
+    mov     r0, #22
