@@ -60,8 +60,21 @@ def bgr555_to_rgb(c: int) -> tuple[int, int, int]:
             ((c >> 10) & 0x1F) * 255 // 31)
 
 
-def find_frame_dir(run: Path, side: str) -> Path:
-    """run 可以是「含 origin/translated 的 run 目录」，也可以直接是 side 目录。"""
+def find_frame_dir(run: Path, side: str | None) -> Path:
+    """run 可以是 run 目录（含各 source_id 子目录），也可以直接是 side 目录。
+
+    side=None 时自动优先选 jp-zh-ours，其次 translated / origin / 任一含 dump 的子目录。
+    """
+    if side is None:
+        side_dir = run
+        if not ((run / "vram.bin").is_file() or any(run.glob("*.vram.bin"))):
+            for cand in ("jp-zh-ours", "translated", "origin"):
+                if (run / cand).is_dir():
+                    return run / cand
+            for p in sorted(run.iterdir()):
+                if p.is_dir() and any(p.glob("*.vram.bin")):
+                    return p
+        return side_dir
     side_dir = run / side
     if side_dir.is_dir():
         return side_dir
@@ -294,7 +307,9 @@ def main() -> int:
                     help="多图层合成，逗号分隔：bg0..bg3,oam（如 bg2,oam）")
     ap.add_argument("--export-all", type=Path, default=None,
                     help="一次导出 bg0..bg3/oam/all 到目录，用于判断元素属于哪层")
-    ap.add_argument("--side", choices=("translated", "origin"), default="translated")
+    ap.add_argument("--side", default=None,
+                    help="来源目录名（jp-orig/jp-zh-ours/...；旧 run 的 translated/origin）；"
+                         "缺省自动选 jp-zh-ours -> translated -> origin")
     ap.add_argument("--scale", type=int, default=4, help="最近邻放大倍数（默认 4）")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--bg", default="000000", help="透明像素的底色 RRGGBB")
@@ -308,6 +323,7 @@ def main() -> int:
     args = ap.parse_args()
 
     side_dir = find_frame_dir(args.run, args.side)
+    side_name = args.side or side_dir.name
     paths, vram, pal, io, oam, frame = load_dumps(side_dir, args.frame)
     bg = tuple(int(args.bg[i:i + 2], 16) for i in (0, 2, 4))
 
@@ -327,7 +343,7 @@ def main() -> int:
     if args.export_all:
         for name in ("bg0", "bg1", "bg2", "bg3", "oam", "all"):
             save_img(render_one(name),
-                     args.export_all / f"{frame}_{args.side}_{name}.png")
+                     args.export_all / f"{frame}_{side_name}_{name}.png")
         return 0
 
     if args.layers:
@@ -343,7 +359,7 @@ def main() -> int:
 
     if args.out is None:
         out = ROOT / "work" / "_layers" / (
-            f"{args.run.resolve().name}_{args.side}_{frame}_{layer_name}.png")
+            f"{args.run.resolve().name}_{side_name}_{frame}_{layer_name}.png")
     else:
         out = args.out
     save_img(arr, out)

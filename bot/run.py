@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""bot/run.py — 双 ROM 场景采集驱动（从零重写 2026-10-06）
+"""bot/run.py — 多来源场景采集驱动（从零重写 2026-10-06；2026-12-23 改为 sources）
 
 契约（用户口径）：
   1) 场景脚本 bot/scenes/pokeRS/{scene}.lua 优先，缺失回落 bot/scenes/{gameId}/{scene}.lua，
      经 pokeRS/main.lua 执行；按侧 ROM 传入 BOT_PROFILE（ruby_jp/ruby_us/sapphire_jp/sapphire_us）
-  2) 截图落 work/{gameId}/bot/{scene}/{时间}/{origin|translated}/{number}.png
+  2) 截图落 work/{gameId}/bot/{scene}/{时间}/{source_id}/{number}.png + manifest.json
+     source_id 由 bot/source_ids.py 归一化（如 jp-orig / jp-zh-ours / us-zh-cn / jp-zh-chr5122）
   3) 两侧使用**同一份 .sav**，且**不是即时存档**（savestate 基于内存，
      会让 hook 改动不被加载，验收失真）
   4) 本脚本只负责采集；验收见 bot/SKILL.md（子代理看图：撞 UI /
      日文→中文或不丢字 / 文字颜色）
 
 用法：
-  python bot/run.py <gameId> <scene> [--save PATH] [--origin X] [--translated Y]
-                                    [--check]
+  python bot/run.py <gameId> <scene> --sources jp-orig,jp-zh-ours,us-zh-cn [--save PATH] [--check]
+  （省略 --sources 时默认 jp-orig,jp-zh-ours；--origin/--translated 仅作旧参数兼容）
 """
 from __future__ import annotations
 
@@ -42,6 +43,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 from winhide import popen_hidden, wait_hidden      # noqa: E402
+from source_ids import source_id_for, rom_for_source_id  # noqa: E402
 
 sys.path.insert(0, str(BOT / "tools"))
 try:
@@ -167,13 +169,8 @@ def resolve_entry(game: str) -> Path:
     return BOT / "scenes" / game / "main.lua"
 
 
-def resolve_shared_save(args, original: Path, translated: Path):
-    """两侧必须用同一份 .sav。返回 (path, sha256, ident_hex, pos_dict)。
-
-    1) --save 显式指定 ⇒ 用它
-    2) 场景自带默认存档（scene_saves.json）⇒ 用它
-    3) 否则按各自 ROM 推导同名 .sav；**内容不同则直接报错拒绝运行**
-    """
+def resolve_shared_save(args, rom_paths):
+    """所有来源必须使用同一份 .sav。返回 (path, sha256, ident_hex, pos_dict)。"""
     if args.save:
         p = Path(args.save)
         if not p.is_file():
@@ -187,23 +184,22 @@ def resolve_shared_save(args, original: Path, translated: Path):
         ident, pos = save_identity(default)
         return default, file_hash(default), ident, pos
 
-    o_sav = original.with_suffix(".sav")
-    t_sav = translated.with_suffix(".sav")
-    o_ok, t_ok = o_sav.is_file(), t_sav.is_file()
-
-    if o_ok and t_ok:
-        ho, ht = file_hash(o_sav), file_hash(t_sav)
-        if ho != ht:
+    savs = [p.with_suffix(".sav") for p in rom_paths]
+    have = [(rom, sav) for rom, sav in zip(rom_paths, savs) if sav.is_file()]
+    if have:
+        if len(have) != len(savs):
+            raise SystemExit("[ERR] 只有部分来源有同名 .sav，无法证明同一场景；请用 --save")
+        hashes = [file_hash(sav) for _, sav in have]
+        if len(set(hashes)) > 1:
+            lines = "\n".join(
+                f"      {rom.name}: {sav} sha256={h[:12]}"
+                for (rom, sav), h in zip(have, hashes))
             raise SystemExit(
-                f"[ERR] 两侧同名 .sav 内容不同，无法证明同一场景。\n"
-                f"      origin     {o_sav} sha256={ho[:12]}\n"
-                f"      translated {t_sav} sha256={ht[:12]}\n"
-                f"      请用 --save <同一份.sav> 重新采集")
-        ident, pos = save_identity(o_sav)
-        return o_sav, ho, ident, pos
-    if o_ok or t_ok:
-        raise SystemExit("[ERR] 只有一侧有 .sav，无法证明同一场景；请用 --save")
-    print("[bot] 警告：两侧均无 .sav（全新开局），无法证明同一场景")
+                "[ERR] 各来源同名 .sav 内容不同，无法证明同一场景。\n"
+                f"{lines}\n      请用 --save <同一份.sav> 重新采集")
+        ident, pos = save_identity(have[0][1])
+        return have[0][1], hashes[0], ident, pos
+    print("[bot] 警告：各来源均无 .sav（全新开局），无法证明同一场景")
     return None, None, None, None
 
 
@@ -303,7 +299,7 @@ def run_side(side, source, output_dir, scene, game, mgba,
              ident_hex=None, pos_desc=None, timeout=900, rom_is_us=False,
              profile="", scene_path=None, entry_path=None,
              gdb_points=None, gdb_port=2345, gdb_timeout=90.0, gdb_watch=None,
-             gdb_rwatch=None):
+             gdb_rwatch=None, source_id=""):
     output_dir.mkdir(parents=True, exist_ok=True)
     env = os.environ.copy()
     env.update(
@@ -318,6 +314,7 @@ def run_side(side, source, output_dir, scene, game, mgba,
         # ROM 名算好 ASCII 标记传入。
         BOT_ROM_IS_US=("1" if rom_is_us else "0"),
         BOT_PROFILE=profile or "",
+        BOT_SOURCE_ID=source_id or side,
         BOT_SCENE_PATH=str(scene_path) if scene_path else "",
         BOT_SAV_PROOF=ident_hex or "",
         BOT_SAV_POS=pos_desc or "",
@@ -345,7 +342,7 @@ def run_side(side, source, output_dir, scene, game, mgba,
             command += ["-C", f"gdb.port={gdb_port}"]
     command.append(str(source))
     env.setdefault("SDL_AUDIODRIVER", "dummy")
-    print(f"[bot] {side}: {source} -> {output_dir}", flush=True)
+    print(f"[bot] {source_id or side}: {source} -> {output_dir}", flush=True)
 
     probe = None
     if gdb_points or gdb_watch:
@@ -455,68 +452,85 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("gameId")
     ap.add_argument("scene")
-    ap.add_argument("--origin")
-    ap.add_argument("--translated")
-    ap.add_argument("--save", help="两侧共用的 .sav 路径（非即时存档）")
+    ap.add_argument("--sources", nargs="+", default=None, metavar="SOURCE_ID",
+                    help="来源 id 列表（逗号或空格分隔），如 "
+                         "jp-orig,jp-zh-ours,us-zh-cn,jp-zh-chr5122；省略时 jp-orig,jp-zh-ours")
+    ap.add_argument("--rom", action="append", default=[], metavar="ID=PATH",
+                    help="覆盖某个 source_id 对应的 ROM 路径，可重复")
+    ap.add_argument("--origin", help="（兼容旧用法）jp-orig ROM 路径覆盖")
+    ap.add_argument("--translated", help="（兼容旧用法）jp-zh-ours ROM 路径覆盖")
+    ap.add_argument("--save", help="所有来源共用的 .sav 路径（非即时存档）")
     ap.add_argument("--origin-profile", default=None,
-                    help="显式指定 origin 侧 profile（ruby_jp/ruby_us/sapphire_jp/sapphire_us）")
+                    help="jp-orig 侧 profile 覆盖（ruby_jp/ruby_us/sapphire_jp/sapphire_us）")
     ap.add_argument("--translated-profile", default=None,
-                    help="显式指定 translated 侧 profile（同上）")
-    ap.add_argument("--variant", default=None, metavar="NAME",
-                    help="输出分目录（如 our / us / third）："
-                         "work/{gameId}/bot/{scene}/{variant}/{stamp}/，"
-                         "避免不同参考 ROM 的采集混在同一层目录；默认不分组")
+                    help="其它来源 profile 覆盖（同上）")
     ap.add_argument("--mgba")
     ap.add_argument("--check", action="store_true", help="只校验输入，不起模拟器")
     ap.add_argument("--no-prove", action="store_true",
                     help="跳过读档证明闸门（仅用于不采集对照的诊断场景）")
     ap.add_argument("--keep-sav", action="store_true",
-                    help="把运行结束时 stage 里的 run.sav 保留到 <side>/final.sav"
-                         "（新游戏流程的产物存档；默认不保留）")
-    ap.add_argument("--timeout", type=int, default=900,
-                    help="单侧模拟器超时（秒）")
+                    help="把运行结束后的 run.sav 保留到 <source_id>/final.sav")
+    ap.add_argument("--timeout", type=int, default=900, help="单个来源模拟器超时（秒）")
     ap.add_argument("--gdb", dest="gdb_points", default=None, metavar="点[,点]",
-                    help="同时跑 GDB 探针：逗号分隔的监听点名（须在 "
-                         "src/util/configs/{game}.yaml 的 gdb: 里定义，"
-                         "如 InitTextPrinter）。起 mGBA 时自动加 -g 并由 "
-                         "bot/gdbprobe.py 连上，命中落 {side}/gdb_probe.log")
-    ap.add_argument("--gdb-port", type=int, default=2345,
-                    help="GDB stub 端口（默认 2345，两侧串行复用）")
+                    help="GDB 探针点名（逗号分隔），命中落 <source_id>/gdb_probe.log")
+    ap.add_argument("--gdb-port", type=int, default=2345, help="GDB stub 端口")
     ap.add_argument("--gdb-watch", default=None, metavar="ADDR[,ADDR]",
-                    help="对这些地址下写 watchpoint（Z2），记录「谁写的、写成什么」。"
-                         "用来确认寄存器/字段是否每帧被重设，例如 BG2CNT=0x0400000A")
+                    help="写 watchpoint（Z2）")
     ap.add_argument("--gdb-rwatch", default=None, metavar="ADDR[,ADDR]",
-                    help="对这些地址下读 watchpoint（Z3），记录「谁读了这个串/字段」")
-    ap.add_argument("--gdb-side", choices=["origin", "translated", "both"],
-                    default="both", help="只在某一侧跑 GDB 探针（默认 both）")
+                    help="读 watchpoint（Z3）")
+    ap.add_argument("--gdb-side", default="both",
+                    help="origin / translated / both 或具体 source_id；默认 both")
     args = ap.parse_args()
 
     game, scene = args.gameId, args.scene
     for v in (game, scene):
         if not all(c.isalnum() or c in "_-" for c in v):
             raise SystemExit(f"[ERR] 非法标识符: {v}")
-    variant = args.variant
-    if variant is not None and not all(c.isalnum() or c in "_-" for c in variant):
-        raise SystemExit(f"[ERR] 非法 variant: {variant}")
 
-    original = Path(args.origin) if args.origin else ROOT / "roms" / "origin" / f"{game}.gba"
-    if args.translated:
-        translated = Path(args.translated)
+    rom_over = {}
+    for spec in args.rom:
+        if "=" not in spec:
+            raise SystemExit(f"[ERR] --rom 需要 ID=PATH，收到: {spec}")
+        k, v = spec.split("=", 1)
+        rom_over[k.strip()] = Path(v.strip())
+
+    if args.sources:
+        raw = []
+        for tok in args.sources:
+            raw.extend(x.strip() for x in tok.split(",") if x.strip())
+        sids = raw
     else:
-        primary = ROOT / "roms" / "outputs" / f"{game}_translated.gba"
-        alt = ROOT / "roms" / "outputs" / f"{game}_translated_new.gba"
-        cands = [p for p in (primary, alt) if p.is_file()]
-        translated = (
-            max(cands, key=lambda p: p.stat().st_mtime) if cands else primary
-        )
+        orig = Path(args.origin) if args.origin else ROOT / "roms" / "origin" / f"{game}.gba"
+        if args.translated:
+            trans = Path(args.translated)
+        else:
+            primary = ROOT / "roms" / "outputs" / f"{game}_translated.gba"
+            alt = ROOT / "roms" / "outputs" / f"{game}_translated_new.gba"
+            cands = [p for p in (primary, alt) if p.is_file()]
+            trans = max(cands, key=lambda p: p.stat().st_mtime) if cands else primary
+        sids = [source_id_for(orig), source_id_for(trans)]
+        rom_over.setdefault(sids[0], orig)
+        rom_over.setdefault(sids[1], trans)
+    sids = list(dict.fromkeys(sids))
+    if not sids:
+        raise SystemExit("[ERR] 未指定任何 source")
+
+    resolved = []
+    for sid in sids:
+        if sid in rom_over:
+            rom = rom_over[sid]
+        else:
+            try:
+                rom = rom_for_source_id(sid, game, ROOT)
+            except ValueError as e:
+                raise SystemExit(f"[ERR] {e}；可用 --rom {sid}=PATH 覆盖")
+        if not rom.is_file():
+            raise SystemExit(f"[ERR] {sid} ROM 不存在: {rom}")
+        resolved.append((sid, rom))
+
     scene_script, scene_scope = resolve_scene_script(game, scene)
     entry = resolve_entry(game)
     mgba = Path(args.mgba) if args.mgba else find_mgba()
-
-    if not original.is_file():
-        raise SystemExit(f"[ERR] origin ROM 不存在: {original}")
-    if not translated.is_file():
-        raise SystemExit(f"[ERR] translated ROM 不存在: {translated}")
     if not scene_script.is_file():
         raise SystemExit(
             f"[ERR] 场景脚本不存在: 已查 {BOT / 'scenes' / 'pokeRS' / (scene + '.lua')} "
@@ -526,23 +540,18 @@ def main() -> int:
     if mgba is None or not mgba.is_file():
         raise SystemExit("[ERR] 未找到 mGBA.exe（emus/mGBA/mGBA.exe 或 tools/mgba_dev/mGBA-build-*/）")
 
-    stamp = datetime.now().strftime("%Y%m%dT%H%M%S_%f")
-    run_root = shoots_root(game) / scene
-    if variant:
-        run_root = run_root / variant
-    run_dir = run_root / stamp
     shared_save, shared_sha, ident_hex, pos = resolve_shared_save(
-        args, original, translated)
-    pos_desc = None
-    if pos:
-        pos_desc = f"{pos['map_name']}:{pos['x']}:{pos['y']}"
+        args, [rom for _, rom in resolved])
+    pos_desc = f"{pos['map_name']}:{pos['x']}:{pos['y']}" if pos else None
+    stamp = datetime.now().strftime("%Y%m%dT%H%M%S_%f")
+    run_dir = shoots_root(game) / scene / stamp
 
     if args.check:
-        print(f"[check] origin     : {original}")
-        print(f"[check] translated : {translated}")
         print(f"[check] scene      : {scene_script}")
         print(f"[check] entry      : {entry}")
         print(f"[check] mGBA       : {mgba}")
+        for sid, rom in resolved:
+            print(f"[check] source     : {sid} -> {rom}")
         print(f"[check] 输出目录   : {run_dir}")
         if shared_save:
             print(f"[check] shared sav : {shared_save} sha256={shared_sha[:16]}")
@@ -553,23 +562,20 @@ def main() -> int:
         return 0
 
     manifest = {
-        "schema": 3,
+        "schema": 4,
         "gameId": game,
         "scene": scene,
         "timestamp": stamp,
-        "variant": variant,
+        "source_ids": sids,
         "scene_script": str(scene_script),
         "scene_scope": scene_scope,
         "contract": {
             "root": str(shoots_root(game)),
-            "pattern": "work/{gameId}/bot/{scene}[/{variant}]/{YYYYmmddTHHMMSS_ffffff}"
-                       "/{origin|translated}/{NNN}.png",
-            "number": "场景步骤序号，001 起，两侧同号为一对",
+            "pattern": "work/{gameId}/bot/{scene}/{YYYYmmddTHHMMSS_ffffff}"
+                       "/{source_id}/{NNN}.png",
+            "number": "场景步骤序号，001 起，各来源同号为一组",
             "timing": "状态驱动：每步之后等画面连续 K 帧不变（settle）才推进",
         },
-        # schema 3 起：ram.bin 改为全量内存，布局必须由这里声明，
-        # 不能再靠约定俗成（schema 2 的 ram.bin 是
-        # EWRAM 0x02020000+0x20000 | IWRAM+0x800，共 133120 字节）。
         "dumps": {
             "vram": {"addr": "0x06000000", "len": 0x18000},
             "pal": {"addr": "0x05000000", "len": 0x400},
@@ -586,29 +592,37 @@ def main() -> int:
             "sha256": shared_sha,
             "identity_hex": ident_hex,
             "position": pos_desc,
-            "note": "同一份 .sav 复制到两侧，非即时存档；"
+            "note": "同一份 .sav 复制到各来源侧，非即时存档；"
                     "identity_hex 在 EWRAM 里被搜索以证明存档确实被加载",
         },
+        "sources": {},
         "roms": {},
         "pairs": [],
     }
 
-    for side, src in (("origin", original), ("translated", translated)):
-        side_dir = run_dir / side
-        # ★ 暂存目录**必须落在仓库内**，不能用系统临时目录：
-        #   mGBA 会检测「ROM 来自临时目录」并弹模态框
-        #   （"Temporary file loaded … Would you like to copy the ROM…"），
-        #   模态框一出，Lua 脚本就再也推不动，采集直接死在那里。
-        tmp = ROOT / "bot" / ".stage" / f"{side}_{stamp}"
+    def want_gdb(sid):
+        gs = args.gdb_side or "both"
+        if gs in ("both", "", sid):
+            return True
+        if gs == "origin":
+            return sid == "jp-orig"
+        if gs == "translated":
+            return sid != "jp-orig"
+        return False
+
+    for sid, src in resolved:
+        side_dir = run_dir / sid
+        role = "origin" if sid == "jp-orig" else "translated"
+        tmp = ROOT / "bot" / ".stage" / f"{sid}_{stamp}"
         tmp.mkdir(parents=True, exist_ok=True)
         try:
             staged, save_sha = prepare_rom(src, tmp, shared_save)
-            override = args.origin_profile if side == "origin" else args.translated_profile
+            override = args.origin_profile if sid == "jp-orig" else args.translated_profile
             profile = profile_for(game, src, override)
             rom_is_us = profile.endswith("_us") if profile else any(
                 k in src.name for k in ("美版", "RSC", "US"))
-            print(f"[bot] {side} profile: {profile or '(legacy)'}")
-            run_side(side, staged, side_dir, scene, game, mgba,
+            print(f"[bot] {sid} profile: {profile or '(legacy)'}")
+            run_side(role, staged, side_dir, scene, game, mgba,
                      rom_is_us=rom_is_us,
                      profile=profile,
                      scene_path=scene_script,
@@ -616,48 +630,58 @@ def main() -> int:
                      ident_hex=None if args.no_prove else ident_hex,
                      pos_desc=pos_desc,
                      timeout=args.timeout,
+                     source_id=sid,
                      gdb_points=((args.gdb_points or "") or None)
-                                 if args.gdb_side in ("both", side) else None,
+                                 if want_gdb(sid) else None,
                      gdb_watch=([int(x, 16) for x in args.gdb_watch.split(",") if x.strip()]
-                                if (args.gdb_watch and args.gdb_side in ("both", side))
-                                else None),
+                                if (args.gdb_watch and want_gdb(sid)) else None),
                      gdb_rwatch=([int(x, 16) for x in args.gdb_rwatch.split(",") if x.strip()]
-                                 if (args.gdb_rwatch and args.gdb_side in ("both", side))
-                                 else None),
+                                 if (args.gdb_rwatch and want_gdb(sid)) else None),
                      gdb_port=args.gdb_port,
                      gdb_timeout=max(60.0, float(args.timeout) / 4))
-            manifest["roms"][side] = {
+            info = {
                 "path": str(src), "sha256": file_hash(src),
+                "source_id": sid, "dir": sid,
                 "save_sha256": save_sha,
                 "profile": profile,
                 "rom_is_us": bool(rom_is_us),
             }
-            # ★ 新游戏流程的产物：游戏内存档后 mGBA 把 flash 写回 stage/run.sav。
-            #   stage 目录在 finally 里会被删，所以想留档必须在这里拷出来。
-            #   --keep-sav 默认关闭，不影响既有对照场景的产物目录。
+            manifest["sources"][sid] = info
+            manifest["roms"][sid] = info
             if args.keep_sav:
                 sav = tmp / "run.sav"
                 if sav.is_file():
                     out_sav = side_dir / "final.sav"
                     shutil.copyfile(sav, out_sav)
-                    print(f"[bot] {side} 运行结束存档已保留: {out_sav} "
+                    print(f"[bot] {sid} 运行结束存档已保留: {out_sav} "
                           f"({out_sav.stat().st_size}B)")
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    o_idx = read_side(run_dir / "origin")
-    t_idx = read_side(run_dir / "translated")
-    for seq in sorted(set(o_idx) & set(t_idx)):
+    # 兼容旧工具：提供 origin/translated 别名（优先 jp-orig / jp-zh-ours）
+    origin_sid = "jp-orig" if "jp-orig" in sids else sids[0]
+    trans_sid = ("jp-zh-ours" if "jp-zh-ours" in sids else
+                 next((x for x in sids if x != origin_sid), origin_sid))
+    manifest["roms"]["origin"] = manifest["sources"][origin_sid]
+    manifest["roms"]["translated"] = manifest["sources"][trans_sid]
+
+    idxs = {sid: read_side(run_dir / sid) for sid in sids}
+    common = set.intersection(*(set(idx) for idx in idxs.values())) if idxs else set()
+    for seq in sorted(common):
+        step = next((idxs[sid][seq].get("name") for sid in sids
+                     if idxs[sid][seq].get("name")), "")
+        frames = {sid: f"{sid}/{seq:03d}.png" for sid in sids}
         manifest["pairs"].append({
             "number": seq,
-            "scene_step": t_idx[seq].get("name") or o_idx[seq].get("name"),
-            "origin_frame": o_idx[seq].get("frame"),
-            "translated_frame": t_idx[seq].get("frame"),
-            "origin": f"origin/{seq:03d}.png",
-            "translated": f"translated/{seq:03d}.png",
+            "scene_step": step,
+            "frames": frames,
+            "frame": {sid: idxs[sid][seq].get("frame") for sid in sids},
+            "origin": frames[origin_sid],
+            "translated": frames[trans_sid],
+            "origin_frame": idxs[origin_sid][seq].get("frame"),
+            "translated_frame": idxs[trans_sid][seq].get("frame"),
         })
     manifest["status"] = "captured"
-
     (run_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -665,7 +689,6 @@ def main() -> int:
     print(f"[bot] {n} frame-aligned pairs: {run_dir / 'manifest.json'}")
     print("[bot] capture only — review with bot/SKILL.md (no verify.py)")
     return 0 if n else 1
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

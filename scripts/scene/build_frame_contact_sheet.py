@@ -26,7 +26,8 @@ def main() -> int:
             pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
-    ap.add_argument("--side", choices=["origin", "translated"], default="translated")
+    ap.add_argument("--side", default="translated",
+                    help="origin/translated（默认）或 manifest 中的 source_id（如 jp-zh-ours）")
     ap.add_argument("--cols", type=int, default=6)
     ap.add_argument("--scale", type=int, default=1)
     ap.add_argument("--start", type=int, default=1)
@@ -42,7 +43,16 @@ def main() -> int:
     if not sel:
         raise SystemExit("没有可选帧")
 
-    im0 = Image.open(run / sel[0][args.side]).convert("RGB")
+    def _frame_rel(p):
+        fr = p.get("frames") or {}
+        if args.side in fr:
+            return fr[args.side]
+        key = args.side if args.side in ("origin", "translated") else None
+        if key and key in p and isinstance(p[key], str) and p[key].endswith(".png"):
+            return p[key]
+        return f"{args.side}/{int(p['number']):03d}.png"
+
+    im0 = Image.open(run / _frame_rel(sel[0])).convert("RGB")
     fw, fh = im0.size[0] * args.scale, im0.size[1] * args.scale
     label_h = 14
     cols = args.cols
@@ -60,7 +70,7 @@ def main() -> int:
         x, y = c * fw, r * (fh + label_h)
         draw.text((x + 2, y + 1), f"{num:03d} {p.get('scene_step', '')}"[:42],
                   fill=(230, 230, 120), font=font)
-        im = Image.open(run / args.side / f"{num:03d}.png").convert("RGB")
+        im = Image.open(run / _frame_rel(p)).convert("RGB")
         if args.scale != 1:
             im = im.resize((im.size[0] * args.scale, im.size[1] * args.scale),
                            Image.NEAREST)
