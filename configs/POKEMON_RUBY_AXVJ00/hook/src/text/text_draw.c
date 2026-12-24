@@ -73,11 +73,15 @@ static int grid_setup(TextPrinter *win, GridTarget *t, unsigned phase)
     t->cx  = win_u8(win, WIN_CURSOR_X);
     t->rel = win_u8(win, WIN_CURSOR_TILE_X);
     t->buffered = grid_is_buffered(win);
-    /* tm0 线性不变量：CURSOR_TILE_X / TILE_OFFSET 指向下一个空闲列（ceil 宽度）。
-     * 当前字起点可能是上一字占用的共享列，phase!=0 时回退一列。 */
-    if (win_u8(win, WIN_TEXTMODE) == 0u && !t->buffered
-        && phase != 0u && t->rel != 0u)
-        t->rel--;
+    /* tm0/tm1 不变量：CURSOR_TILE_X / TILE_OFFSET 指向下一个空闲列（ceil 宽度）。
+     * 当前字起点可能是上一字占用的共享列，phase!=0 时回退一列。
+     * tm1 同步该不变量，避免 \p/FA 下箭头把末字右半共享列覆盖成半字。 */
+    if (!t->buffered && phase != 0u && t->rel != 0u) {
+        unsigned tm = win_u8(win, WIN_TEXTMODE);
+
+        if (tm == 0u || tm == 1u)
+            t->rel--;
+    }
     t->col = t->cx + t->rel;
     t->base = t->buffered ? win_u32(win, WIN_TILE_DATA)
                           : (tpl ? *(const uint32_t *)(const void *)(tpl + TPL_TILE_DATA) : 0u);
@@ -569,7 +573,10 @@ static void grid_emit_tm0(TextPrinter *win, GridTarget *t,
  * ARCH: 根因=旧 tm1 把屏幕行折叠成 band=(row&7) 固定 31 列池，多个窗口同 band 并发
  * （商店帧 021 钱包+对话框第二行+背包第 8 行 8+13+14>31 列）时翻列槽冲突，grid_tile_find_free
  * 失败后回退 t0 覆盖钱包 0x37/0x3b；已修根因=TextTile_Cell 按屏幕格持久分配独立 pair 并存
- * EWRAM 槽表，避开所有启用 BG tilemap 引用槽。 */
+ * EWRAM 槽表，避开所有启用 BG tilemap 引用槽。
+ * ARCH: 根因=tm1 游标按 delta 停在末字右半共享列，0xFB/0xFA DrawInitialDownArrow 按
+ * CURSOR_TILE_X 写箭头覆盖末字右半（句末半字）；已修根因=tm1 游标统一为「下一空闲列」，
+ * phase!=0 回退共享列起画，写完后推进 rel+ncols。 */
 static void grid_emit_tm1(TextPrinter *win, GridTarget *t,
                           const uint8_t *p0, const uint8_t *p1,
                           unsigned ncols, unsigned delta, unsigned phase,
@@ -581,12 +588,13 @@ static void grid_emit_tm1(TextPrinter *win, GridTarget *t,
     (void)phase;
     (void)width_px;
     (void)adv_px;
+    (void)delta;
     if (TextTile_InjectActive()) {
         uint16_t t0 = TextTile_Resolve(win, t->col, ncols);
         unsigned limit = GRID_TILE_BITS;
 
         if ((unsigned)t0 + 2u * (ncols - 1u) + 2u > limit) {
-            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + ncols));
             return;
         }
         grid_pair_store(p0, t->base + 32u * t0);
@@ -598,7 +606,7 @@ static void grid_emit_tm1(TextPrinter *win, GridTarget *t,
             UpdateTilemap_PreserveCursorX(win,
                 (uint16_t)(t0 + 2u * c), (uint16_t)(t0 + 2u * c + 1u));
         }
-        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + ncols));
         return;
     }
 
@@ -609,7 +617,7 @@ static void grid_emit_tm1(TextPrinter *win, GridTarget *t,
         const uint8_t *src = (c == 0u) ? p0 : p1;
 
         if (tp == 0xFFFFu || (unsigned)tp + 1u >= GRID_TILE_BITS) {
-            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + ncols));
             return;
         }
         grid_pair_store(src, t->base + 32u * tp);
@@ -617,7 +625,7 @@ static void grid_emit_tm1(TextPrinter *win, GridTarget *t,
                    (uint8_t)(t->col + c - t->cx));
         UpdateTilemap_PreserveCursorX(win, tp, (uint16_t)(tp + 1u));
     }
-    win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+    win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + ncols));
 }
 
 /* tm2：win[0x20] 缓冲直写，按像素步进推进缓冲指针。 */
@@ -761,22 +769,17 @@ static void grid_space_tm0(TextPrinter *win, unsigned phase, unsigned width_px)
  * 我们此前只推进游标不写，导致之前画在该格的旧字留下（两位数等级的第二位）。
  * 这里照日版原样写，不加相位/视口判据；日版只有一个 if(buffer)，由
  * UpdateTilemap 内部处理。 */
-/* ARCH: 根因=text_draw.c grid_space_tm1 空格按整格写空白表项、忽略 phase; 已修根因=phase!=0 时 12px 前字占着当前列右半/左半，空格实际从下一列开始覆盖，只在下一列写空白表项并保留前字共享列 */
+/* ARCH: 根因=text_draw.c grid_space_tm1 空格按整格写空白表项、忽略 phase；旧游标停在共享列；已修根因=tm1 游标为下一空闲列，phase!=0 时 rel 已是共享列后一列，空白表项写 rel 保留共享列前字墨迹，随后推进 rel+1 */
 static void grid_space_tm1(TextPrinter *win, unsigned phase, unsigned width_px)
 {
     uint16_t tb = win_u16(win, WIN_TILE_BASE);
     uint8_t rel = win_u8(win, WIN_CURSOR_TILE_X);
 
+    (void)phase;
     (void)width_px;
-    /* phase=0：空格正好占当前 8px 整列，写空白表项清旧字；
-     * phase!=0（12px 汉字奇数相位）：当前列仍含前一个汉字的部分墨迹
-     * （其 tilemap 由前字写入、其余像素已铺背景），空格覆盖的是
-     * 「当前列 phase..7 + 下一列 0..phase-1」。不能在当前列写空白表项，
-     * 否则会把前字右半列清掉（列表「精英训练家/大小姐/吉他手」等
-     * 奇数词末字半字 BUG）；空白表项写到下一列即可清掉空格自己的
-     * 像素区，同时保留前字共享列。 */
-    if (phase != 0u)
-        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(rel + 1u));
+    /* 新不变量：CURSOR_TILE_X 指向下一空闲列。phase==0 时 rel 即空格列；
+     * phase!=0 时 rel 已是共享列(rel-1)之后的新列，空白表项仍写 rel，
+     * 保留共享列上字形墨迹；写入后推进 rel+1。 */
     UpdateTilemap_PreserveCursorX(win, tb, (uint16_t)(tb + 1u));
     win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(rel + 1u));
 }
@@ -813,6 +816,17 @@ static void grid_skip_other(TextPrinter *win, GridTarget *t,
     win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
 }
 
+/* tm1 无可画字形/空白 PCS：按本字占列（8px 墨迹）推进到下一空闲列。 */
+static void grid_skip_tm1(TextPrinter *win, GridTarget *t,
+                          unsigned delta, unsigned wpx)
+{
+    unsigned phase = wpx & 7u;
+    unsigned ncols = (phase + CHS_GLYPH_ADVANCE_JP_PX + 7u) >> 3;
+
+    (void)delta;
+    win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + ncols));
+}
+
 /* tm0 无墨迹字形（8px 空白 PCS）：推进一列 = +1 屏幕列 / +2 tile 偏移。 */
 static void grid_skip_tm0(TextPrinter *win, GridTarget *t,
                           unsigned delta, unsigned wpx)
@@ -830,7 +844,7 @@ static const GridModeOps sOpsTm0 = {
     grid_load_tm0, grid_emit_tm0, grid_space_tm0, grid_skip_tm0
 };
 static const GridModeOps sOpsTm1 = {
-    grid_load_tm1, grid_emit_tm1, grid_space_tm1, grid_skip_other
+    grid_load_tm1, grid_emit_tm1, grid_space_tm1, grid_skip_tm1
 };
 static const GridModeOps sOpsTm2 = {
     grid_load_tm2, grid_emit_tm2, grid_space_tm2, grid_skip_other
@@ -872,6 +886,8 @@ static void grid_draw_chs(TextPrinter *win, uint16_t gidx, unsigned phase,
                 to = (uint16_t)(to - 2u);
             win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(base_rel + ncols));
             win_set_u16(win, WIN_TILE_OFFSET, (uint16_t)(to + 2u * ncols));
+        } else if (win_u8(win, WIN_TEXTMODE) == 1u && !grid_is_buffered(win)) {
+            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t.rel + ncols));
         } else {
             win_set_u8(win, WIN_CURSOR_TILE_X,
                        (uint8_t)(win_u8(win, WIN_CURSOR_TILE_X) + delta));
