@@ -1,13 +1,8 @@
-/* =====================================================================================
- * PrintNextChar_hook.c — Ruby 共享文本渲染器（单文件）
- * 依据：origin PrintNextChar @0x080032F8 静态反汇编 + GDB 探针（tm0/1/2/3、fn4）。
- * 控制码 FA..FF 走状态机；其余字符（含空格 0）查 sPrintGlyphFuncs[textMode]（表 0x081BB3AC）：
- *   tm0 0x08003568 线性 TB+TILE_OFFSET（每8px列+2）；tm1 0x0800360C 字体映射+写tilemap
- *   tm2 0x0800338C WIN_TILE_DATA 缓冲直写（64B/列，指针+0x40）；tm3 0x08003494
- *   TB+2+(CX+ctx)+30*(CY+cty)。tm0/2/3 上下片连续/+30；tm1 需为 F7 中文动态分配 tile。
- *   fontNum=4 为 Small（10px/9px 墨迹），0/3 为 Normal（12px）；列共享用行像素游标
- *   （tm0/1/2: WIN_LINE_WPX；tm3: WIN_TILE_OFFSET，origin 不读该字段）。
- * ===================================================================================== */
+/* PrintNextChar_hook.c — Ruby 共享文本渲染器（单文件），依据 origin PrintNextChar
+ * @0x080032F8 反汇编 + GDB 探针：控制码 FA..FF 走状态机，其余字符（含空格 0）
+ * 查 sPrintGlyphFuncs[textMode]（表 0x081BB3AC）：tm0 线性 TB+TOFF；tm1 写/分配 tile
+ * 并写 tilemap；tm2 WIN_TILE_DATA 缓冲直写；tm3 TB+2+(CX+ctx)+30*(CY+cty)。
+ * fontNum=4 为 Small（10px），0/3 为 Normal（12px）；列共享用行像素游标。 */
 #include "game.h"
 #include "text_grid.h"
 #include "text_tile.h"
@@ -37,7 +32,6 @@ enum {
 #define FC_CLEARWINDOW   16u
 #define FC_PCS_SPACING   0x14u
 #define FC_LINE_OFFSET   0x17u
-/* ===================== 窗口字段 ===================== */
 static int win_buffered(TextPrinter *win)
 {
     const uint8_t *tpl = win_template(win);
@@ -59,7 +53,6 @@ static unsigned pcs_advance(TextPrinter *win)
         return CHS_GLYPH_ADVANCE_JP_PX;
     return sp;
 }
-/* ===================== 字体与字形像素 ===================== */
 typedef struct {
     const uint8_t *data;
     unsigned adv, iw, ih, pad;
@@ -80,7 +73,6 @@ static void font_select(uint8_t fn, FontSel *s)
         s->pad = CHS_INK_NORMAL_TOP;
     }
 }
-/* CHS 字库 128B 槽：TL(0) BL(32) TR(64) BR(96)，4bpp 低半字节=左像素 */
 static uint8_t chs_px(const uint8_t *g, unsigned x, unsigned y)
 {
     unsigned tile = (x >> 3) * 2u + (y >> 3);
@@ -88,7 +80,6 @@ static uint8_t chs_px(const uint8_t *g, unsigned x, unsigned y)
     uint8_t b = g[off];
     return (x & 1u) ? (uint8_t)(b >> 4) : (uint8_t)(b & 0xFu);
 }
-/* PCS 字形 64B（上片 32 + 下片 32） */
 static uint8_t pcs_px(const uint8_t *g, unsigned x, unsigned y)
 {
     unsigned off = (y >= 8u ? 32u : 0u) + (y & 7u) * 4u + ((x & 7u) >> 1);
@@ -115,7 +106,6 @@ static void pcs_load(uint8_t fn, uint8_t glyph, uint8_t *out)
         CopyGlyph1bppTo4bpp_Origin(lo, out + 32u, 1u, 0u);
     }
 }
-/* ===================== 4bpp 读写 ===================== */
 static void tile_load(uint8_t *dst, uint32_t addr)
 {
     const volatile uint32_t *s = (const volatile uint32_t *)(uintptr_t)addr;
@@ -141,9 +131,7 @@ static void buf_set_px(uint8_t *col, unsigned x, unsigned y, uint8_t v)
     else
         col[off] = (uint8_t)((b & 0xF0u) | (uint8_t)(v & 0x0Fu));
 }
-/* 单列绘制：只写 [phase, ncols*8) 内像素；盒外像素原样保留。
- * ua = 上片 tile 地址；low_delta = 下片相对上片的字节距离
- * （tm0/tm1/tm2 = 32；tm3 = 30*32）。 */
+/* 单列绘制：只写 [phase, ncols*8) 内像素；low_delta=下片相对上片字节距离。 */
 static void paint_col(unsigned c, unsigned ncols, uint32_t ua, uint32_t low_delta,
                       unsigned phase, const uint8_t *g, int is_chs, unsigned pad,
                       unsigned iw, unsigned ih, int shadowed, uint8_t fg,
@@ -178,22 +166,20 @@ static void paint_col(unsigned c, unsigned ncols, uint32_t ua, uint32_t low_delt
     tile_store(col, ua);
     tile_store(col + 32u, ua + low_delta);
 }
-/* ===================== tm1 tile 槽分配 =====================
- * 槽池 240 对：0x008..0x1E7，全部落在任意 char block 的 512 tile 之内；
- * 分配前扫描已启用 BG 的 tilemap（表项引用 + tilemap 自身占用区），避开
- * 其它窗口/BG 图形。表 0x0203E100 起 512×4B，键=(窗口低20位,列&31,行&31)。
- * 注入式池（PokeNav 查找列表）由界面 hook 显式指定，优先于默认槽池。 */
+/* tm1 tile 槽分配：槽池 240 对 0x008..0x1E7；表 0x0203E100 起 512×4B，
+ * 键=(窗口低20位,列&31,行&31)；分配前避开已启用 BG tilemap 引用的 tile。 */
 #define CELL_KEY_BASE 0x0203E100u
 #define CELL_TABLE_N  512u
 #define CELL_PAIRS    240u
+#define CELL_OWNED    0x80000000u
+#define CELL_KMASK    0x7FFFFFFFu
 static uint16_t cell_pair_tile(unsigned j)
 {
     return (uint16_t)(0x008u + 2u * j);
 }
 static void cell_bg_used(uint32_t *used)
 {
-    unsigned i, n;
-    unsigned dc = *(const volatile uint16_t *)(uintptr_t)0x04000000u;
+    unsigned i, n, dc = *(const volatile uint16_t *)(uintptr_t)0x04000000u;
     for (i = 0u; i < 64u; ++i)
         used[i] = 0u;
     for (n = 0u; n < 4u; ++n) {
@@ -203,34 +189,46 @@ static void cell_bg_used(uint32_t *used)
         if (!(dc & (1u << (8u + n))))
             continue;
         cnt = *(const volatile uint16_t *)(uintptr_t)(0x04000008u + 2u * n);
-        cb = (cnt >> 2) & 3u;
-        sb = (cnt >> 8) & 0x1Fu;
-        sz = (cnt >> 14) & 3u;
+        cb = (cnt >> 2) & 3u; sb = (cnt >> 8) & 0x1Fu; sz = (cnt >> 14) & 3u;
         bytes = (sz == 3u) ? 0x2000u : (sz ? 0x1000u : 0x800u);
-        count = bytes >> 1;
-        mb = 0x06000000u + sb * 0x800u;
+        count = bytes >> 1; mb = 0x06000000u + sb * 0x800u;
         m = (const volatile uint16_t *)(uintptr_t)mb;
         for (i = 0u; i < count; ++i) {
             unsigned g = (cb * 512u + (m[i] & 0x3FFu)) & 0x7FFu;
             used[g >> 5] |= 1u << (g & 31u);
         }
-        /* tilemap 自身占的 VRAM 也当作已用（cb3 字库与 screen block 重叠区） */
-        for (i = (mb - 0x06000000u) >> 5; i < ((mb - 0x06000000u) + bytes) >> 5;
-             ++i) {
+        for (i = (mb - 0x06000000u) >> 5;
+             i < ((mb - 0x06000000u) + bytes) >> 5; ++i)
             if (i < 2048u)
                 used[i >> 5] |= 1u << (i & 31u);
-        }
     }
 }
 static int cell_pair_free(const uint32_t *used, uint32_t base, uint16_t t)
 {
     unsigned g = ((base - 0x06000000u) >> 5) + t;
-    if (g + 1u >= 2048u)
-        return 0;
-    if (used[g >> 5] & (1u << (g & 31u)))
-        return 0;
-    if (used[(g + 1u) >> 5] & (1u << ((g + 1u) & 31u)))
-        return 0;
+    if (g + 1u >= 2048u) return 0;
+    if (used[g >> 5] & (1u << (g & 31u))) return 0;
+    if (used[(g + 1u) >> 5] & (1u << ((g + 1u) & 31u))) return 0;
+    return 1;
+}
+/* charBase=1 固定字模块：PocketName 80..87/90..97、状态文本 AB..C9、状态图标 18C..1A7 */
+static int cell_tile_reserved(unsigned t)
+{
+    return (t >= 0x80u && t <= 0x87u) || (t >= 0x90u && t <= 0x97u)
+        || (t >= 0xABu && t <= 0xC9u) || (t >= 0x18Cu && t <= 0x1A7u);
+}
+static int cell_pair_reserved(uint32_t base, uint16_t t)
+{
+    if (base != 0x06004000u) return 0;
+    return cell_tile_reserved(t) || cell_tile_reserved((unsigned)t + 1u);
+}
+static int cell_pair_blank(uint32_t base, uint16_t t)
+{
+    const volatile uint32_t *p =
+        (const volatile uint32_t *)(uintptr_t)(base + 32u * t);
+    unsigned i;
+    for (i = 0u; i < 16u; ++i)
+        if (p[i] != 0u) return 0;
     return 1;
 }
 static uint16_t cell_tile(void *winp, unsigned x, unsigned y,
@@ -246,17 +244,16 @@ static uint16_t cell_tile(void *winp, unsigned x, unsigned y,
         j = (key * 2654435761u) >> 23;
         for (i = 0u; i < CELL_TABLE_N; ++i) {
             if (j < CELL_PAIRS) {
-                unsigned v = k[j];
-                if (v == key)
-                    return cell_pair_tile(j);
-                if (v == 0u) {
-                    if (!have_used) {
-                        cell_bg_used(bg_used);
-                        have_used = 1;
-                    }
-                    if (cell_pair_free(bg_used, base, cell_pair_tile(j))) {
-                        k[j] = key;
-                        return cell_pair_tile(j);
+                unsigned v = k[j], owned = (v != 0u), t = cell_pair_tile(j);
+                if ((v & CELL_KMASK) == key) return t;
+                if (v == 0u || v == CELL_OWNED) {
+                    if (!have_used) { cell_bg_used(bg_used); have_used = 1; }
+                    if (cell_pair_free(bg_used, base, t)
+                        && !cell_pair_reserved(base, t)
+                        && (owned || base != 0x06004000u
+                            || cell_pair_blank(base, t))) {
+                        k[j] = key | CELL_OWNED;
+                        return t;
                     }
                 }
             }
@@ -265,42 +262,50 @@ static uint16_t cell_tile(void *winp, unsigned x, unsigned y,
         if (pass == 0u && map) {
             uint32_t used[32];
             unsigned yy, xx;
-            for (i = 0u; i < 32u; ++i)
-                used[i] = 0u;
-            for (yy = 0u; yy < 20u; ++yy) {
+            for (i = 0u; i < 32u; ++i) used[i] = 0u;
+            for (yy = 0u; yy < 20u; ++yy)
                 for (xx = 0u; xx < 32u; ++xx) {
                     unsigned e = map[yy * 32u + xx] & 0x3FFu;
                     used[e >> 5] |= 1u << (e & 31u);
                 }
-            }
             for (i = 0u; i < CELL_PAIRS; ++i) {
-                unsigned v = k[i];
-                unsigned t;
-                if (!v)
-                    continue;
+                unsigned v = k[i], t;
+                if ((v & CELL_KMASK) == 0u) continue;
                 t = cell_pair_tile(i);
                 if (!(used[t >> 5] & (1u << (t & 31u)))
                     && !(used[(t + 1u) >> 5] & (1u << ((t + 1u) & 31u))))
-                    k[i] = 0u;
+                    k[i] = CELL_OWNED;
             }
         } else if (pass == 1u) {
             for (i = 0u; i < CELL_PAIRS; ++i)
-                k[i] = 0u;
+                if (k[i] != 0u) k[i] = CELL_OWNED;
         }
     }
-    if (!have_used)
-        cell_bg_used(bg_used);
+    if (!have_used) cell_bg_used(bg_used);
     for (i = 0u; i < CELL_PAIRS; ++i) {
-        if (k[i] == 0u && cell_pair_free(bg_used, base, cell_pair_tile(i))) {
-            k[i] = key;
-            return cell_pair_tile(i);
+        unsigned v = k[i], t = cell_pair_tile(i);
+        if ((v == 0u || v == CELL_OWNED) && cell_pair_free(bg_used, base, t)
+            && !cell_pair_reserved(base, t)
+            && (v == CELL_OWNED || base != 0x06004000u
+                || cell_pair_blank(base, t))) {
+            k[i] = key | CELL_OWNED;
+            return t;
+        }
+    }
+    for (i = 0u; i < CELL_PAIRS; ++i) {
+        unsigned v = k[i], t = cell_pair_tile(i);
+        if (v == CELL_OWNED && cell_pair_free(bg_used, base, t)
+            && !cell_pair_reserved(base, t)) {
+            k[i] = key | CELL_OWNED;
+            return t;
         }
     }
     j = (key * 2654435761u) >> 23;
-    k[j] = key;
+    while (cell_pair_reserved(base, cell_pair_tile(j)))
+        j = (j + 1u >= CELL_PAIRS) ? 0u : j + 1u;
+    k[j] = key | CELL_OWNED;
     return cell_pair_tile(j);
 }
-/* ===================== 注入式落址（PokeNav 查找列表等） ===================== */
 #define TT_INJECT ((volatile TextTileInject *)(uintptr_t)TT_INJECT_BASE)
 void TextTile_InjectBegin(uint16_t col0, uint16_t col_mask, uint16_t row_base,
                           uint16_t shared_mask, uint16_t shared_base)
@@ -501,7 +506,6 @@ static void draw_glyph(TextPrinter *win, uint8_t c, uint16_t gidx, int is_chs,
         win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(rel + x.delta));
     }
 }
-/* ===================== 控制码（原版跳表 FA..FF / FC 扩展） ===================== */
 static unsigned fc_args(uint8_t t)
 {
     switch (t) {
@@ -659,7 +663,6 @@ static int do_control(TextPrinter *win, uint8_t c, uint16_t next)
         return 1;
     }
 }
-/* ===================== 宽度测量（导出给其它 hook） ===================== */
 uint32_t GetStringWidth(const uint8_t *buf, uint32_t max_bytes)
 {
     uint32_t w = 0u, i = 0u;
@@ -750,7 +753,6 @@ void TextEngine_Init(TextPrinter *win)
     win_set_u16(win, WIN_LINE_WPX, 0u);
     win_set_u8(win, WIN_PCS_SPACING, 0u);
 }
-/* ===================== 唯一导出入口（P01 @0x080032F8） ===================== */
 int PrintNextChar_Hook(TextPrinter *win)
 {
     uint16_t index, gidx;
