@@ -11,16 +11,18 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+# 2026-12-24 标准 source id：jp / jp-zh / us-zh / jp-zh-chr5122 / jp-zh-rsc / us-en。
+
 # key = ROM 文件名（小写）；value = 归一化 source id
 SOURCE_ID_BY_BASENAME = {
     # Ruby / Sapphire 日版原版
-    "pokemon_ruby_axvj00.gba": "jp-orig",
-    "pokemon_sapp_axpj00.gba": "jp-orig",
+    "pokemon_ruby_axvj00.gba": "jp",
+    "pokemon_sapp_axpj00.gba": "jp",
     # 本项目构建产物（日版底档）
-    "pokemon_ruby_axvj00_translated.gba": "jp-zh-ours",
-    "pokemon_sapp_axpj00_translated.gba": "jp-zh-ours",
+    "pokemon_ruby_axvj00_translated.gba": "jp-zh",
+    "pokemon_sapp_axpj00_translated.gba": "jp-zh",
     # 第三方参考
-    "宝可梦红宝石美版汉化.gba": "us-zh-cn",
+    "宝可梦红宝石美版汉化.gba": "us-zh",
     "宝可梦 蓝宝石 中文名 日版风格[rsc汉化组].gba": "jp-zh-rsc",
     "红宝石日版汉化0.7.2.gba": "jp-zh-chr5122",
     "蓝宝石日版汉化0.7.2.gba": "jp-zh-chr5122",
@@ -41,7 +43,7 @@ def source_id_for(path: str | Path) -> str:
         return SOURCE_ID_BY_BASENAME[name]
     # 试跑产物 _translated_new.gba 与主产物同源
     if name.endswith("_translated_new.gba") or name.endswith("_translated.gba"):
-        return "jp-zh-ours"
+        return "jp-zh"
     stem = Path(name).stem
     slug = re.sub(r"[^a-z0-9]+", "-", stem).strip("-")
     return slug or "unknown"
@@ -53,7 +55,7 @@ def rom_basename(path: str | Path) -> str:
 
 # source id -> 各游戏对应的 ROM 路径（相对仓库根）
 _ROM_SPECIAL = {
-    "us-zh-cn": {
+    "us-zh": {
         # 仓库只有红宝石美版汉化 ROM；Sapphire 无对应 ROM，不做假映射
         "POKEMON_RUBY_AXVJ00": "roms/translated/宝可梦红宝石美版汉化.gba",
     },
@@ -73,9 +75,9 @@ _ROM_SPECIAL = {
 def rom_for_source_id(source_id: str, game: str, root: Path) -> Path:
     """按归一化 source id 解析对应 ROM 路径；未知抛 ValueError。"""
     sid = source_id.strip()
-    if sid == "jp-orig":
+    if sid == "jp":
         return root / "roms" / "origin" / f"{game}.gba"
-    if sid == "jp-zh-ours":
+    if sid == "jp-zh":
         primary = root / "roms" / "outputs" / f"{game}_translated.gba"
         alt = root / "roms" / "outputs" / f"{game}_translated_new.gba"
         cands = [p for p in (primary, alt) if p.is_file()]

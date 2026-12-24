@@ -96,14 +96,14 @@ def main() -> int:
     ap.add_argument("--game", required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--sources", default=None,
-                    help="逗号分隔 source_id；缺省取 manifest.source_ids 或 jp-orig,jp-zh-ours")
+                    help="逗号分隔 source_id；缺省取 manifest.source_ids 或 jp,jp-zh")
     ap.add_argument("--scale", type=int, default=1)
     args = ap.parse_args()
     run = args.run.resolve()
     manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
     sids = ([x.strip() for x in args.sources.split(",") if x.strip()]
             if args.sources else (manifest.get("source_ids")
-                                  or ["jp-orig", "jp-zh-ours"]))
+                                  or ["jp", "jp-zh"]))
     args.out.mkdir(parents=True, exist_ok=True)
     stats = {}
     for sid in sids:

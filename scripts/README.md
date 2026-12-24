@@ -31,6 +31,7 @@
 | 脚本 | 用途 |
 |---|---|
 | `build_frame_contact_sheet.py` | 通用联系表：一次 run 的全部或 `--start/--end` 区间帧；`--side origin|translated --cols --scale`，默认 scale=1 |
+| `build_all_scene_images.py` | 生成 `images/{gameId}/{sceneId}.png` 说明图：来源固定 `jp`/`jp-zh` 两列，调用 `build_multisource_sheet.py`，每次覆盖同名文件 |
 | `build_effect_sheets.py` | 全场景翻译效果图（去重 review + 交付） |
 | `build_intro_story_4ver_sheet.py` | 开场剧情四版本对比（日 / 我方 / 美版汉化 / 第三方汉化） |
 | `build_intro_story_pair_sheet.py` | 开场剧情到卡车 origin/translated 对照说明图 |

@@ -12,7 +12,7 @@ description: >-
 # bot：origin vs translated 验收（子代理）
 
 采集仍由 `bot/run.py` + mGBA 完成。验收**不再**跑 `verify.py`。  
-子代理必须**直接看图**对比同号帧：以 `manifest.json` 的 `pairs[].frames` 为准，按来源目录（默认 `jp-orig/` ↔ `jp-zh-ours/`；旧 run 兼容 `origin/`/`translated/`）逐帧核对；合图统一调用 `scripts/scene/build_multisource_sheet.py`，严禁手挑帧。
+子代理必须**直接看图**对比同号帧：以 `manifest.json` 的 `pairs[].frames` 为准，按来源目录（默认 `jp/` ↔ `jp-zh/`；旧 run 兼容 `origin/`/`translated/`）逐帧核对；合图统一调用 `scripts/scene/build_multisource_sheet.py`，严禁手挑帧。
 
 ## 何时用
 
@@ -23,8 +23,9 @@ description: >-
 ## 输入
 
 1. run 目录：`work/{gameId}/bot/{scene}/{timestamp}/`（内含各来源子目录 + `manifest.json`）
-2. 读 `manifest.json` → 按 `pairs[].frames[source_id]` 打开对应来源帧，如 `jp-orig/{NNN}.png`、`jp-zh-ours/{NNN}.png`
-3. 绑定当前产物 ROM：`manifest.sources["jp-zh-ours"].sha256`（旧 manifest 用 `roms.translated.sha256`）必须等于本次要验收的 ROM
+2. 读 `manifest.json` → 按 `pairs[].frames[source_id]` 打开对应来源帧，如 `jp/{NNN}.png`、`jp-zh/{NNN}.png`
+3. 绑定当前产物 ROM：`manifest.sources["jp-zh"].sha256`（旧 manifest 用 `roms.translated.sha256`）必须等于本次要验收的 ROM
+4. 场景说明图统一由 `scripts/scene/build_all_scene_images.py` 生成到 `images/{gameId}/{sceneId}.png`（来源固定 `jp`/`jp-zh` 两列，每次覆盖同名文件，不带日期后缀）
 
 ## 必须验证的四项（逐帧）
 

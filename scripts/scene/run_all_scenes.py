@@ -57,6 +57,8 @@ def scene_list(include_probe: bool, include_tools: bool = False):
             continue
         script = ROOT / "bot" / "scenes" / GAME / f"{n}.lua"
         if not script.is_file():
+            script = ROOT / "bot" / "scenes" / "pokeRS" / f"{n}.lua"
+        if not script.is_file():
             continue
         out.append(n)
     return out
@@ -98,6 +100,7 @@ def run_one(scene: str, translated: Path, timeout: int, sources: str | None = No
 
 
 def main() -> int:
+    global GAME
     for s in (sys.stdout, sys.stderr):
         try:
             s.reconfigure(encoding="utf-8", errors="replace")
@@ -105,15 +108,17 @@ def main() -> int:
             pass
     ap = argparse.ArgumentParser()
     ap.add_argument("scenes", nargs="*")
+    ap.add_argument("--game", default=GAME, help="游戏目录/产物名（默认 POKEMON_RUBY_AXVJ00）")
     ap.add_argument("--jobs", type=int, default=4)
     ap.add_argument("--timeout", type=int, default=1200)
     ap.add_argument("--include-probe", action="store_true")
     ap.add_argument("--include-tools", action="store_true")
     ap.add_argument("--skip-done", action="store_true")
     ap.add_argument("--sources", default=None, metavar="SOURCE_IDS",
-                    help="传给 bot/run.py --sources，如 jp-orig,jp-zh-ours,us-zh-cn,jp-zh-chr5122")
+                    help="传给 bot/run.py --sources，如 jp,jp-zh,us-zh,jp-zh-chr5122")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
+    GAME = args.game
 
     translated = ROOT / "roms" / "outputs" / f"{GAME}_translated.gba"
     cur_sha = sha256(translated)

@@ -5,15 +5,15 @@
   1) 场景脚本 bot/scenes/pokeRS/{scene}.lua 优先，缺失回落 bot/scenes/{gameId}/{scene}.lua，
      经 pokeRS/main.lua 执行；按侧 ROM 传入 BOT_PROFILE（ruby_jp/ruby_us/sapphire_jp/sapphire_us）
   2) 截图落 work/{gameId}/bot/{scene}/{时间}/{source_id}/{number}.png + manifest.json
-     source_id 由 bot/source_ids.py 归一化（如 jp-orig / jp-zh-ours / us-zh-cn / jp-zh-chr5122）
+     source_id 由 bot/source_ids.py 归一化（如 jp / jp-zh / us-zh / jp-zh-chr5122）
   3) 两侧使用**同一份 .sav**，且**不是即时存档**（savestate 基于内存，
      会让 hook 改动不被加载，验收失真）
   4) 本脚本只负责采集；验收见 bot/SKILL.md（子代理看图：撞 UI /
      日文→中文或不丢字 / 文字颜色）
 
 用法：
-  python bot/run.py <gameId> <scene> --sources jp-orig,jp-zh-ours,us-zh-cn [--save PATH] [--check]
-  （省略 --sources 时默认 jp-orig,jp-zh-ours；--origin/--translated 仅作旧参数兼容）
+  python bot/run.py <gameId> <scene> --sources jp,jp-zh,us-zh [--save PATH] [--check]
+  （省略 --sources 时默认 jp,jp-zh；--origin/--translated 仅作旧参数兼容）
 """
 from __future__ import annotations
 
@@ -454,14 +454,14 @@ def main() -> int:
     ap.add_argument("scene")
     ap.add_argument("--sources", nargs="+", default=None, metavar="SOURCE_ID",
                     help="来源 id 列表（逗号或空格分隔），如 "
-                         "jp-orig,jp-zh-ours,us-zh-cn,jp-zh-chr5122；省略时 jp-orig,jp-zh-ours")
+                         "jp,jp-zh,us-zh,jp-zh-chr5122；省略时 jp,jp-zh")
     ap.add_argument("--rom", action="append", default=[], metavar="ID=PATH",
                     help="覆盖某个 source_id 对应的 ROM 路径，可重复")
-    ap.add_argument("--origin", help="（兼容旧用法）jp-orig ROM 路径覆盖")
-    ap.add_argument("--translated", help="（兼容旧用法）jp-zh-ours ROM 路径覆盖")
+    ap.add_argument("--origin", help="（兼容旧用法）jp ROM 路径覆盖")
+    ap.add_argument("--translated", help="（兼容旧用法）jp-zh ROM 路径覆盖")
     ap.add_argument("--save", help="所有来源共用的 .sav 路径（非即时存档）")
     ap.add_argument("--origin-profile", default=None,
-                    help="jp-orig 侧 profile 覆盖（ruby_jp/ruby_us/sapphire_jp/sapphire_us）")
+                    help="jp 侧 profile 覆盖（ruby_jp/ruby_us/sapphire_jp/sapphire_us）")
     ap.add_argument("--translated-profile", default=None,
                     help="其它来源 profile 覆盖（同上）")
     ap.add_argument("--mgba")
@@ -605,19 +605,19 @@ def main() -> int:
         if gs in ("both", "", sid):
             return True
         if gs == "origin":
-            return sid == "jp-orig"
+            return sid == "jp"
         if gs == "translated":
-            return sid != "jp-orig"
+            return sid != "jp"
         return False
 
     for sid, src in resolved:
         side_dir = run_dir / sid
-        role = "origin" if sid == "jp-orig" else "translated"
+        role = "origin" if sid == "jp" else "translated"
         tmp = ROOT / "bot" / ".stage" / f"{sid}_{stamp}"
         tmp.mkdir(parents=True, exist_ok=True)
         try:
             staged, save_sha = prepare_rom(src, tmp, shared_save)
-            override = args.origin_profile if sid == "jp-orig" else args.translated_profile
+            override = args.origin_profile if sid == "jp" else args.translated_profile
             profile = profile_for(game, src, override)
             rom_is_us = profile.endswith("_us") if profile else any(
                 k in src.name for k in ("美版", "RSC", "US"))
@@ -658,9 +658,9 @@ def main() -> int:
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
-    # 兼容旧工具：提供 origin/translated 别名（优先 jp-orig / jp-zh-ours）
-    origin_sid = "jp-orig" if "jp-orig" in sids else sids[0]
-    trans_sid = ("jp-zh-ours" if "jp-zh-ours" in sids else
+    # 兼容旧工具：提供 origin/translated 别名（优先 jp / jp-zh）
+    origin_sid = "jp" if "jp" in sids else sids[0]
+    trans_sid = ("jp-zh" if "jp-zh" in sids else
                  next((x for x in sids if x != origin_sid), origin_sid))
     manifest["roms"]["origin"] = manifest["sources"][origin_sid]
     manifest["roms"]["translated"] = manifest["sources"][trans_sid]

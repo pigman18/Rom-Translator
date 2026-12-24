@@ -63,12 +63,12 @@ def bgr555_to_rgb(c: int) -> tuple[int, int, int]:
 def find_frame_dir(run: Path, side: str | None) -> Path:
     """run 可以是 run 目录（含各 source_id 子目录），也可以直接是 side 目录。
 
-    side=None 时自动优先选 jp-zh-ours，其次 translated / origin / 任一含 dump 的子目录。
+    side=None 时自动优先选 jp-zh，其次 translated / origin / 任一含 dump 的子目录。
     """
     if side is None:
         side_dir = run
         if not ((run / "vram.bin").is_file() or any(run.glob("*.vram.bin"))):
-            for cand in ("jp-zh-ours", "translated", "origin"):
+            for cand in ("jp-zh", "translated", "origin"):
                 if (run / cand).is_dir():
                     return run / cand
             for p in sorted(run.iterdir()):
@@ -308,8 +308,8 @@ def main() -> int:
     ap.add_argument("--export-all", type=Path, default=None,
                     help="一次导出 bg0..bg3/oam/all 到目录，用于判断元素属于哪层")
     ap.add_argument("--side", default=None,
-                    help="来源目录名（jp-orig/jp-zh-ours/...；旧 run 的 translated/origin）；"
-                         "缺省自动选 jp-zh-ours -> translated -> origin")
+                    help="来源目录名（jp/jp-zh/...；旧 run 的 translated/origin）；"
+                         "缺省自动选 jp-zh -> translated -> origin")
     ap.add_argument("--scale", type=int, default=4, help="最近邻放大倍数（默认 4）")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--bg", default="000000", help="透明像素的底色 RRGGBB")

@@ -48,23 +48,25 @@ You are a helpful software engineer assistant. We need to follow this style for 
 
 ## 场景说明图与文档（2026-12-15 用户明确；2026-12-22 起改为场景清单，优先级最高）
 
-1. **每新建或修改 bot 场景，必须保存场景说明图**：从最新采集帧生成关键状态图/联系图，
-   存放到 `images/{gameId}/`，文件名带主题与日期；严禁用半尺寸缩放（会把画面采样糊），
+1. **每新建或修改 bot 场景，必须保存场景说明图**：统一由
+   `scripts/scene/build_all_scene_images.py` 调用 `build_multisource_sheet.py` 生成；
+   **来源仅 `jp`、`jp-zh` 两列**（原版日版 vs 日版汉化，不再混入美版/第三方参考源）；
+   直接保存为 `images/{gameId}/{sceneId}.png`（如 `images/POKEMON_RUBY_AXVJ00/shop.png`），
+   每次生成覆盖同名文件，不再带主题/日期后缀、不建子目录；严禁用半尺寸缩放（会把画面采样糊），
    使用原尺寸或整数倍 NEAREST。
 2. **场景在《场景清单》登记**：在 `docs/{gameId}/场景清单.md` 追加或更新对应行，记录用途、存档、
-   运行命令、关键帧/覆盖范围、说明图路径与验收状态（含适用前提），随场景代码一起提交；
-   不得复用旧运行截图作为验收图。**不再为单个场景新建独立说明文档**。
+   运行命令、关键帧/覆盖范围、说明图路径（`images/{gameId}/{sceneId}.png`）与验收状态（含适用前提），
+   随场景代码一起提交；不得复用旧运行截图作为验收图。**不再为单个场景新建独立说明文档或按日期命名的说明图**。
 3. 提交前确认说明图与《场景清单》均已入库；缺图/缺登记不得提交场景。
 
 ## 场景采集来源与合图规范（2026-12-23 用户明确，优先级最高）
 
 1. **来源 id 归一化，固定目录层级**：调用场景时传入 `--sources`（如
-   `jp-orig,jp-zh-ours,us-zh-cn,jp-zh-chr5122`），一次采集输出固定为
+   `jp,jp-zh,us-zh,jp-zh-chr5122`），一次采集输出固定为
    `work/{gameId}/bot/{scene}/{stamp}/{source_id}/`，`manifest.json` 位于
    `work/{gameId}/bot/{scene}/{stamp}/manifest.json` 并记录 `source_ids` / `sources`；
-   `source_id` 必须由 `bot/source_ids.py` 的 ROM 映射产生。当前标准：`jp-orig`、
-   `jp-zh-ours`、`us-zh-cn`、`jp-zh-chr5122`（原 `jp-zh-ref072`，已改名）、
-   `jp-zh-rsc`、`us-en`。
+   `source_id` 必须由 `bot/source_ids.py` 的 ROM 映射产生。当前标准：`jp`、
+   `jp-zh`、`us-zh`、`jp-zh-chr5122`、`jp-zh-rsc`、`us-en`。
 2. **严禁自定义子级文件夹**：禁止再出现 `us/`、`our/`、`release/` 等临时 `--variant`
    子目录；`bot/run.py` 已移除 `--variant`，所有来源必须通过 `--sources` 一次传入。
 3. **合图只允许调用统一脚本**：多来源对照图必须调用

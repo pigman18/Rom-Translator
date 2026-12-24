@@ -27,7 +27,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True)
     ap.add_argument("--side", default="translated",
-                    help="origin/translated（默认）或 manifest 中的 source_id（如 jp-zh-ours）")
+                    help="origin/translated（默认）或 manifest 中的 source_id（如 jp-zh）")
     ap.add_argument("--cols", type=int, default=6)
     ap.add_argument("--scale", type=int, default=1)
     ap.add_argument("--start", type=int, default=1)
