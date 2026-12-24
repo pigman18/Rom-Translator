@@ -54,6 +54,7 @@ def rom_basename(path: str | Path) -> str:
 # source id -> 各游戏对应的 ROM 路径（相对仓库根）
 _ROM_SPECIAL = {
     "us-zh-cn": {
+        # 仓库只有红宝石美版汉化 ROM；Sapphire 无对应 ROM，不做假映射
         "POKEMON_RUBY_AXVJ00": "roms/translated/宝可梦红宝石美版汉化.gba",
     },
     "jp-zh-chr5122": {

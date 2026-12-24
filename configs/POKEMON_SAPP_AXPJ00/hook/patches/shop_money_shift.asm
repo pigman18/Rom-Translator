@@ -33,3 +33,8 @@
 
 .org MoneyPrintLeft_01
     sub     r1, r5, #1
+
+; 卖出数量窗的价格由 0x080A2990 直接调 Menu_PrintText(模板 0x083EA0E3,
+; left=6, top=11)，不经 PrintMoneyAmount：0129BA movs r1,#6 → #5。
+.org ShopSellPriceLeft_01
+    mov     r1, #5

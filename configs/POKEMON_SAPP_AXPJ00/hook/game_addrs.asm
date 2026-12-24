@@ -448,6 +448,7 @@ SearchRowTail_01                         equ 0x080EBD08
 MoneyPrintLeft_01                        equ 0x080B2FDC
 ; patches/shop_price_shift.asm
 ShopPriceShift_01                        equ 0x080AF1AA
+ShopSellPriceLeft_01                     equ 0x080A29BA
 ShopDecoPriceShift_01                    equ 0x080AF1E2
 ; patches/slots_bottom_bar.asm
 SlotsBottomBar_01                        equ 0x083C8920

@@ -471,6 +471,206 @@ static uint16_t grid_inject_tile(unsigned col)
 }
 
 /* =====================================================================
+ * §8b tm1 屏幕格 tile 槽分配（2026-12-24，按 round2 方案最小移植）
+ *
+ * 旧 §9 落址把屏幕行折叠成 band=(row&7) 的 31 列固定池：商店卖出完成帧
+ * 钱包(top=1)、对话框第二行(top=17) 与背包隐藏第 8 行(top=16) 同属 band0，
+ * 三组窗口列宽 8+13+14 > 31，且 12px 字跨列时只按 col/col^16 翻半区，
+ * grid_tile_find_free 找不到槽就回退 t0，直接覆盖钱包的 0x37/0x3b
+ * （帧 021 钱包 152833元 花成 ×/1）。这里按屏幕格 (x,y) 持久分配独立
+ * tile pair：同一格重绘复用同一 pair（共享列像素合成不变），不同窗口
+ * 不同格不再共用折叠后的 band 槽。
+ *
+ * 槽池 240 对 0x008..0x1E7；表 512×4B 落 EWRAM 0x0203E100（产品构建
+ * GRID_DIAG 关闭时该区空置，0x0203FC00 起是本文件窗口注册表）。
+ * 分配前扫描已启用 BG 的 tilemap，避开它们引用的 tile（含 BG 地图自身区）。
+ * ===================================================================== */
+#define CELL_KEY_BASE 0x0203E100u
+#define CELL_TABLE_N  512u
+#define CELL_PAIRS    240u
+#define CELL_OWNED    0x80000000u
+#define CELL_KMASK    0x7FFFFFFFu
+
+static uint16_t cell_pair_tile(unsigned j)
+{
+    return (uint16_t)(0x008u + 2u * j);
+}
+
+static void cell_bg_used(uint32_t *used)
+{
+    unsigned i, n, dc = *(const volatile uint16_t *)(uintptr_t)0x04000000u;
+
+    for (i = 0u; i < 64u; ++i)
+        used[i] = 0u;
+    for (n = 0u; n < 4u; ++n) {
+        unsigned cnt, cb, sb, sz, bytes, count;
+        uint32_t mb;
+        const volatile uint16_t *m;
+
+        if (!(dc & (1u << (8u + n))))
+            continue;
+        cnt = *(const volatile uint16_t *)(uintptr_t)(0x04000008u + 2u * n);
+        cb = (cnt >> 2) & 3u;
+        sb = (cnt >> 8) & 0x1Fu;
+        sz = (cnt >> 14) & 3u;
+        bytes = (sz == 3u) ? 0x2000u : (sz ? 0x1000u : 0x800u);
+        count = bytes >> 1;
+        mb = 0x06000000u + sb * 0x800u;
+        m = (const volatile uint16_t *)(uintptr_t)mb;
+        for (i = 0u; i < count; ++i) {
+            unsigned g = (cb * 512u + (m[i] & 0x3FFu)) & 0x7FFu;
+
+            used[g >> 5] |= 1u << (g & 31u);
+        }
+        for (i = (mb - 0x06000000u) >> 5;
+             i < ((mb - 0x06000000u) + bytes) >> 5; ++i)
+            if (i < 2048u)
+                used[i >> 5] |= 1u << (i & 31u);
+    }
+}
+
+static int cell_pair_free(const uint32_t *used, uint32_t base, uint16_t t)
+{
+    unsigned g = ((base - 0x06000000u) >> 5) + t;
+
+    if (g + 1u >= 2048u)
+        return 0;
+    if (used[g >> 5] & (1u << (g & 31u)))
+        return 0;
+    if (used[(g + 1u) >> 5] & (1u << ((g + 1u) & 31u)))
+        return 0;
+    return 1;
+}
+
+/* charBase=1 固定字模块：PocketName 80..87/90..97、状态文本 AB..C9、状态图标 18C..1A7 */
+static int cell_tile_reserved(unsigned t)
+{
+    return (t >= 0x80u && t <= 0x87u) || (t >= 0x90u && t <= 0x97u)
+        || (t >= 0xABu && t <= 0xC9u) || (t >= 0x18Cu && t <= 0x1A7u);
+}
+
+static int cell_pair_reserved(uint32_t base, uint16_t t)
+{
+    if (base != 0x06004000u)
+        return 0;
+    return cell_tile_reserved(t) || cell_tile_reserved((unsigned)t + 1u);
+}
+
+static int cell_pair_blank(uint32_t base, uint16_t t)
+{
+    const volatile uint32_t *p =
+        (const volatile uint32_t *)(uintptr_t)(base + 32u * t);
+    unsigned i;
+
+    for (i = 0u; i < 16u; ++i)
+        if (p[i] != 0u)
+            return 0;
+    return 1;
+}
+
+uint16_t TextTile_Cell(TextPrinter *win, unsigned x, unsigned y)
+{
+    const uint8_t *tpl = win_template(win);
+    const uint16_t *map;
+    uint32_t base;
+    volatile uint32_t *k = (volatile uint32_t *)(uintptr_t)CELL_KEY_BASE;
+    unsigned wl = ((unsigned)(uintptr_t)win >> 2) & 0xFFFFFu;
+    unsigned key = ((wl << 10) | ((x & 31u) << 5) | (y & 31u)) + 1u;
+    unsigned pass, i, j;
+    int have_used = 0;
+    uint32_t bg_used[64];
+
+    if (!tpl)
+        return 0xFFFFu;
+    base = win_u32(tpl, TPL_TILE_DATA);
+    if (base == 0u)
+        return 0xFFFFu;
+    map = (const uint16_t *)(uintptr_t)win_u32(tpl, TPL_TILEMAP);
+
+    for (pass = 0u; pass < 3u; ++pass) {
+        j = (key * 2654435761u) >> 23;
+        for (i = 0u; i < CELL_TABLE_N; ++i) {
+            if (j < CELL_PAIRS) {
+                unsigned v = k[j], owned = (v != 0u), t = cell_pair_tile(j);
+
+                if ((v & CELL_KMASK) == key)
+                    return t;
+                if (v == 0u || v == CELL_OWNED) {
+                    if (!have_used) {
+                        cell_bg_used(bg_used);
+                        have_used = 1;
+                    }
+                    if (cell_pair_free(bg_used, base, t)
+                        && !cell_pair_reserved(base, t)
+                        && (owned || base != 0x06004000u
+                            || cell_pair_blank(base, t))) {
+                        k[j] = key | CELL_OWNED;
+                        return t;
+                    }
+                }
+            }
+            j = (j + 1u) & (CELL_TABLE_N - 1u);
+        }
+        if (pass == 0u && map) {
+            uint32_t used[32];
+            unsigned yy, xx;
+
+            for (i = 0u; i < 32u; ++i)
+                used[i] = 0u;
+            for (yy = 0u; yy < 20u; ++yy)
+                for (xx = 0u; xx < 32u; ++xx) {
+                    unsigned e = map[yy * 32u + xx] & 0x3FFu;
+
+                    used[e >> 5] |= 1u << (e & 31u);
+                }
+            for (i = 0u; i < CELL_PAIRS; ++i) {
+                unsigned v = k[i], t;
+
+                if ((v & CELL_KMASK) == 0u)
+                    continue;
+                t = cell_pair_tile(i);
+                if (!(used[t >> 5] & (1u << (t & 31u)))
+                    && !(used[(t + 1u) >> 5] & (1u << ((t + 1u) & 31u))))
+                    k[i] = CELL_OWNED;
+            }
+        } else if (pass == 1u) {
+            for (i = 0u; i < CELL_PAIRS; ++i)
+                if (k[i] != 0u)
+                    k[i] = CELL_OWNED;
+        }
+    }
+    if (!have_used)
+        cell_bg_used(bg_used);
+    for (i = 0u; i < CELL_PAIRS; ++i) {
+        unsigned v = k[i], t = cell_pair_tile(i);
+
+        if ((v == 0u || v == CELL_OWNED)
+            && cell_pair_free(bg_used, base, t)
+            && !cell_pair_reserved(base, t)
+            && (v == CELL_OWNED || base != 0x06004000u
+                || cell_pair_blank(base, t))) {
+            k[i] = key | CELL_OWNED;
+            return t;
+        }
+    }
+    for (i = 0u; i < CELL_PAIRS; ++i) {
+        unsigned v = k[i], t = cell_pair_tile(i);
+
+        if (v == CELL_OWNED
+            && cell_pair_free(bg_used, base, t)
+            && !cell_pair_reserved(base, t)) {
+            k[i] = key | CELL_OWNED;
+            return t;
+        }
+    }
+    j = (key * 2654435761u) >> 23;
+    while (cell_pair_reserved(base, cell_pair_tile(j)))
+        j = (j + 1u >= CELL_PAIRS) ? 0u : j + 1u;
+    k[j] = key | CELL_OWNED;
+    return cell_pair_tile(j);
+}
+
+/* =====================================================================
  * §9 导出：解析本字真正要写的 tile
  * ===================================================================== */
 uint16_t TextTile_Resolve(TextPrinter *win, unsigned col, unsigned ncols)

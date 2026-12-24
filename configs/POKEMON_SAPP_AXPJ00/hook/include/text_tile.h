@@ -20,6 +20,11 @@
 /* 返回本列最终落址 tile 号（不含 32*n 的字节换算）。 */
 uint16_t TextTile_Resolve(TextPrinter *win, unsigned col, unsigned ncols);
 
+/* tm1 屏幕格 (x=map 列, y=cursor tile 行) 的持久 tile 对分配：同一窗同一格
+ * 重绘返回同一 pair；不同格/窗口按 map 占用与表所有权分配空闲 pair。
+ * 仅供 grid_emit_tm1 使用（注入式落址优先，仍走 TextTile_Resolve）。 */
+uint16_t TextTile_Cell(TextPrinter *win, unsigned x, unsigned y);
+
 /* 登记/刷新一个活跃文本窗口（按 win 指针去重）。 */
 void TextTile_Register(TextPrinter *win);
 

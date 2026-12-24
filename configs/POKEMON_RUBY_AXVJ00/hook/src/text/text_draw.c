@@ -565,30 +565,57 @@ static void grid_emit_tm0(TextPrinter *win, GridTarget *t,
     win_set_u16(win, WIN_TILE_OFFSET, (uint16_t)(to + 2u * ncols));
 }
 
-/* tm1：TextTile_Resolve 落址 + tilemap 表项。 */
+/* tm1：注入式走旧 Resolve；其余按屏幕格 (win, col, ty) 持久分配 tile pair。
+ * ARCH: 根因=旧 tm1 把屏幕行折叠成 band=(row&7) 固定 31 列池，多个窗口同 band 并发
+ * （商店帧 021 钱包+对话框第二行+背包第 8 行 8+13+14>31 列）时翻列槽冲突，grid_tile_find_free
+ * 失败后回退 t0 覆盖钱包 0x37/0x3b；已修根因=TextTile_Cell 按屏幕格持久分配独立 pair 并存
+ * EWRAM 槽表，避开所有启用 BG tilemap 引用槽。 */
 static void grid_emit_tm1(TextPrinter *win, GridTarget *t,
                           const uint8_t *p0, const uint8_t *p1,
                           unsigned ncols, unsigned delta, unsigned phase,
                           unsigned width_px, unsigned adv_px)
 {
-    uint16_t t0 = TextTile_Resolve(win, t->col, ncols);
     unsigned c;
-    unsigned limit = TextTile_InjectActive() ? GRID_TILE_BITS : GRID_TILE_LIMIT;
+    unsigned ty;
 
     (void)phase;
     (void)width_px;
     (void)adv_px;
-    if ((unsigned)t0 + 2u * (ncols - 1u) + 2u > limit) {
+    if (TextTile_InjectActive()) {
+        uint16_t t0 = TextTile_Resolve(win, t->col, ncols);
+        unsigned limit = GRID_TILE_BITS;
+
+        if ((unsigned)t0 + 2u * (ncols - 1u) + 2u > limit) {
+            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+            return;
+        }
+        grid_pair_store(p0, t->base + 32u * t0);
+        if (ncols > 1u)
+            grid_pair_store(p1, t->base + 32u * (t0 + 2u));
+        for (c = 0u; c < ncols; ++c) {
+            win_set_u8(win, WIN_CURSOR_TILE_X,
+                       (uint8_t)(t->col + c - t->cx));
+            UpdateTilemap_PreserveCursorX(win,
+                (uint16_t)(t0 + 2u * c), (uint16_t)(t0 + 2u * c + 1u));
+        }
         win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
         return;
     }
-    grid_pair_store(p0, t->base + 32u * t0);
-    if (ncols > 1u)
-        grid_pair_store(p1, t->base + 32u * (t0 + 2u));
+
+    ty = (unsigned)win_u8(win, WIN_CURSOR_Y)
+       + (unsigned)win_u8(win, WIN_CURSOR_TILE_Y);
     for (c = 0u; c < ncols; ++c) {
-        win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->col + c - t->cx));
-        UpdateTilemap_PreserveCursorX(win,
-            (uint16_t)(t0 + 2u * c), (uint16_t)(t0 + 2u * c + 1u));
+        uint16_t tp = TextTile_Cell(win, t->col + c, ty);
+        const uint8_t *src = (c == 0u) ? p0 : p1;
+
+        if (tp == 0xFFFFu || (unsigned)tp + 1u >= GRID_TILE_BITS) {
+            win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
+            return;
+        }
+        grid_pair_store(src, t->base + 32u * tp);
+        win_set_u8(win, WIN_CURSOR_TILE_X,
+                   (uint8_t)(t->col + c - t->cx));
+        UpdateTilemap_PreserveCursorX(win, tp, (uint16_t)(tp + 1u));
     }
     win_set_u8(win, WIN_CURSOR_TILE_X, (uint8_t)(t->rel + delta));
 }
