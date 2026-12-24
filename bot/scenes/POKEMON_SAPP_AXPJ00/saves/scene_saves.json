@@ -19,7 +19,8 @@
     "safari_zone": "2026-12-22 修正：同步 Ruby 改用独立 safari_zone.sav（从用户 all 存档复制），走真实付费入园→草地→甜甜香气遇敌，不再使用 story_sync_pc_warp / api.warp / pokecart / gRngValue 钉值。",
     "safari_zone.sav": "2026-12-21 由用户 all 存档（SHA256 444c0e37…，与 Ruby 通用）原样复制；位于 Route121_SafariZoneEntrance 23:0 (9,4) 付费口前，队伍 6 只、第 6 只带甜甜香气。",
     "MauvilleCity_Mart_3-3.sav": "2026-12-23 复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/MauvilleCity_Mart_3-3.sav（SHA befadb7c…，10:7 (3,3) 紫堇市商店真商店档）；用于共享 shop 场景的 Sapphire 购买流程对照。",
-    "master_ball_catch_pc.sav": "2026-12-22 复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/master_ball_catch_pc.sav（用户 all 存档副本，SHA256 ee8536489bded7ecf2632732a77d70636b24c72ee583b948e086793846967267；Route121 0:36 (42,12) 草地，队伍 6 只第 6 只 Lv13 带甜甜香气，背包精灵球口袋第 1 格为大师球）；蓝宝石版场景不写敌方 BattleMon，只固定遇敌表物种/等级。"
+    "master_ball_catch_pc.sav": "2026-12-22 复制自 bot/scenes/POKEMON_RUBY_AXVJ00/saves/master_ball_catch_pc.sav（用户 all 存档副本，SHA256 ee8536489bded7ecf2632732a77d70636b24c72ee583b948e086793846967267；Route121 0:36 (42,12) 草地，队伍 6 只第 6 只 Lv13 带甜甜香气，背包精灵球口袋第 1 格为大师球）；蓝宝石版场景不写敌方 BattleMon，只固定遇敌表物种/等级。",
+    "exp_share_use.sav": "2026-12-24 由 Sapphire MauvilleCity_Mart_3-3.sav 原样复制（室内紫堇商店，SHA256 befadb7cefe1530ab4ed12e67c32fdfd5739888e5f740286fabc04314dc90c18，道具口袋第 1 格学习装置 ×2）。用于学习装置「使用」两页说明与句末半字回归。"
   },
   "scenes": {
     "story_sync_mauville_boy": "story_sync_pc_warp.sav",
@@ -37,6 +38,7 @@
     "gamecorner_slots": "story_sync_pc_warp.sav",
     "all_save_sweep": "dex_search.sav",
     "overworld_sweep": "summary_status_icons.sav",
-    "newgame_sweep": "intro_story_to_truck.sav"
+    "newgame_sweep": "intro_story_to_truck.sav",
+    "exp_share_use": "exp_share_use.sav"
   }
 }
