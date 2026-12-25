@@ -30,12 +30,12 @@ local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")
 local api = L.new()
 
 -- 遇敌表按运行侧区分（origin 与产物布局不同）
-local WILD
-if os.getenv("BOT_SIDE") == "origin" then
-    WILD = tonumber(os.getenv("BOT_WILD_TABLE") or "") or 0x0839C838
-else
-    WILD = tonumber(os.getenv("BOT_WILD_TABLE") or "") or 0x083786D0
-end
+-- 2026-12-25：当前流水线 origin/translated 两侧都是日版布局，Route110 land 表
+-- 都在 0x083786D0；旧代码把 origin 当美版写 0x0839C838 是过时假设。
+-- 需要美版布局时用 BOT_WILD_TABLE=0x0839C838 覆盖。
+local PROFILE = os.getenv("BOT_PROFILE") or ""
+local WILD = tonumber(os.getenv("BOT_WILD_TABLE") or "") or
+             ((PROFILE:match("_us$") and 0x0839C838) or 0x083786D0)
 local SPECIES = tonumber(os.getenv("BOT_SPECIES") or "") or 354   -- 负电拍拍
 local LEVEL   = tonumber(os.getenv("BOT_LEVEL") or "") or 25
 

@@ -11,8 +11,11 @@
 --   ChooseWildMonIndex_Land() = Random()%100 分 12 档 → 返回 0..11
 --   ⇒ 12 槽同物种时，**无论 RNG 落哪档结果都一样**，随机性被消灭而非追逐。
 --
---   ⚠ 前提：origin 与 translated 两侧 ROM 都要打同一份补丁，
+--   ⚠ 旧前提：origin 与 translated 两侧 ROM 都要打同一份补丁，
 --     否则一侧仍是混合表、另一侧固定，对照不成立。
+--   ★ 2026-12-25 起：标准流水线不改 ROM，改用场景内 api.pokecart 运行时把
+--     Route110 12 槽统一写成 354 Lv13（原表 354 槽等级）；不再需要
+--     work/_fixtest/*_n354.gba。下方旧用法仅保留作历史参考。
 --
 -- 【操作路线】（_probe_scent 实测确认）
 --   野外 → START → 第2项「ポケモン」→ A → 队伍列表
@@ -28,8 +31,22 @@ local L = dofile((os.getenv("BOT_ROOT") or "."):gsub("\\", "/"):gsub("/+$", "")
                  .. "/scenes/" .. os.getenv("BOT_GAME_ID") .. "/_lib.lua")
 local api = L.new()
 
+-- 2026-12-25：标准流水线用未改动的 origin/translated ROM，旧做法依赖预先
+-- 打好 species=354 补丁的 ROM 副本（work/_fixtest/*_n354.gba），否则两侧随机
+-- 遇到不同野生（实测 origin ゴクリン Lv12 / translated 负电拍拍 Lv13）。
+-- 改为运行时 pokecart 把 Route110 land 12 槽统一为 354、Lv13（原表 354 槽等级）。
+local WILD = 0x083786D0
+local SPECIES = tonumber(os.getenv("BOT_SPECIES") or "") or 354
+local LEVEL   = tonumber(os.getenv("BOT_LEVEL") or "") or 13
+local word = (SPECIES << 16) | ((LEVEL & 0xFF) << 8) | (LEVEL & 0xFF)
+local cells = {}
+for i = 0, 11 do
+    cells[#cells + 1] = { addr = WILD + i * 4, width = 4, value = word, note = "s" .. i }
+end
+
 L.preamble(api)
 api.shot("sc_ov")
+api.pokecart(cells)
 
 -- ① 进宝可梦菜单
 L.open_menu_at(api, L.MENU.POKEMON)

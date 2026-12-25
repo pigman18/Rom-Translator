@@ -27,7 +27,8 @@ PY = sys.executable
 IMAGE_SOURCES = ("jp", "jp-zh")
 
 
-def build_one(scene: str, run_dir: Path, out_root: Path) -> dict:
+def build_one(scene: str, run_dir: Path, out_root: Path,
+              dedup_layers: str = "text") -> dict:
     out = out_root / f"{scene}.png"
     res = {"scene": scene, "run_dir": str(run_dir), "out": None, "errors": []}
     missing = [sid for sid in IMAGE_SOURCES if not (run_dir / sid).is_dir()]
@@ -39,6 +40,7 @@ def build_one(scene: str, run_dir: Path, out_root: Path) -> dict:
         "--source", f"jp={run_dir / IMAGE_SOURCES[0]}",
         "--source", f"jp-zh={run_dir / IMAGE_SOURCES[1]}",
         "--manifest", str(run_dir / "manifest.json"),
+        "--dedup-layers", dedup_layers,
         "--out", str(out),
     ]
     p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
@@ -59,7 +61,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs-json", required=True)
     ap.add_argument("--game", required=True)
-    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--dedup-layers", default="text",
+                    help="传给 build_multisource_sheet.py 的按层去重（默认 text）")
     ap.add_argument("--scenes", nargs="*", default=None)
     args = ap.parse_args()
 
@@ -78,7 +82,8 @@ def main() -> int:
 
     results = []
     with cf.ThreadPoolExecutor(max_workers=args.jobs) as ex:
-        futs = {ex.submit(build_one, sc, rd, out_root): sc for sc, rd in items}
+        futs = {ex.submit(build_one, sc, rd, out_root, args.dedup_layers): sc
+                for sc, rd in items}
         for fut in cf.as_completed(futs):
             r = fut.result()
             results.append(r)

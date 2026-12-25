@@ -7,7 +7,7 @@
   - 对应 PNG（translated/ 与 origin/）
 
 规则：
-  1. 只取 shot 关键帧：translated 目录存在 NNN.vram.bin（burst 帧是 png-only）。
+  1. 只取 shot 关键帧：按名称识别（多帧序列以 _NN 结尾；2026-12-25 起 burst 也全量 dump，不能再靠 png-only 区分）。
   2. 跳过 settled==0（超时强拍的过渡帧）。
   3. translated 与 origin 像素完全一致 ⇒ 无翻译变化（纯地图/图形），不算效果图。
   4. 全局 md5 完全去重；同场景内近重复（差异 < 0.4% 像素且差异框很小）合并为一簇，
@@ -46,7 +46,8 @@ def load_csv(p: Path):
 
 
 def load_shot_seqs(log_path: Path):
-    """从 scene.log 解析 shot 帧序号：带 dumps 的 shot 行没有 'png-only'，burst 帧行尾有 'png-only'。"""
+    """从 scene.log 解析 shot 帧序号：2026-12-25 起 burst/capture_until 也全量 dump，
+    多帧序列按名称 `_NN` 后缀识别，排除它们后剩下的是单帧 shot 关键帧。"""
     import re
     out = set()
     if not log_path.is_file():
@@ -54,7 +55,7 @@ def load_shot_seqs(log_path: Path):
     pat = re.compile(r"\[SHOT (\d+)\] name=(\S+)")
     for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
         m = pat.search(line)
-        if m and "png-only" not in line:
+        if m and not re.search(r"_\d{2}$", m.group(2)):
             out.add(int(m.group(1)))
     return out
 

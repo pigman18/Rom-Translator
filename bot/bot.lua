@@ -304,10 +304,9 @@ for i, st in ipairs(STEPS) do
         --   n     = 拍几张
         --   every = 每张间隔多少帧（默认 1 = 逐帧）
         --   name  = 帧名前缀，实际落盘为 <prefix>_01、<prefix>_02 …
-        --   dumps = 默认 false，只写 PNG。
-        --     全量 dump 每帧 ~385KB（vram96K+ram288K+…），连续 30 帧
-        --     就是 11MB；而 burst 的用途是看画面演进，不是逐帧做
-        --     tile 级分析。需要 dump 的关键帧仍旧单用 shot。
+        --   dumps = 默认 true（2026-12-25 起场景全量 dump）。
+        --     每帧落五件套 ~385KB（vram96K+ram288K+pal/io/oam）；仍可通过
+        --     dumps = false 显式关掉，但正式场景不再使用。
         if type(st.n) ~= "number" or st.n < 1 then
             stop(1, string.format("[ERR] burst step %d needs n>=1", i))
         end
@@ -316,6 +315,9 @@ for i, st in ipairs(STEPS) do
         end
         if st.nosettle ~= nil and type(st.nosettle) ~= "boolean" then
             stop(1, string.format("[ERR] burst step %d bad nosettle", i))
+        end
+        if st.dumps ~= nil and type(st.dumps) ~= "boolean" then
+            stop(1, string.format("[ERR] burst step %d bad dumps", i))
         end
         if type(st.name) ~= "string" or not safe_id(st.name) then
             stop(1, string.format("[ERR] burst step %d needs a safe name prefix", i))
@@ -1099,10 +1101,11 @@ local BURST_N     = 0      -- 本次总共几张
 local BURST_EVERY = 1      -- 每张间隔帧数
 local BURST_NEXT  = 0      -- 下一张的帧号
 local BURST_NAME  = ""     -- 帧名前缀
+local BURST_DUMPS = true   -- 2026-12-25 起 burst 默认落全量五件套
 
 -- ok = 截图前是否真的稳定（严格或宽松都算稳定；false = 超时强拍的过渡帧）
 -- name_override：burst 用的帧名（<prefix>_01 …）；nil = 用 step 的 name
--- with_dumps：是否落 vram/pal/io/ram/oam 五件套（burst 关掉，见步骤校验注释）
+-- with_dumps：是否落 vram/pal/io/ram/oam 五件套（2026-12-25 起全量采集默认 true）
 local function snapshot(fr, st, stable_n, ok, name_override, with_dumps)
     SEQ = SEQ + 1
     local name = name_override or st.name or "shot"
@@ -1846,7 +1849,7 @@ local function capture_until_step(fr)
         if CAP_COUNT < CAP_MAX then
             CAP_COUNT = CAP_COUNT + 1
             local nm = string.format("%s_%02d", CAP_NAME, CAP_COUNT)
-            snapshot(fr, { name = CAP_NAME }, 6, true, nm, false)
+            snapshot(fr, { name = CAP_NAME }, 6, true, nm, true)
             log(string.format("[CAP] f=%d name=%s state=%d idx=%d txt=%s",
                               fr, nm, state, idx, hexs(sig, #sig)))
         else
@@ -2177,7 +2180,7 @@ local function burst_step(fr)
 
     local i = BURST_N - BURST_LEFT + 1
     snapshot(fr, { name = BURST_NAME }, S.stable, true,
-             string.format("%s_%02d", BURST_NAME, i), false)
+             string.format("%s_%02d", BURST_NAME, i), BURST_DUMPS)
 
     BURST_LEFT = BURST_LEFT - 1
     BURST_NEXT = fr + BURST_EVERY
@@ -2447,8 +2450,10 @@ local cb_keys = function()
             BURST_EVERY = st.every or 1
             BURST_NEXT  = fr
             BURST_NAME  = st.name
-            log(string.format("[BURST] start name=%s n=%d every=%d f=%d",
-                              BURST_NAME, BURST_N, BURST_EVERY, fr))
+            BURST_DUMPS = (st.dumps ~= false)
+            log(string.format("[BURST] start name=%s n=%d every=%d f=%d dumps=%s",
+                              BURST_NAME, BURST_N, BURST_EVERY, fr,
+                              BURST_DUMPS and "true" or "false"))
             if not burst_step(fr) then advance(fr) end
             return
         elseif st.act == "talk" then

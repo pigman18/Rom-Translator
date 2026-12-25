@@ -91,6 +91,33 @@ def shoots_root(game: str) -> Path:
     return ROOT / "work" / game / "bot"
 
 
+STAMP_RE = re.compile(r"^\d{8}T\d{6}_\d{6}$")
+
+
+def prune_scene_versions(scene_root: Path, current: Path, keep: int) -> list[str]:
+    """每个场景默认只保留最近 keep 个版本（含本次 current）。
+
+    只清理形如 YYYYmmddTHHMMSS_ffffff 的采集目录，不碰其它文件；
+    keep <= 0 表示不清理。返回被删目录名。
+    """
+    if keep <= 0 or not scene_root.is_dir():
+        return []
+    dirs = [p for p in scene_root.iterdir()
+            if p.is_dir() and STAMP_RE.match(p.name)]
+    others = sorted((p for p in dirs if p.name != current.name),
+                    key=lambda p: p.name, reverse=True)
+    # 当前版本永远保留；其余按时间倒序保留前 keep-1 个
+    keep_others = set(p.name for p in others[:max(0, keep - 1)])
+    removed = []
+    for d in dirs:
+        if d.name == current.name:
+            continue
+        if d.name not in keep_others:
+            shutil.rmtree(d, ignore_errors=True)
+            removed.append(d.name)
+    return removed
+
+
 def find_mgba() -> Path | None:
     # 0) 仓库内单文件（首选，dev 版带 Lua 脚本支持）
     single = ROOT / "emus" / "mGBA" / "mGBA.exe"
@@ -470,6 +497,8 @@ def main() -> int:
                     help="跳过读档证明闸门（仅用于不采集对照的诊断场景）")
     ap.add_argument("--keep-sav", action="store_true",
                     help="把运行结束后的 run.sav 保留到 <source_id>/final.sav")
+    ap.add_argument("--keep-versions", type=int, default=10, metavar="N",
+                    help="每个场景默认只保留最近 N 个采集版本（含本次；默认 10；<=0 不清理）")
     ap.add_argument("--timeout", type=int, default=900, help="单个来源模拟器超时（秒）")
     ap.add_argument("--gdb", dest="gdb_points", default=None, metavar="点[,点]",
                     help="GDB 探针点名（逗号分隔），命中落 <source_id>/gdb_probe.log")
@@ -688,6 +717,10 @@ def main() -> int:
     n = len(manifest["pairs"])
     print(f"[bot] {n} frame-aligned pairs: {run_dir / 'manifest.json'}")
     print("[bot] capture only — review with bot/SKILL.md (no verify.py)")
+    removed = prune_scene_versions(run_dir.parent, run_dir, args.keep_versions)
+    if removed:
+        print(f"[bot] 版本保留 keep={args.keep_versions}: 删除旧版本 {len(removed)} 个 "
+              f"({', '.join(removed[:3])}{' ...' if len(removed) > 3 else ''})")
     return 0 if n else 1
 
 if __name__ == "__main__":

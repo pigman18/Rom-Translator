@@ -379,7 +379,7 @@ G 类的「通信进化」（`CB2_TradeEvolutionSceneLoadGraphics` 等 3 个调�
 
 | 动作 | 作用 | 用法 | 关键约束 |
 |---|---|---|---|
-| `burst(prefix, n, every)` | **多帧连续采集** | `api.burst("bt_menu", 20, 8)` | 只出 PNG（全量 dump 每帧 385KB），落名 `<prefix>_01..NN` |
+| `burst(prefix, n, every)` | **多帧连续采集** | `api.burst("bt_menu", 20, 8)` | 2026-12-25 起默认全量 dump（每帧约 385KB），落名 `<prefix>_01..NN` |
 | `poke(writes)` | **金手指：写实时内存** | `api.poke{ {addr=0x03004818, width=4, value=0xAAAA} }` | **必须在 prove 之后**（顺序铁律）；写后自动复核读回值 |
 | `hunt{dir,x,y,steps}` | **遇敌搜捕**：逐格走，`DISPCNT≠0x7F60` 立刻停 | `api.hunt{ dir="DOWN", steps=40 }` | 撞墙自动掉头；走满没遇到会记 `gave-up`，由后续 `await` 判定 |
 

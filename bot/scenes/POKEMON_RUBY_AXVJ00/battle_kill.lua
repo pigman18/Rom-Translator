@@ -40,12 +40,12 @@ local api = L.new()
 --   美版汉化 ROM 的 land 表在 0x0839C838，产物在 0x083786D0，
 --   两者字节内容完全相同（12 槽 × 4B），只是 ROM 布局不同。
 --   BOT_SIDE：origin=美版、translated=我们的产物
-local WILD
-if os.getenv("BOT_SIDE") == "origin" then
-    WILD = tonumber(os.getenv("BOT_WILD_TABLE") or "") or 0x0839C838
-else
-    WILD = tonumber(os.getenv("BOT_WILD_TABLE") or "") or 0x083786D0
-end
+-- 2026-12-25：当前流水线 origin/translated 两侧都是日版布局，Route110 land 表
+-- 都在 0x083786D0；旧代码把 origin 当美版写 0x0839C838 是过时假设。
+-- 需要美版布局时用 BOT_WILD_TABLE=0x0839C838 覆盖。
+local PROFILE = os.getenv("BOT_PROFILE") or ""
+local WILD = tonumber(os.getenv("BOT_WILD_TABLE") or "") or
+             ((PROFILE:match("_us$") and 0x0839C838) or 0x083786D0)
 local SPECIES  = tonumber(os.getenv("BOT_SPECIES") or "") or 354
 -- ★ 2026-11-27：等级从 25 降到 2。
 --   Lv25 时对手会先手「アンコール」(再来一次)+电系麻痹，

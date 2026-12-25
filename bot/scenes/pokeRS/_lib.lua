@@ -116,9 +116,8 @@ function M.new()
         --   用途：单张 shot 只能证明「某个定型帧长这样」，证明不了过程连续。
         --   战斗转场、血条递减、逐字打印、菜单逐项高亮都必须看连续帧。
         --   落盘名：<prefix>_01.png、<prefix>_02.png …
-        --   ⚠ 只出 PNG（不出 vram/ram 五件套）：全量 dump 每帧 ~385KB，
-        --     连续 30 帧就 11MB，而 burst 是用来看画面演进的，不是逐帧做
-        --     tile 级分析。需要 dump 的关键帧仍旧单用 shot。
+        --   ★ 2026-12-25 起默认全量 dump（vram/pal/io/ram/oam 五件套），
+        --     便于所有帧做图层分离/按层去重；单帧约 385KB，注意磁盘与保留版本数。
         burst = function(prefix, n, every, nosettle)
             S[#S + 1] = { act = "burst", n = n or 10, every = every or 1,
                           name = prefix, nosettle = nosettle or false }
@@ -455,6 +454,20 @@ function M.browse_start_menu(api, prefix)
         api.shot(string.format("%s_%d", prefix, i + 1))
     end
     return api
+end
+
+-- 运行时把某地图 land 遇敌表 12 槽统一成同一 species/level（api.pokecart）。
+-- 用途：标准流水线用未改 ROM，origin/translated 若靠钉 RNG + 步行 hunt，两侧
+-- 会随机遇到不同野宠（实测 2026-12-25 battle_full 等 6 个场景）；统一 12 槽后
+-- 无论 RNG 落哪档都是同一只。table_addr 用 `fix_encounter.py probe --map G:N` 查。
+function M.fix_land_encounters(api, table_addr, species, level)
+    local word = (species << 16) | ((level & 0xFF) << 8) | (level & 0xFF)
+    local cells = {}
+    for i = 0, 11 do
+        cells[#cells + 1] = { addr = table_addr + i * 4, width = 4,
+                              value = word, note = "wild" .. i }
+    end
+    api.pokecart(cells)
 end
 
 return M

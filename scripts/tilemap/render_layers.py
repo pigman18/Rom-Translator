@@ -25,7 +25,7 @@ bot 的合成截图会把 BG0 文字、BG1/BG2 框、BG3 卡片叠在一起；
 
 ## 约定 / 注意
 
-- 必须是有五件套 dump 的帧（`api.shot` 帧）；`burst` 只有 PNG，没有 vram.bin。
+- 必须是有五件套 dump 的帧；2026-12-25 起场景所有帧默认全量 dump（旧 run 的 burst 帧仍无 vram.bin）。
 - 默认滚动按 0 处理（菜单/摘要通常为 0）；`--scroll io` 读 BGxHOFS/VOFS。
   某些 bot io dump 的滚动寄存器是模拟器回读值，未必可信，异常时先用默认 0。
 - 透明像素（调色板 index 0）填 `--bg`（默认黑）。
@@ -93,7 +93,7 @@ def load_dumps(side_dir: Path, frame: str):
     missing = [str(p) for p in paths.values() if not p.is_file()]
     if missing:
         raise SystemExit(
-            "缺 dump 文件（该帧必须有 shot 五件套，burst 没有）：\n  "
+            "缺 dump 文件（该帧没有五件套；旧 run 的 burst 帧可能只有 PNG）：\n  "
             + "\n  ".join(missing)
         )
     vram = paths["vram"].read_bytes()
@@ -205,7 +205,7 @@ def render_oam(vram: bytes, pal: bytes, io: bytes, oam: bytes,
     out[..., 3] = 0 if alpha else 255
     drawn = 0
     if not oam:
-        print("[oam] 没有 oam.bin（burst 帧无五件套）")
+        print("[oam] 没有 oam.bin（旧 run 的 burst 帧可能无五件套）")
         return out
     for i in range(min(len(oam) // 8, 128)):
         a0, a1, a2 = struct.unpack_from("<HHH", oam, i * 8)

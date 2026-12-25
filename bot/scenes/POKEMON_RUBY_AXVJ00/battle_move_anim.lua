@@ -56,6 +56,9 @@ local SPECIES_FIXED = 288          -- Zigzagoon：Route118 常见，两侧都写
 
 L.preamble(api)
 api.shot("ov_overworld")
+-- 2026-12-25：标准流水线未改 ROM，运行时固定 Route118 land 表（0x08378A44）
+-- 12 槽 = 蛇纹熊 288 Lv24，避免 origin/translated 随机遇到不同野宠。
+L.fix_land_encounters(api, 0x08378A44, 288, 24)
 
 api.hunt{ dir = "DOWN", x = 68, y = 7, steps = 40, timeout = 120 }
 api.await{ any_of = { 0x0000, 0xBF40 }, timeout = 900, tag = "battle" }

@@ -26,6 +26,9 @@ local api = L.new()
 local ADDR_RNG = 0x03004818
 
 L.preamble(api)
+-- 2026-12-25：标准流水线未改 ROM，运行时固定 Route118 land 表（0x08378A44）
+-- 12 槽 = 蛇纹熊 288 Lv24，避免 origin/translated 随机遇到不同野宠。
+L.fix_land_encounters(api, 0x08378A44, 288, 24)
 api.shot("ov_overworld")
 
 -- ── 确定性遇敌 ─────────────────────────────────────────────────────────────

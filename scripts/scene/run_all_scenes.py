@@ -4,7 +4,7 @@
 用法：
     python scripts/scene/run_all_scenes.py                 # 跑全部正式场景
     python scripts/scene/run_all_scenes.py bag dex shop    # 只跑指定场景
-    python scripts/scene/run_all_scenes.py --jobs 6        # 并发数（默认 4）
+    python scripts/scene/run_all_scenes.py --jobs 4        # 并发数（默认 2）
     python scripts/scene/run_all_scenes.py --include-probe # 含 _probe 诊断场景
     python scripts/scene/run_all_scenes.py --skip-done     # 跳过本次 ROM SHA 已跑成功的场景
 
@@ -45,10 +45,32 @@ TOOLS = {
 }
 
 
+def profile_for_game(game: str) -> str:
+    """流水线默认来源 jp / jp-zh 对应的 profile（US 参考场景不在默认批量内）。"""
+    if game == "POKEMON_RUBY_AXVJ00":
+        return "ruby_jp"
+    if game == "POKEMON_SAPP_AXPJ00":
+        return "sapphire_jp"
+    return ""
+
+
+def script_supports_profile(script: Path, profile: str) -> bool:
+    """静态检查 pokeRS 场景的 games 声明；无声明或 all 视为支持。"""
+    if not profile:
+        return True
+    text = script.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"games\s*=\s*\{([^}]*)\}", text)
+    if not m:
+        return True
+    keys = set(re.findall(r"([A-Za-z_]\w*)\s*=", m.group(1)))
+    return not keys or "all" in keys or profile in keys
+
+
 def scene_list(include_probe: bool, include_tools: bool = False):
     p = ROOT / "bot" / "scenes" / GAME / "saves" / "scene_saves.json"
     m = json.loads(p.read_text(encoding="utf-8"))
     names = list((m.get("scenes") or {}).keys())
+    profile = profile_for_game(GAME)
     out = []
     for n in names:
         if not include_probe and n.startswith("_"):
@@ -59,6 +81,9 @@ def scene_list(include_probe: bool, include_tools: bool = False):
         if not script.is_file():
             script = ROOT / "bot" / "scenes" / "pokeRS" / f"{n}.lua"
         if not script.is_file():
+            continue
+        if not script_supports_profile(script, profile):
+            print(f"[all] skip {n}: 脚本不支持 profile {profile}（US 参考场景）", flush=True)
             continue
         out.append(n)
     return out
@@ -109,7 +134,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("scenes", nargs="*")
     ap.add_argument("--game", default=GAME, help="游戏目录/产物名（默认 POKEMON_RUBY_AXVJ00）")
-    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--jobs", type=int, default=2)
     ap.add_argument("--timeout", type=int, default=1200)
     ap.add_argument("--include-probe", action="store_true")
     ap.add_argument("--include-tools", action="store_true")
